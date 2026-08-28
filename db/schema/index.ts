@@ -1,0 +1,8 @@
+// Re-exporta todos os schemas para consumo unificado pelo drizzle client.
+export * from './auth';
+export * from './clientes';
+export * from './produtos';
+export * from './audit-logs';
+export * from './perfil-acesso';
+export * from './fornecedores';
+export * from './movimentacoes-estoque';

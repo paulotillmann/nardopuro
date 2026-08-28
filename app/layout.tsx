@@ -1,0 +1,37 @@
+import type { Metadata } from 'next';
+import Script from 'next/script';
+import { fontVariables } from '@/lib/fonts';
+import { QueryProvider } from '@/components/providers/query-provider';
+import { ThemeProvider } from '@/components/providers/theme-provider';
+import { Toaster } from 'sonner';
+import './globals.css';
+
+export const metadata: Metadata = {
+  title: 'TIinformatica',
+  description: 'ERP web da TIinformatica',
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="pt-BR" suppressHydrationWarning className={fontVariables}>
+      <head>
+        {process.env.NODE_ENV === 'development' && (
+          <Script
+            src="//unpkg.com/react-grab/dist/index.global.js"
+            crossOrigin="anonymous"
+            strategy="beforeInteractive"
+          />
+        )}
+      </head>
+      <body>
+        <ThemeProvider>
+          <QueryProvider>
+            {children}
+            <Toaster position="bottom-right" richColors />
+          </QueryProvider>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}
+
