@@ -6,3 +6,5 @@ export * from './audit-logs';
 export * from './perfil-acesso';
 export * from './fornecedores';
 export * from './movimentacoes-estoque';
+export * from './formas-pagamento';
+export * from './vendas';

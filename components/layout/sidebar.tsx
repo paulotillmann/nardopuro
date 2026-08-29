@@ -78,7 +78,7 @@ export function Sidebar() {
           className="h-11 w-11 object-contain drop-shadow-[0_0_14px_rgba(0,229,255,0.6)]"
         />
         <span className="font-display text-tgph-4 font-bold text-fg-primary">
-          TI<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0284c7] via-[#00e5ff] to-[#38bdf8] dark:from-[#00e5ff] dark:via-[#38bdf8] dark:to-[#60a5fa]">informática</span>
+          TIinformática
         </span>
       </div>
 

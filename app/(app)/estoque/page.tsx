@@ -10,6 +10,7 @@ import {
   TrendingUp,
   DollarSign,
   Calendar,
+  Package,
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
@@ -127,6 +128,14 @@ export default function EstoquePage() {
     return products.find((p) => p.id === deletingMovement.produtoId) || null;
   }, [deletingMovement, products]);
 
+  // Quantidade total de itens físicos em estoque (soma dos saldos atuais)
+  const totalItensEstoque = React.useMemo(() => {
+    return products.reduce((acc, p) => {
+      const qtd = parseFloat(String(p.estoqueAtual || '0'));
+      return acc + (isNaN(qtd) ? 0 : qtd);
+    }, 0);
+  }, [products]);
+
   return (
     <div className="space-y-4 sm:space-y-4.5 animate-in fade-in duration-300">
 
@@ -176,7 +185,24 @@ export default function EstoquePage() {
       )}
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">Quantidade em Estoque</span>
+            <Package size={16} className="text-fg-muted" />
+          </div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+              {isLoading
+                ? '...'
+                : totalItensEstoque.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
+            </span>
+            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+              {products.length} produtos
+            </span>
+          </div>
+        </div>
+
         <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
           <div className="flex items-center justify-between">
             <span className="text-tgph-1 text-fg-muted font-medium">Entradas no Mês</span>

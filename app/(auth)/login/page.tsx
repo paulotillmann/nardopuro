@@ -64,7 +64,7 @@ export default function LoginPage() {
       }
 
       toast.success('Login realizado com sucesso! Redirecionando...');
-      router.push('/dashboard');
+      window.location.href = '/dashboard';
     } catch (err: any) {
       toast.error(err?.message || 'Ocorreu um erro ao tentar entrar. Tente novamente.');
       setLoading(false);

@@ -164,7 +164,7 @@ export function TopNavigationMenu() {
   }, [pathname]);
 
   const isDashboardActive = pathname === '/dashboard' || pathname === '/';
-  const isCadastrosActive = pathname.startsWith('/clientes') || pathname.startsWith('/produtos') || pathname.startsWith('/fornecedores') || pathname.startsWith('/representantes');
+  const isCadastrosActive = pathname.startsWith('/clientes') || pathname.startsWith('/produtos') || pathname.startsWith('/fornecedores') || pathname.startsWith('/representantes') || pathname.startsWith('/formas-pagamento');
   const isVendasActive = pathname.startsWith('/pre-venda') || pathname.startsWith('/nfe');
   const isEstoqueActive = pathname.startsWith('/estoque');
   const isFinanceiroActive = pathname.startsWith('/contas-receber') || pathname.startsWith('/contas-pagar');
@@ -179,7 +179,8 @@ export function TopNavigationMenu() {
   const showProdutos = canAccessRoute('/produtos');
   const showFornecedores = canAccessRoute('/fornecedores');
   const showRepresentantes = canAccessRoute('/representantes');
-  const showCadastros = showClientes || showProdutos || showFornecedores || showRepresentantes;
+  const showFormasPagamento = canAccessRoute('/formas-pagamento') || isAdmin;
+  const showCadastros = showClientes || showProdutos || showFornecedores || showRepresentantes || showFormasPagamento;
 
   const showPreVenda = canAccessRoute('/pre-venda');
   const showNfe = canAccessRoute('/nfe');
@@ -218,7 +219,7 @@ export function TopNavigationMenu() {
             <div className="flex flex-col min-w-0 shrink-0">
               <div className="flex items-center gap-1.5 whitespace-nowrap">
                 <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-fg-primary leading-tight">
-                  TI<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#0284c7] via-[#00e5ff] to-[#38bdf8] dark:from-[#00e5ff] dark:via-[#38bdf8] dark:to-[#60a5fa]">informática</span>
+                  TIinformática
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 dark:bg-sky-950/40 border border-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-600 dark:text-[#38bdf8]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#00e5ff]" />
@@ -298,6 +299,14 @@ export function TopNavigationMenu() {
                             description="Vendedores, metas e comissões"
                           />
                         )}
+                        {showFormasPagamento && (
+                          <NavItemCard
+                            href="/formas-pagamento"
+                            icon={Receipt}
+                            title="Formas de Pagamento"
+                            description="PIX, cartão, boleto, crediário e outras"
+                          />
+                        )}
                       </div>
                     </NavigationMenuContent>
                   </NavigationMenuItem>
@@ -375,12 +384,6 @@ export function TopNavigationMenu() {
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
                       <div className="grid w-[480px] grid-cols-2 gap-2 p-3">
-                        <NavItemCard
-                          href="/estoque"
-                          icon={Boxes}
-                          title="Posição de Estoque"
-                          description="Saldos, custo médio e valor de venda"
-                        />
                         <NavItemCard
                           href="/estoque"
                           icon={TrendingUp}
@@ -699,6 +702,11 @@ export function TopNavigationMenu() {
                       <UserCog size={16} /> Representantes
                     </Link>
                   )}
+                  {showFormasPagamento && (
+                    <Link href="/formas-pagamento" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/formas-pagamento') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
+                      <Receipt size={16} /> Formas de Pagamento
+                    </Link>
+                  )}
                 </div>
               </div>
             )}
@@ -730,7 +738,7 @@ export function TopNavigationMenu() {
                 </p>
                 <div className="mt-1 space-y-0.5">
                   <Link href="/estoque" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/estoque') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                    <Boxes size={16} /> Posição de Estoque
+                    <TrendingUp size={16} /> Movimentações de Entrada
                   </Link>
                 </div>
               </div>

@@ -4,198 +4,392 @@ import * as React from 'react';
 import {
   FileText,
   Plus,
-  Search,
-  Filter,
-  Download,
-  Sparkles,
-  Clock,
+  ArrowLeft,
   CheckCircle2,
   AlertCircle,
-  FileCheck,
+  ShoppingBag,
+  TrendingUp,
+  DollarSign,
+  AlertTriangle,
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { VendaTable } from '@/components/vendas/venda-table';
+import { VendaForm } from '@/components/vendas/venda-form';
+import { StatusChangeModal } from '@/components/vendas/status-change-modal';
+import { generateVendaPdf } from '@/lib/utils/venda-pdf';
+import type { VendaRow, VendaComItens, VendaKPIs, VendaFormData, StatusVenda, ViewMode, ClienteOption, ProdutoOption } from '@/components/vendas/types';
+import {
+  getVendasAction,
+  getVendaByIdAction,
+  createVendaAction,
+  updateVendaAction,
+  updateStatusVendaAction,
+  getClientesForSelectAction,
+  getProdutosForSelectAction,
+  getFormasPagamentoForSelectAction,
+} from '@/app/actions/vendas';
+import { formatCurrencyBRL } from '@/lib/utils/masks-and-validators';
 
 export default function PreVendaPage() {
-  const [search, setSearch] = React.useState('');
+  const [viewMode, setViewMode] = React.useState<ViewMode>('list');
+  const [vendas, setVendas] = React.useState<VendaRow[]>([]);
+  const [kpis, setKpis] = React.useState<VendaKPIs>({
+    total: 0,
+    orcamentos: 0,
+    preVendas: 0,
+    vendas: 0,
+    valorPipeline: 0,
+    valorFaturado: 0,
+    taxaConversao: 0,
+    vencidos: 0,
+  });
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [isRefreshing, setIsRefreshing] = React.useState(false);
+  const [feedback, setFeedback] = React.useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  const QUOTES_SAMPLE = [
-    {
-      id: '1',
-      number: 'ORC-2026-0492',
-      customer: 'TechSul Soluções em TI Ltda',
-      date: '26/08/2026 15:40',
-      seller: 'Marcos Vinícius',
-      itemsCount: 6,
-      total: 'R$ 18.450,00',
-      status: 'Aguardando Aprovação',
-    },
-    {
-      id: '2',
-      number: 'ORC-2026-0491',
-      customer: 'Hospital Regional São Lucas',
-      date: '26/08/2026 14:15',
-      seller: 'Juliana Santos',
-      itemsCount: 12,
-      total: 'R$ 54.200,00',
-      status: 'Aprovado',
-    },
-    {
-      id: '3',
-      number: 'ORC-2026-0490',
-      customer: 'Mercado & Conveniência Silva',
-      date: '26/08/2026 11:30',
-      seller: 'Lucas Antunes',
-      itemsCount: 3,
-      total: 'R$ 3.890,00',
-      status: 'Faturado / Convertido',
-    },
-    {
-      id: '4',
-      number: 'ORC-2026-0489',
-      customer: 'Alexandre Moreira de Oliveira',
-      date: '25/08/2026 18:20',
-      seller: 'Balcão TI Informática',
-      itemsCount: 2,
-      total: 'R$ 1.250,00',
-      status: 'Aprovado',
-    },
-  ];
+  // Edit state
+  const [editingVenda, setEditingVenda] = React.useState<VendaComItens | null>(null);
 
-  const filteredQuotes = QUOTES_SAMPLE.filter(
-    (q) =>
-      q.number.toLowerCase().includes(search.toLowerCase()) ||
-      q.customer.toLowerCase().includes(search.toLowerCase()) ||
-      q.seller.toLowerCase().includes(search.toLowerCase()),
-  );
+  // Form data (select options)
+  const [clientesOptions, setClientesOptions] = React.useState<ClienteOption[]>([]);
+  const [produtosOptions, setProdutosOptions] = React.useState<ProdutoOption[]>([]);
+  const [formasPagamentoOptions, setFormasPagamentoOptions] = React.useState<{ id: string; nome: string }[]>([]);
+
+  // Status change modal
+  const [statusModalOpen, setStatusModalOpen] = React.useState(false);
+  const [statusModalVenda, setStatusModalVenda] = React.useState<VendaRow | null>(null);
+  const [statusModalTarget, setStatusModalTarget] = React.useState<StatusVenda>('APROVADA');
+
+  // Load vendas
+  const loadVendas = React.useCallback(async (showRefreshing = false) => {
+    if (showRefreshing) setIsRefreshing(true);
+    else setIsLoading(true);
+
+    try {
+      const res = await getVendasAction();
+      if (res.success) {
+        setVendas(res.data);
+        setKpis(res.kpis);
+      } else {
+        setFeedback({ type: 'error', message: res.error || 'Falha ao carregar vendas.' });
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Erro inesperado.';
+      setFeedback({ type: 'error', message: msg });
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  // Load select options
+  const loadSelectOptions = React.useCallback(async () => {
+    const [cRes, pRes, fpRes] = await Promise.all([
+      getClientesForSelectAction(),
+      getProdutosForSelectAction(),
+      getFormasPagamentoForSelectAction(),
+    ]);
+    if (cRes.success) setClientesOptions(cRes.data);
+    if (pRes.success) setProdutosOptions(pRes.data);
+    if (fpRes.success) setFormasPagamentoOptions(fpRes.data);
+  }, []);
+
+  React.useEffect(() => {
+    loadVendas();
+  }, [loadVendas]);
+
+  // Open create
+  const handleOpenCreate = async () => {
+    setEditingVenda(null);
+    await loadSelectOptions();
+    setViewMode('create');
+    setFeedback(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Open edit
+  const handleOpenEdit = async (venda: VendaRow) => {
+    const res = await getVendaByIdAction(venda.id);
+    if (res.success && res.data) {
+      setEditingVenda(res.data);
+      await loadSelectOptions();
+      setViewMode('edit');
+      setFeedback(null);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      setFeedback({ type: 'error', message: res.error || 'Erro ao carregar venda para edição.' });
+    }
+  };
+
+  // Save
+  const handleSave = async (formData: VendaFormData) => {
+    let result: { success: boolean; error?: string };
+
+    if (viewMode === 'edit' && editingVenda) {
+      result = await updateVendaAction(editingVenda.id, formData);
+    } else {
+      result = await createVendaAction(formData);
+    }
+
+    if (result.success) {
+      setFeedback({
+        type: 'success',
+        message: viewMode === 'edit'
+          ? 'Venda atualizada com sucesso!'
+          : 'Nova venda registrada com sucesso!',
+      });
+      setViewMode('list');
+      setEditingVenda(null);
+      await loadVendas(true);
+      return { success: true };
+    } else {
+      return { success: false, error: result.error };
+    }
+  };
+
+  // Change status
+  const handleOpenStatusChange = (venda: VendaRow, status: StatusVenda) => {
+    setStatusModalVenda(venda);
+    setStatusModalTarget(status);
+    setStatusModalOpen(true);
+  };
+
+  const handleConfirmStatusChange = async (vendaId: string, novoStatus: StatusVenda, motivo?: string) => {
+    const res = await updateStatusVendaAction(vendaId, novoStatus, motivo);
+    if (res.success) {
+      const statusLabels: Record<string, string> = {
+        AGUARDANDO_APROVACAO: 'Venda enviada para aprovação.',
+        APROVADA: 'Venda aprovada com sucesso!',
+        FATURADA: 'Venda faturada com sucesso! Movimentações de estoque geradas.',
+        CANCELADA: 'Venda cancelada.',
+      };
+      setFeedback({
+        type: 'success',
+        message: statusLabels[novoStatus] || 'Status alterado com sucesso.',
+      });
+      await loadVendas(true);
+    } else {
+      setFeedback({
+        type: 'error',
+        message: res.error || 'Erro ao alterar status.',
+      });
+    }
+  };
+
+  // Print PDF
+  const handlePrintPdf = async (venda: VendaRow) => {
+    const res = await getVendaByIdAction(venda.id);
+    if (res.success && res.data) {
+      generateVendaPdf(res.data);
+    } else {
+      setFeedback({ type: 'error', message: 'Erro ao carregar dados da venda para impressão.' });
+    }
+  };
 
   return (
     <div className="space-y-4 sm:space-y-4.5 animate-in fade-in duration-300">
+      {/* Page Header */}
       <PageHeader
-        title="Pré-venda & Orçamentos"
-        subtitle="Emissão rápida de propostas comerciais, pedidos balcão e cotações"
+        title={
+          viewMode === 'create'
+            ? 'Nova Venda / Orçamento'
+            : viewMode === 'edit'
+            ? 'Editar Venda / Orçamento'
+            : 'Pré-venda & Orçamentos'
+        }
+        subtitle={
+          viewMode === 'create'
+            ? 'Emissão de orçamento, pré-venda ou venda direta com seleção de produtos'
+            : viewMode === 'edit'
+            ? `Editando venda #${String(editingVenda?.numero || 0).padStart(4, '0')}`
+            : 'Emissão rápida de propostas comerciais, pedidos balcão e cotações'
+        }
         icon={FileText}
-        breadcrumbs={[
-          { label: 'Início', href: '/dashboard' },
-          { label: 'Vendas' },
-          { label: 'Pré-venda & Orçamentos' },
-        ]}
+        badge={
+          viewMode === 'create'
+            ? 'Novo Registro'
+            : viewMode === 'edit'
+            ? 'Edição'
+            : 'Vendas'
+        }
+        badgeVariant="accent"
+        breadcrumbs={
+          viewMode === 'list'
+            ? [
+                { label: 'Início', href: '/dashboard' },
+                { label: 'Vendas' },
+                { label: 'Pré-venda & Orçamentos' },
+              ]
+            : [
+                { label: 'Início', href: '/dashboard' },
+                { label: 'Vendas' },
+                { label: 'Pré-venda & Orçamentos', href: '#' },
+                { label: viewMode === 'create' ? 'Nova Venda' : 'Editar Venda' },
+              ]
+        }
         actions={
-          <Button className="gap-2">
-            <Plus size={16} />
-            <span>Novo Orçamento (F9)</span>
-          </Button>
+          viewMode === 'list' ? (
+            <Button onClick={handleOpenCreate} className="gap-2 cursor-pointer">
+              <Plus size={16} />
+              <span>Nova Venda (F9)</span>
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setViewMode('list');
+                setEditingVenda(null);
+              }}
+              className="gap-2 cursor-pointer text-fg-secondary"
+            >
+              <ArrowLeft size={16} />
+              <span>Voltar à Lista</span>
+            </Button>
+          )
         }
       />
 
-      {/* Summary Cards */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+      {/* Feedback Banner */}
+      {feedback && (
+        <div
+          className={`rounded-3 border p-3.5 text-xs flex items-center justify-between animate-in slide-in-from-top-2 ${
+            feedback.type === 'success'
+              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+              : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {feedback.type === 'success' ? (
+              <CheckCircle2 size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+            ) : (
+              <AlertCircle size={16} className="shrink-0 text-rose-600 dark:text-rose-400" />
+            )}
+            <span className="font-semibold">{feedback.message}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="text-xs font-bold underline opacity-80 hover:opacity-100 cursor-pointer"
+          >
+            Fechar
+          </button>
+        </div>
+      )}
+
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Total de Registros */}
         <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <span className="text-tgph-1 text-fg-muted font-medium">Orçamentos Emitidos (Mês)</span>
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">Orçamentos & Vendas</span>
+            <ShoppingBag size={16} className="text-fg-muted" />
+          </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">184 Propostas</span>
-            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-              +18% vs mês ant.
+            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+              {isLoading ? '...' : kpis.total}
+            </span>
+            <span className="text-[11px] font-semibold text-fg-muted">
+              {kpis.orcamentos} orç · {kpis.preVendas} pré · {kpis.vendas} vendas
             </span>
           </div>
         </div>
+
+        {/* Pipeline */}
         <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <span className="text-tgph-1 text-fg-muted font-medium">Volume Total em Negociação</span>
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">Em Negociação</span>
+            <TrendingUp size={16} className="text-fg-muted" />
+          </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">R$ 382.400</span>
-            <span className="text-[11px] font-semibold text-fg-muted">pipeline de vendas</span>
+            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+              {isLoading ? '...' : formatCurrencyBRL(kpis.valorPipeline)}
+            </span>
+            <span className="text-[11px] font-semibold text-fg-muted">pipeline</span>
           </div>
         </div>
+
+        {/* Faturado */}
         <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <span className="text-tgph-1 text-fg-muted font-medium">Taxa de Conversão em Venda</span>
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">Valor Faturado</span>
+            <DollarSign size={16} className="text-fg-muted" />
+          </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-emerald-600">68.4%</span>
-            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-              Meta: 65%
+            <span className="font-display text-tgph-6 font-bold text-emerald-600">
+              {isLoading ? '...' : formatCurrencyBRL(kpis.valorFaturado)}
             </span>
+            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+              {kpis.taxaConversao.toFixed(1)}% conversão
+            </span>
+          </div>
+        </div>
+
+        {/* Vencidos */}
+        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">Orçamentos Vencidos</span>
+            <AlertTriangle size={16} className="text-fg-muted" />
+          </div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className={`font-display text-tgph-6 font-bold ${kpis.vencidos > 0 ? 'text-amber-600' : 'text-fg-primary'}`}>
+              {isLoading ? '...' : kpis.vencidos}
+            </span>
+            {kpis.vencidos > 0 && (
+              <span className="text-[11px] font-semibold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full">
+                requer atenção
+              </span>
+            )}
+            {kpis.vencidos === 0 && (
+              <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                tudo em dia
+              </span>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-4 bg-surface p-3 border border-border/80 shadow-xs">
-        <div className="relative w-full sm:w-80">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
-          <Input
-            placeholder="Buscar por número, cliente ou vendedor..."
-            className="pl-9 h-9 text-xs"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+      {/* Content */}
+      {viewMode === 'list' ? (
+        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1 min-h-[500px]">
+          <VendaTable
+            vendas={vendas}
+            isLoading={isLoading}
+            isRefreshing={isRefreshing}
+            vencidos={kpis.vencidos}
+            onRefresh={() => loadVendas(true)}
+            onEditVenda={handleOpenEdit}
+            onChangeStatus={handleOpenStatusChange}
+            onPrintPdf={handlePrintPdf}
           />
         </div>
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs text-fg-secondary">
-            <Filter size={14} />
-            <span>Filtrar Status</span>
-          </Button>
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs text-fg-secondary">
-            <Download size={14} />
-            <span>Exportar Propostas</span>
-          </Button>
+      ) : (
+        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1">
+          <VendaForm
+            initialData={editingVenda}
+            clientes={clientesOptions}
+            produtos={produtosOptions}
+            formasPagamento={formasPagamentoOptions}
+            onSave={handleSave}
+            onCancel={() => {
+              setViewMode('list');
+              setEditingVenda(null);
+            }}
+          />
         </div>
-      </div>
+      )}
 
-      {/* Quotes Table */}
-      <div className="rounded-5 border border-border/80 bg-surface shadow-1 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-[9pt] uppercase">
-            <thead className="bg-brand-100/60 border-b border-border text-fg-muted font-bold uppercase tracking-wider text-[9pt]">
-              <tr>
-                <th className="px-5 py-3">Número / Proposta</th>
-                <th className="px-4 py-3">Cliente</th>
-                <th className="px-4 py-3">Data / Hora</th>
-                <th className="px-4 py-3">Vendedor</th>
-                <th className="px-4 py-3 text-center">Qtd. Itens</th>
-                <th className="px-4 py-3 text-right">Valor Total</th>
-                <th className="px-4 py-3 text-center">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              {filteredQuotes.map((q) => (
-                <tr key={q.id} className="hover:bg-brand-100/40 transition-colors">
-                  <td className="px-5 py-3 font-bold font-mono text-fg-primary text-[9pt] uppercase">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-6.5 w-6.5 items-center justify-center rounded-2 bg-brand-200 text-fg-secondary shrink-0">
-                        <FileText size={13} />
-                      </div>
-                      <span>{q.number}</span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 font-bold text-fg-primary text-[9pt] uppercase">{q.customer}</td>
-                  <td className="px-4 py-3 text-fg-muted text-[9pt] uppercase">{q.date}</td>
-                  <td className="px-4 py-3 text-fg-secondary text-[9pt] uppercase">{q.seller}</td>
-                  <td className="px-4 py-3 text-center text-fg-secondary font-medium text-[9pt] uppercase">{q.itemsCount} ITENS</td>
-                  <td className="px-4 py-3 text-right font-bold text-fg-primary text-[9pt] uppercase">{q.total}</td>
-                  <td className="px-4 py-3 text-center">
-                    {q.status === 'Faturado / Convertido' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-emerald-600 dark:text-emerald-400">
-                        <FileCheck size={11} />
-                        {q.status}
-                      </span>
-                    ) : q.status === 'Aprovado' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-sky-600 dark:text-sky-400">
-                        <CheckCircle2 size={11} />
-                        {q.status}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-amber-600 dark:text-amber-400">
-                        <Clock size={11} />
-                        {q.status}
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {/* Status Change Modal */}
+      <StatusChangeModal
+        isOpen={statusModalOpen}
+        venda={statusModalVenda}
+        targetStatus={statusModalTarget}
+        onClose={() => {
+          setStatusModalOpen(false);
+          setStatusModalVenda(null);
+        }}
+        onConfirm={handleConfirmStatusChange}
+      />
     </div>
   );
 }

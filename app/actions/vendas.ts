@@ -1,0 +1,726 @@
+'use server';
+
+import { db } from '@/lib/db/client';
+import { vendas, vendaItens, type Venda } from '@/db/schema/vendas';
+import { clientes } from '@/db/schema/clientes';
+import { produtos } from '@/db/schema/produtos';
+import { formasPagamento } from '@/db/schema/formas-pagamento';
+import { movimentacoesEstoque } from '@/db/schema/movimentacoes-estoque';
+import { auditLogs } from '@/db/schema/audit-logs';
+import { auth } from '@/lib/auth/server';
+import { headers } from 'next/headers';
+import { eq, desc, sql, and, lt, ne, inArray } from 'drizzle-orm';
+import type {
+  VendaFormData,
+  VendasResponse,
+  VendaRow,
+  VendaComItens,
+  VendaKPIs,
+  ClienteOption,
+  ProdutoOption,
+  StatusVenda,
+} from '@/components/vendas/types';
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+async function getAuditActor() {
+  const reqHeaders = await headers();
+  let currentUserId: string | null = null;
+  let currentUserName: string = 'Sistema / Usuário';
+  let currentUserEmail: string = 'usuario@tiinformatica.com.br';
+
+  try {
+    const session = await auth.api.getSession({ headers: reqHeaders });
+    if (session?.user) {
+      currentUserId = session.user.id;
+      currentUserName = session.user.name || session.user.email;
+      currentUserEmail = session.user.email;
+    }
+  } catch {
+    // continua com fallback
+  }
+
+  const ipAddress =
+    reqHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    reqHeaders.get('x-real-ip') ||
+    '::1';
+  const userAgent = reqHeaders.get('user-agent') || 'Browser';
+
+  return { currentUserId, currentUserName, currentUserEmail, ipAddress, userAgent };
+}
+
+function normalizeNumeric(val: string | number | null | undefined, scale: number = 2): string {
+  if (val === undefined || val === null || val === '') return '0';
+  if (typeof val === 'number') return isNaN(val) ? '0' : val.toFixed(scale);
+  const str = String(val).trim();
+  let parsed: number;
+  if (str.includes(',')) {
+    parsed = parseFloat(str.replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.'));
+  } else {
+    parsed = parseFloat(str.replace(/[^\d.-]/g, ''));
+  }
+  return isNaN(parsed) ? '0' : parsed.toFixed(scale);
+}
+
+// ── Queries ──────────────────────────────────────────────────────────────────
+
+/**
+ * Lista todas as vendas com KPIs
+ */
+export async function getVendasAction(): Promise<VendasResponse> {
+  try {
+    const rows = await db
+      .select({
+        id: vendas.id,
+        numero: vendas.numero,
+        tipo: vendas.tipo,
+        status: vendas.status,
+        clienteId: vendas.clienteId,
+        clienteNome: vendas.clienteNome,
+        vendedorId: vendas.vendedorId,
+        vendedorNome: vendas.vendedorNome,
+        dataEmissao: vendas.dataEmissao,
+        dataValidade: vendas.dataValidade,
+        dataAprovacao: vendas.dataAprovacao,
+        dataFaturamento: vendas.dataFaturamento,
+        dataCancelamento: vendas.dataCancelamento,
+        formaPagamentoId: vendas.formaPagamentoId,
+        condicaoPagamento: vendas.condicaoPagamento,
+        subtotal: vendas.subtotal,
+        descontoPercentual: vendas.descontoPercentual,
+        descontoValor: vendas.descontoValor,
+        acrescimo: vendas.acrescimo,
+        valorFrete: vendas.valorFrete,
+        valorTotal: vendas.valorTotal,
+        observacoes: vendas.observacoes,
+        motivoCancelamento: vendas.motivoCancelamento,
+        ativo: vendas.ativo,
+        createdAt: vendas.createdAt,
+        updatedAt: vendas.updatedAt,
+        // JOINs
+        formaPagamentoNome: formasPagamento.nome,
+      })
+      .from(vendas)
+      .leftJoin(formasPagamento, eq(vendas.formaPagamentoId, formasPagamento.id))
+      .where(eq(vendas.ativo, true))
+      .orderBy(desc(vendas.createdAt));
+
+    // Contagem de itens por venda (subquery simples)
+    const itensCountMap = new Map<string, number>();
+    if (rows.length > 0) {
+      const vendaIds = rows.map(r => r.id);
+      const itensCount = await db
+        .select({
+          vendaId: vendaItens.vendaId,
+          count: sql<number>`count(*)::int`,
+        })
+        .from(vendaItens)
+        .where(inArray(vendaItens.vendaId, vendaIds))
+        .groupBy(vendaItens.vendaId);
+      
+      for (const ic of itensCount) {
+        itensCountMap.set(ic.vendaId, ic.count);
+      }
+    }
+
+    const data: VendaRow[] = rows.map(r => ({
+      ...r,
+      itensCount: itensCountMap.get(r.id) ?? 0,
+    }));
+
+    // KPIs
+    const today = new Date().toISOString().split('T')[0];
+    let total = 0, orcamentos = 0, preVendas = 0, vendasCount = 0;
+    let valorPipeline = 0, valorFaturado = 0, vencidos = 0;
+    let faturadas = 0;
+
+    for (const r of data) {
+      total++;
+      if (r.tipo === 'ORCAMENTO') orcamentos++;
+      else if (r.tipo === 'PRE_VENDA') preVendas++;
+      else if (r.tipo === 'VENDA') vendasCount++;
+
+      const vt = parseFloat(String(r.valorTotal || '0'));
+
+      if (r.status === 'FATURADA') {
+        valorFaturado += vt;
+        faturadas++;
+      } else if (r.status !== 'CANCELADA') {
+        valorPipeline += vt;
+      }
+
+      if (
+        r.dataValidade &&
+        r.dataValidade < today &&
+        r.status !== 'FATURADA' &&
+        r.status !== 'CANCELADA'
+      ) {
+        vencidos++;
+      }
+    }
+
+    const taxaConversao = total > 0 ? (faturadas / total) * 100 : 0;
+
+    return {
+      success: true,
+      data,
+      kpis: {
+        total,
+        orcamentos,
+        preVendas,
+        vendas: vendasCount,
+        valorPipeline,
+        valorFaturado,
+        taxaConversao,
+        vencidos,
+      },
+    };
+  } catch (err: unknown) {
+    console.error('[getVendasAction] Erro:', err);
+    const errorMsg = err instanceof Error ? err.message : 'Erro ao consultar vendas.';
+    return {
+      success: false,
+      data: [],
+      kpis: { total: 0, orcamentos: 0, preVendas: 0, vendas: 0, valorPipeline: 0, valorFaturado: 0, taxaConversao: 0, vencidos: 0 },
+      error: errorMsg,
+    };
+  }
+}
+
+/**
+ * Busca venda por ID com todos os itens
+ */
+export async function getVendaByIdAction(id: string): Promise<{ success: boolean; data?: VendaComItens; error?: string }> {
+  try {
+    const [venda] = await db
+      .select({
+        id: vendas.id,
+        numero: vendas.numero,
+        tipo: vendas.tipo,
+        status: vendas.status,
+        clienteId: vendas.clienteId,
+        clienteNome: vendas.clienteNome,
+        vendedorId: vendas.vendedorId,
+        vendedorNome: vendas.vendedorNome,
+        dataEmissao: vendas.dataEmissao,
+        dataValidade: vendas.dataValidade,
+        dataAprovacao: vendas.dataAprovacao,
+        dataFaturamento: vendas.dataFaturamento,
+        dataCancelamento: vendas.dataCancelamento,
+        formaPagamentoId: vendas.formaPagamentoId,
+        condicaoPagamento: vendas.condicaoPagamento,
+        subtotal: vendas.subtotal,
+        descontoPercentual: vendas.descontoPercentual,
+        descontoValor: vendas.descontoValor,
+        acrescimo: vendas.acrescimo,
+        valorFrete: vendas.valorFrete,
+        valorTotal: vendas.valorTotal,
+        observacoes: vendas.observacoes,
+        motivoCancelamento: vendas.motivoCancelamento,
+        ativo: vendas.ativo,
+        createdAt: vendas.createdAt,
+        updatedAt: vendas.updatedAt,
+        formaPagamentoNome: formasPagamento.nome,
+      })
+      .from(vendas)
+      .leftJoin(formasPagamento, eq(vendas.formaPagamentoId, formasPagamento.id))
+      .where(eq(vendas.id, id))
+      .limit(1);
+
+    if (!venda) {
+      return { success: false, error: 'Venda não encontrada.' };
+    }
+
+    const itens = await db
+      .select()
+      .from(vendaItens)
+      .where(eq(vendaItens.vendaId, id))
+      .orderBy(vendaItens.ordem);
+
+    return {
+      success: true,
+      data: { ...venda, itens },
+    };
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : 'Erro ao consultar venda.';
+    return { success: false, error: errorMsg };
+  }
+}
+
+/**
+ * Lista clientes ativos para select do formulário
+ */
+export async function getClientesForSelectAction(): Promise<{ success: boolean; data: ClienteOption[]; error?: string }> {
+  try {
+    const data = await db
+      .select({
+        id: clientes.id,
+        codigo: clientes.codigo,
+        nomeRazaoSocial: clientes.nomeRazaoSocial,
+        cpfCnpj: clientes.cpfCnpj,
+      })
+      .from(clientes)
+      .where(eq(clientes.ativo, true))
+      .orderBy(clientes.nomeRazaoSocial);
+
+    return { success: true, data };
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : 'Erro ao consultar clientes.';
+    return { success: false, data: [], error: errorMsg };
+  }
+}
+
+/**
+ * Lista produtos ativos para select do formulário
+ */
+export async function getProdutosForSelectAction(): Promise<{ success: boolean; data: ProdutoOption[]; error?: string }> {
+  try {
+    const data = await db
+      .select({
+        id: produtos.id,
+        codigo: produtos.codigo,
+        descricao: produtos.descricao,
+        precoVenda: produtos.precoVenda,
+        estoqueAtual: produtos.estoqueAtual,
+        unidadeMedida: produtos.unidadeMedida,
+      })
+      .from(produtos)
+      .where(eq(produtos.ativo, true))
+      .orderBy(produtos.descricao);
+
+    return { success: true, data };
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : 'Erro ao consultar produtos.';
+    return { success: false, data: [], error: errorMsg };
+  }
+}
+
+// ── Mutations ────────────────────────────────────────────────────────────────
+
+/**
+ * Cria uma nova venda com itens (transação)
+ */
+export async function createVendaAction(
+  formData: VendaFormData,
+): Promise<{ success: boolean; data?: Venda; error?: string }> {
+  try {
+    if (!formData.itens || formData.itens.length === 0) {
+      return { success: false, error: 'Adicione pelo menos um item à venda.' };
+    }
+
+    const actor = await getAuditActor();
+
+    // Calcular totais server-side
+    let subtotal = 0;
+    const itensCalculados = formData.itens.map((item, idx) => {
+      const qty = parseFloat(normalizeNumeric(item.quantidade, 3));
+      const price = parseFloat(normalizeNumeric(item.precoUnitario));
+      const descPct = parseFloat(normalizeNumeric(item.descontoItemPercentual, 4));
+      let descVal = parseFloat(normalizeNumeric(item.descontoItemValor));
+
+      const bruto = qty * price;
+      if (descPct > 0) {
+        descVal = bruto * (descPct / 100);
+      }
+      const totalItem = bruto - descVal;
+      subtotal += totalItem;
+
+      return {
+        produtoId: item.produtoId,
+        produtoDescricao: item.produtoDescricao,
+        produtoUnidade: item.produtoUnidade || 'UND',
+        quantidade: normalizeNumeric(item.quantidade, 3),
+        precoUnitario: normalizeNumeric(item.precoUnitario),
+        descontoItemPercentual: normalizeNumeric(item.descontoItemPercentual, 4),
+        descontoItemValor: descVal.toFixed(2),
+        valorTotalItem: totalItem.toFixed(2),
+        observacoes: item.observacoes?.trim() || null,
+        ordem: idx,
+      };
+    });
+
+    // Calcular totais gerais
+    const descPctGeral = parseFloat(normalizeNumeric(formData.descontoPercentual, 4));
+    let descValorGeral = parseFloat(normalizeNumeric(formData.descontoValor));
+    if (descPctGeral > 0) {
+      descValorGeral = subtotal * (descPctGeral / 100);
+    }
+    const acrescimo = parseFloat(normalizeNumeric(formData.acrescimo));
+    const frete = parseFloat(normalizeNumeric(formData.valorFrete));
+    const valorTotal = subtotal - descValorGeral + acrescimo + frete;
+
+    let vendaResult: Venda;
+
+    await db.transaction(async (tx) => {
+      // 1. Inserir cabeçalho
+      const [inserted] = await tx
+        .insert(vendas)
+        .values({
+          tipo: formData.tipo || 'ORCAMENTO',
+          status: formData.status || 'RASCUNHO',
+          clienteId: formData.clienteId || null,
+          clienteNome: formData.clienteNome?.trim() || null,
+          vendedorId: actor.currentUserId,
+          vendedorNome: actor.currentUserName,
+          dataEmissao: formData.dataEmissao ? new Date(formData.dataEmissao) : new Date(),
+          dataValidade: formData.dataValidade || null,
+          formaPagamentoId: formData.formaPagamentoId || null,
+          condicaoPagamento: formData.condicaoPagamento?.trim() || null,
+          subtotal: subtotal.toFixed(2),
+          descontoPercentual: normalizeNumeric(formData.descontoPercentual, 4),
+          descontoValor: descValorGeral.toFixed(2),
+          acrescimo: acrescimo.toFixed(2),
+          valorFrete: frete.toFixed(2),
+          valorTotal: valorTotal.toFixed(2),
+          observacoes: formData.observacoes?.trim() || null,
+        })
+        .returning();
+
+      vendaResult = inserted;
+
+      // 2. Inserir itens
+      for (const item of itensCalculados) {
+        await tx.insert(vendaItens).values({
+          vendaId: inserted.id,
+          ...item,
+        });
+      }
+
+      // 3. Audit log
+      await tx.insert(auditLogs).values({
+        tabela: 'vendas',
+        registroId: inserted.id,
+        acao: 'INSERT',
+        dadosNovos: { ...inserted, itensCount: itensCalculados.length },
+        userId: actor.currentUserId,
+        userName: actor.currentUserName,
+        userEmail: actor.currentUserEmail,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+    });
+
+    return { success: true, data: vendaResult! };
+  } catch (err: unknown) {
+    console.error('[createVendaAction] Erro:', err);
+    const errorMsg = err instanceof Error ? err.message : 'Erro ao criar venda.';
+    return { success: false, error: errorMsg };
+  }
+}
+
+/**
+ * Atualiza uma venda existente com itens (delete + re-insert)
+ */
+export async function updateVendaAction(
+  id: string,
+  formData: VendaFormData,
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    if (!formData.itens || formData.itens.length === 0) {
+      return { success: false, error: 'Adicione pelo menos um item à venda.' };
+    }
+
+    const actor = await getAuditActor();
+
+    // Verificar se venda existe e pode ser editada
+    const [existing] = await db
+      .select()
+      .from(vendas)
+      .where(eq(vendas.id, id))
+      .limit(1);
+
+    if (!existing) {
+      return { success: false, error: 'Venda não encontrada.' };
+    }
+
+    if (existing.status === 'FATURADA') {
+      return { success: false, error: 'Venda já faturada não pode ser editada.' };
+    }
+
+    if (existing.status === 'CANCELADA') {
+      return { success: false, error: 'Venda cancelada não pode ser editada.' };
+    }
+
+    // Recalcular totais
+    let subtotal = 0;
+    const itensCalculados = formData.itens.map((item, idx) => {
+      const qty = parseFloat(normalizeNumeric(item.quantidade, 3));
+      const price = parseFloat(normalizeNumeric(item.precoUnitario));
+      const descPct = parseFloat(normalizeNumeric(item.descontoItemPercentual, 4));
+      let descVal = parseFloat(normalizeNumeric(item.descontoItemValor));
+
+      const bruto = qty * price;
+      if (descPct > 0) {
+        descVal = bruto * (descPct / 100);
+      }
+      const totalItem = bruto - descVal;
+      subtotal += totalItem;
+
+      return {
+        produtoId: item.produtoId,
+        produtoDescricao: item.produtoDescricao,
+        produtoUnidade: item.produtoUnidade || 'UND',
+        quantidade: normalizeNumeric(item.quantidade, 3),
+        precoUnitario: normalizeNumeric(item.precoUnitario),
+        descontoItemPercentual: normalizeNumeric(item.descontoItemPercentual, 4),
+        descontoItemValor: descVal.toFixed(2),
+        valorTotalItem: totalItem.toFixed(2),
+        observacoes: item.observacoes?.trim() || null,
+        ordem: idx,
+      };
+    });
+
+    const descPctGeral = parseFloat(normalizeNumeric(formData.descontoPercentual, 4));
+    let descValorGeral = parseFloat(normalizeNumeric(formData.descontoValor));
+    if (descPctGeral > 0) {
+      descValorGeral = subtotal * (descPctGeral / 100);
+    }
+    const acrescimo = parseFloat(normalizeNumeric(formData.acrescimo));
+    const frete = parseFloat(normalizeNumeric(formData.valorFrete));
+    const valorTotal = subtotal - descValorGeral + acrescimo + frete;
+
+    await db.transaction(async (tx) => {
+      // 1. Atualizar cabeçalho
+      await tx
+        .update(vendas)
+        .set({
+          tipo: formData.tipo || existing.tipo,
+          clienteId: formData.clienteId || null,
+          clienteNome: formData.clienteNome?.trim() || null,
+          dataValidade: formData.dataValidade || null,
+          formaPagamentoId: formData.formaPagamentoId || null,
+          condicaoPagamento: formData.condicaoPagamento?.trim() || null,
+          subtotal: subtotal.toFixed(2),
+          descontoPercentual: normalizeNumeric(formData.descontoPercentual, 4),
+          descontoValor: descValorGeral.toFixed(2),
+          acrescimo: acrescimo.toFixed(2),
+          valorFrete: frete.toFixed(2),
+          valorTotal: valorTotal.toFixed(2),
+          observacoes: formData.observacoes?.trim() || null,
+          updatedAt: new Date(),
+        })
+        .where(eq(vendas.id, id));
+
+      // 2. Remover itens antigos e inserir novos
+      await tx.delete(vendaItens).where(eq(vendaItens.vendaId, id));
+
+      for (const item of itensCalculados) {
+        await tx.insert(vendaItens).values({
+          vendaId: id,
+          ...item,
+        });
+      }
+
+      // 3. Audit log
+      await tx.insert(auditLogs).values({
+        tabela: 'vendas',
+        registroId: id,
+        acao: 'UPDATE',
+        dadosAntigos: existing,
+        dadosNovos: { tipo: formData.tipo, valorTotal: valorTotal.toFixed(2), itensCount: itensCalculados.length },
+        userId: actor.currentUserId,
+        userName: actor.currentUserName,
+        userEmail: actor.currentUserEmail,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+    });
+
+    return { success: true };
+  } catch (err: unknown) {
+    console.error('[updateVendaAction] Erro:', err);
+    const errorMsg = err instanceof Error ? err.message : 'Erro ao atualizar venda.';
+    return { success: false, error: errorMsg };
+  }
+}
+
+/**
+ * Altera o status de uma venda. Ao faturar, gera movimentação de saída no estoque.
+ */
+export async function updateStatusVendaAction(
+  id: string,
+  novoStatus: StatusVenda,
+  motivo?: string,
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const actor = await getAuditActor();
+
+    const [venda] = await db
+      .select()
+      .from(vendas)
+      .where(eq(vendas.id, id))
+      .limit(1);
+
+    if (!venda) {
+      return { success: false, error: 'Venda não encontrada.' };
+    }
+
+    // Validações de transição de status
+    if (venda.status === 'CANCELADA') {
+      return { success: false, error: 'Venda cancelada não pode ser alterada.' };
+    }
+    if (venda.status === 'FATURADA' && novoStatus !== 'CANCELADA') {
+      return { success: false, error: 'Venda faturada só pode ser cancelada.' };
+    }
+
+    const updateData: Record<string, unknown> = {
+      status: novoStatus,
+      updatedAt: new Date(),
+    };
+
+    if (novoStatus === 'APROVADA') {
+      updateData.dataAprovacao = new Date();
+    } else if (novoStatus === 'CANCELADA') {
+      updateData.dataCancelamento = new Date();
+      updateData.motivoCancelamento = motivo || null;
+    }
+
+    await db.transaction(async (tx) => {
+      // Se faturar → gerar saída de estoque para cada item
+      if (novoStatus === 'FATURADA') {
+        updateData.dataFaturamento = new Date();
+
+        const itens = await tx
+          .select()
+          .from(vendaItens)
+          .where(eq(vendaItens.vendaId, id));
+
+        for (const item of itens) {
+          // Buscar saldo atual do produto
+          const [produto] = await tx
+            .select({
+              id: produtos.id,
+              estoqueAtual: produtos.estoqueAtual,
+              descricao: produtos.descricao,
+            })
+            .from(produtos)
+            .where(eq(produtos.id, item.produtoId))
+            .limit(1);
+
+          if (produto) {
+            const saldoAnterior = parseFloat(String(produto.estoqueAtual || '0'));
+            const qtdSaida = parseFloat(String(item.quantidade || '0'));
+            const saldoPosterior = saldoAnterior - qtdSaida;
+
+            // Inserir movimentação de saída
+            await tx.insert(movimentacoesEstoque).values({
+              produtoId: item.produtoId,
+              tipoMovimento: 'SAIDA',
+              tipoEntrada: `Venda #${venda.numero}`,
+              quantidade: item.quantidade,
+              custoUnitario: item.precoUnitario,
+              custoTotal: item.valorTotalItem,
+              saldoAnterior: saldoAnterior.toFixed(3),
+              saldoPosterior: saldoPosterior.toFixed(3),
+              motivo: `Faturamento da venda #${venda.numero} - ${venda.clienteNome || 'Cliente não informado'}`,
+              userId: actor.currentUserId,
+              userName: actor.currentUserName,
+            });
+
+            // Atualizar estoque do produto
+            await tx
+              .update(produtos)
+              .set({
+                estoqueAtual: saldoPosterior.toFixed(3),
+                updatedAt: new Date(),
+              })
+              .where(eq(produtos.id, item.produtoId));
+          }
+        }
+      }
+
+      // Atualizar status da venda
+      await tx
+        .update(vendas)
+        .set(updateData)
+        .where(eq(vendas.id, id));
+
+      // Audit log
+      await tx.insert(auditLogs).values({
+        tabela: 'vendas',
+        registroId: id,
+        acao: 'UPDATE',
+        dadosAntigos: { status: venda.status },
+        dadosNovos: { status: novoStatus, motivo },
+        camposAlterados: ['status'],
+        userId: actor.currentUserId,
+        userName: actor.currentUserName,
+        userEmail: actor.currentUserEmail,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+    });
+
+    return { success: true };
+  } catch (err: unknown) {
+    console.error('[updateStatusVendaAction] Erro:', err);
+    const errorMsg = err instanceof Error ? err.message : 'Erro ao alterar status da venda.';
+    return { success: false, error: errorMsg };
+  }
+}
+
+/**
+ * Exclui (soft delete) uma venda
+ */
+export async function deleteVendaAction(
+  id: string,
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const actor = await getAuditActor();
+
+    const [venda] = await db
+      .select()
+      .from(vendas)
+      .where(eq(vendas.id, id))
+      .limit(1);
+
+    if (!venda) {
+      return { success: false, error: 'Venda não encontrada.' };
+    }
+
+    if (venda.status === 'FATURADA') {
+      return { success: false, error: 'Venda faturada não pode ser excluída.' };
+    }
+
+    await db
+      .update(vendas)
+      .set({ ativo: false, updatedAt: new Date() })
+      .where(eq(vendas.id, id));
+
+    await db.insert(auditLogs).values({
+      tabela: 'vendas',
+      registroId: id,
+      acao: 'DELETE',
+      dadosAntigos: venda,
+      userId: actor.currentUserId,
+      userName: actor.currentUserName,
+      userEmail: actor.currentUserEmail,
+      ipAddress: actor.ipAddress,
+      userAgent: actor.userAgent,
+    });
+
+    return { success: true };
+  } catch (err: unknown) {
+    console.error('[deleteVendaAction] Erro:', err);
+    const errorMsg = err instanceof Error ? err.message : 'Erro ao excluir venda.';
+    return { success: false, error: errorMsg };
+  }
+}
+
+/**
+ * Lista formas de pagamento ativas para select
+ */
+export async function getFormasPagamentoForSelectAction(): Promise<{ success: boolean; data: { id: string; nome: string }[]; error?: string }> {
+  try {
+    const data = await db
+      .select({ id: formasPagamento.id, nome: formasPagamento.nome })
+      .from(formasPagamento)
+      .where(eq(formasPagamento.ativo, true))
+      .orderBy(formasPagamento.nome);
+
+    return { success: true, data };
+  } catch (err: unknown) {
+    const errorMsg = err instanceof Error ? err.message : 'Erro ao consultar formas de pagamento.';
+    return { success: false, data: [], error: errorMsg };
+  }
+}
