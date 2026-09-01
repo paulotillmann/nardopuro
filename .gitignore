@@ -45,3 +45,7 @@ drizzle/
 
 # typescript
 *.tsbuildinfo
+
+# supabase cli
+supabase/.temp/
+supabase/.branches/

@@ -10,6 +10,10 @@ export const users = pgTable('users', {
   emailVerified: boolean('email_verified').notNull().default(false),
   image: text('image'),
   isAdmin: boolean('is_admin').notNull().default(false),
+  // Recebe notificação no WhatsApp quando uma nova OS é aberta no sistema
+  recebeWhatsappOs: boolean('recebe_whatsapp_os').notNull().default(false),
+  // Número que recebe esses avisos, no formato (00) 00000-0000
+  whatsapp: text('whatsapp'),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 });

@@ -21,6 +21,8 @@ export interface UserRow {
   name: string;
   email: string;
   isAdmin: boolean;
+  recebeWhatsappOs: boolean;
+  whatsapp: string;
   perfilId: string | null;
   perfilNome: string;
   perfilCodigo: number | null;
@@ -94,6 +96,8 @@ export async function getUsersAction(): Promise<UsersResponse> {
         name: users.name,
         email: users.email,
         isAdmin: users.isAdmin,
+        recebeWhatsappOs: users.recebeWhatsappOs,
+        whatsapp: users.whatsapp,
         createdAt: users.createdAt,
         perfilId: usuarioPerfis.perfilId,
         perfilNome: perfisAcesso.nome,
@@ -137,6 +141,8 @@ export async function getUsersAction(): Promise<UsersResponse> {
         name: u.name,
         email: u.email,
         isAdmin: u.isAdmin,
+        recebeWhatsappOs: u.recebeWhatsappOs,
+        whatsapp: u.whatsapp || '',
         perfilId: u.perfilId,
         perfilNome,
         perfilCodigo: u.perfilCodigo,
@@ -291,6 +297,8 @@ export async function updateUserProfileAction(
     email: string;
     perfilId: string;
     isAdmin?: boolean;
+    recebeWhatsappOs?: boolean;
+    whatsapp?: string;
     newPassword?: string;
   },
 ): Promise<{ success: boolean; error?: string }> {
@@ -342,6 +350,11 @@ export async function updateUserProfileAction(
       }
     }
 
+    // Mantém o valor atual quando o campo não é enviado pelo chamador
+    const recebeWhatsappOsFinal = data.recebeWhatsappOs ?? oldUser.recebeWhatsappOs;
+    const whatsappFinal =
+      data.whatsapp === undefined ? oldUser.whatsapp : data.whatsapp.trim() || null;
+
     await db.transaction(async (tx) => {
       // 1. Atualizar dados do usuário
       await tx
@@ -350,6 +363,8 @@ export async function updateUserProfileAction(
           name,
           email,
           isAdmin: isAdminFinal,
+          recebeWhatsappOs: recebeWhatsappOsFinal,
+          whatsapp: whatsappFinal,
           updatedAt: new Date(),
         })
         .where(eq(users.id, userId));
@@ -377,14 +392,18 @@ export async function updateUserProfileAction(
           name: oldUser.name,
           email: oldUser.email,
           is_admin: oldUser.isAdmin,
+          recebe_whatsapp_os: oldUser.recebeWhatsappOs,
+          whatsapp: oldUser.whatsapp,
         },
         dadosNovos: {
           name,
           email,
           is_admin: isAdminFinal,
+          recebe_whatsapp_os: recebeWhatsappOsFinal,
+          whatsapp: whatsappFinal,
           perfil_id: data.perfilId,
         },
-        camposAlterados: ['name', 'email', 'is_admin', 'perfil_id'],
+        camposAlterados: ['name', 'email', 'is_admin', 'recebe_whatsapp_os', 'whatsapp', 'perfil_id'],
         userId: currentUserId,
         userName: currentUserName,
         userEmail: currentUserEmail,

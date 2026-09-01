@@ -1,0 +1,7 @@
+project_id = "ogjisnvvzmeppclhwkch"
+
+# Disparada pelo trigger trg_nova_os_notifica em ordens_servico, via pg_net.
+# verify_jwt fica desligado porque a chamada vem do Postgres, sem JWT — a
+# autenticação é feita pelo header x-webhook-secret dentro da própria função.
+[functions.notifica-nova-os]
+verify_jwt = false

@@ -23,6 +23,7 @@ import {
   Shield,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
+import { maskPhone } from '@/lib/utils/masks-and-validators';
 import {
   getUsersAction,
   createUserAction,
@@ -49,6 +50,8 @@ export function UsersTab() {
   const [editEmail, setEditEmail] = React.useState('');
   const [editPerfilId, setEditPerfilId] = React.useState('');
   const [editIsAdmin, setEditIsAdmin] = React.useState(false);
+  const [editRecebeWhatsappOs, setEditRecebeWhatsappOs] = React.useState(false);
+  const [editWhatsapp, setEditWhatsapp] = React.useState('');
   const [isSavingEdit, setIsSavingEdit] = React.useState(false);
 
   // Modal: Novo Usuário
@@ -113,6 +116,8 @@ export function UsersTab() {
     setEditEmail(u.email);
     setEditPerfilId(u.perfilId || (availableProfiles[0]?.id ?? ''));
     setEditIsAdmin(u.isAdmin);
+    setEditRecebeWhatsappOs(u.recebeWhatsappOs);
+    setEditWhatsapp(u.whatsapp);
   };
 
   // Salvar Edição de Perfil
@@ -129,6 +134,8 @@ export function UsersTab() {
         email: editEmail,
         perfilId: editPerfilId,
         isAdmin: editIsAdmin,
+        recebeWhatsappOs: editRecebeWhatsappOs,
+        whatsapp: editWhatsapp,
       });
 
       if (res.success) {
@@ -664,6 +671,46 @@ export function UsersTab() {
                     Permite bypass de todas as rotas e autorização para gerenciar outros usuários e configurações.
                   </span>
                 </label>
+              </div>
+
+              {/* Notificação de nova OS no WhatsApp */}
+              <div className="p-3 rounded-3 bg-brand-50 border border-border/80 space-y-3">
+                <div className="flex items-start gap-2.5">
+                  <input
+                    type="checkbox"
+                    id="edit-recebe-whatsapp-os"
+                    checked={editRecebeWhatsappOs}
+                    onChange={(e) => setEditRecebeWhatsappOs(e.target.checked)}
+                    className="mt-0.5 h-4 w-4 rounded border-border text-purple-600 focus:ring-purple-600 cursor-pointer"
+                  />
+                  <label htmlFor="edit-recebe-whatsapp-os" className="text-[9pt] font-semibold text-fg-primary cursor-pointer select-none">
+                    Receber Aviso de Nova OS no WhatsApp (<code>recebe_whatsapp_os = true</code>)
+                    <span className="block font-normal text-fg-muted text-[8.5pt] mt-0.5">
+                      Envia uma mensagem no WhatsApp deste usuário sempre que uma nova Ordem de Serviço for aberta no sistema.
+                    </span>
+                  </label>
+                </div>
+
+                <div>
+                  <label htmlFor="edit-whatsapp" className="block text-[9pt] font-bold text-fg-primary mb-1">
+                    WhatsApp para Avisos:
+                  </label>
+                  <input
+                    id="edit-whatsapp"
+                    type="tel"
+                    inputMode="numeric"
+                    placeholder="(00) 00000-0000"
+                    value={editWhatsapp}
+                    onChange={(e) => setEditWhatsapp(maskPhone(e.target.value))}
+                    className="h-8.5 w-full rounded-3 border border-border bg-surface px-3 text-xs text-fg-primary focus:border-accent-9"
+                  />
+                  {editRecebeWhatsappOs && !editWhatsapp.trim() && (
+                    <span className="mt-1.5 flex items-start gap-1.5 text-[8.5pt] font-semibold text-amber-600 dark:text-amber-400">
+                      <AlertCircle size={12} className="mt-px shrink-0" />
+                      Sem um número informado, o aviso não será enviado para este usuário.
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Modal Actions */}

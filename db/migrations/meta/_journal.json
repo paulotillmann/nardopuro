@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1788191335664,
+      "tag": "0000_uneven_ronan",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1788305336694,
+      "tag": "0001_notificacao_whatsapp_os",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1788305438997,
+      "tag": "0002_gatilho_notifica_nova_os",
+      "breakpoints": true
+    }
+  ]
+}
