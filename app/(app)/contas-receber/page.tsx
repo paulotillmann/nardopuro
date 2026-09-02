@@ -4,200 +4,344 @@ import * as React from 'react';
 import {
   ArrowDownCircle,
   Plus,
-  Search,
-  Filter,
-  Download,
-  Calendar,
+  ArrowLeft,
   DollarSign,
-  AlertCircle,
   CheckCircle2,
   Clock,
+  AlertCircle,
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { ContaReceberTable } from '@/components/contas-receber/conta-receber-table';
+import { ContaReceberForm } from '@/components/contas-receber/conta-receber-form';
+import { LiquidacaoModal } from '@/components/contas-receber/liquidacao-modal';
+import { CancelarTituloModal } from '@/components/contas-receber/cancelar-titulo-modal';
+import type { ContaReceber } from '@/db/schema/contas-receber';
+import type {
+  ViewMode,
+  ContaReceberRow,
+  ContaReceberKPIs,
+  ContaReceberFormData,
+  LiquidacaoFormData,
+} from '@/components/contas-receber/types';
+import {
+  getContasReceberAction,
+  createContaReceberAction,
+  updateContaReceberAction,
+  liquidarContaReceberAction,
+  cancelarContaReceberAction,
+} from '@/app/actions/contas-receber';
+import { toast } from '@/lib/toast';
+
+function formatCurrencyBRL(val: number): string {
+  return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
 
 export default function ContasReceberPage() {
-  const [search, setSearch] = React.useState('');
+  const [viewMode, setViewMode] = React.useState<ViewMode>('list');
+  const [contas, setContas] = React.useState<ContaReceberRow[]>([]);
+  const [kpis, setKpis] = React.useState<ContaReceberKPIs>({
+    totalReceber: 0,
+    totalRecebido: 0,
+    totalAVencer: 0,
+    totalVencido: 0,
+    qtdTitulos: 0,
+    qtdVencidos: 0,
+    percentualLiquidado: 0,
+  });
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [isRefreshing, setIsRefreshing] = React.useState(false);
 
-  const RECEIVABLES_SAMPLE = [
-    {
-      id: '1',
-      title: 'DUP-014280/01',
-      customer: 'TechSul Soluções em TI Ltda',
-      dueDate: '10/09/2026',
-      amount: 'R$ 9.225,00',
-      paymentMethod: 'Boleto Bancário Itaú',
-      status: 'A Vencer',
-    },
-    {
-      id: '2',
-      title: 'DUP-014280/02',
-      customer: 'TechSul Soluções em TI Ltda',
-      dueDate: '10/10/2026',
-      amount: 'R$ 9.225,00',
-      paymentMethod: 'Boleto Bancário Itaú',
-      status: 'A Vencer',
-    },
-    {
-      id: '3',
-      title: 'DUP-014279/01',
-      customer: 'Hospital Regional São Lucas',
-      dueDate: '25/08/2026',
-      amount: 'R$ 54.200,00',
-      paymentMethod: 'Transferência PIX',
-      status: 'Liquidado',
-    },
-    {
-      id: '4',
-      title: 'DUP-014190/01',
-      customer: 'Distribuidora Atlântica Ltda',
-      dueDate: '15/08/2026',
-      amount: 'R$ 6.450,00',
-      paymentMethod: 'Boleto Bancário Bradesco',
-      status: 'Em Atraso',
-    },
-  ];
+  // Editing state
+  const [editingConta, setEditingConta] = React.useState<ContaReceber | null>(null);
 
-  const filteredReceivables = RECEIVABLES_SAMPLE.filter(
-    (r) =>
-      r.title.toLowerCase().includes(search.toLowerCase()) ||
-      r.customer.toLowerCase().includes(search.toLowerCase()) ||
-      r.paymentMethod.toLowerCase().includes(search.toLowerCase()),
-  );
+  // Modal states
+  const [liquidacaoConta, setLiquidacaoConta] = React.useState<ContaReceberRow | null>(null);
+  const [isLiquidacaoOpen, setIsLiquidacaoOpen] = React.useState(false);
+  const [cancelarConta, setCancelarConta] = React.useState<ContaReceberRow | null>(null);
+  const [isCancelarOpen, setIsCancelarOpen] = React.useState(false);
+
+  // Load data
+  const loadContas = React.useCallback(async (showRefreshing = false) => {
+    if (showRefreshing) setIsRefreshing(true);
+    else setIsLoading(true);
+
+    try {
+      const res = await getContasReceberAction();
+      if (res.success) {
+        setContas(res.data);
+        setKpis(res.kpis);
+      } else {
+        toast.error(res.error || 'Falha ao carregar contas a receber.');
+      }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Erro inesperado.';
+      toast.error(msg);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    loadContas();
+  }, [loadContas]);
+
+  // Actions: Create
+  const handleOpenCreate = () => {
+    setEditingConta(null);
+    setViewMode('create');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Actions: Edit
+  const handleOpenEdit = (conta: ContaReceberRow) => {
+    setEditingConta(conta);
+    setViewMode('edit');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Actions: Save (Create or Edit)
+  const handleSaveConta = async (formData: ContaReceberFormData) => {
+    let result: { success: boolean; error?: string };
+
+    if (viewMode === 'edit' && editingConta) {
+      result = await updateContaReceberAction(editingConta.id, formData);
+    } else {
+      result = await createContaReceberAction(formData);
+    }
+
+    if (result.success) {
+      toast.success(
+        viewMode === 'edit'
+          ? 'Título atualizado com sucesso!'
+          : 'Novo título cadastrado com sucesso!',
+      );
+      setViewMode('list');
+      setEditingConta(null);
+      await loadContas(true);
+      return { success: true };
+    } else {
+      toast.error(result.error || 'Erro ao salvar título.');
+      return { success: false, error: result.error };
+    }
+  };
+
+  // Actions: Liquidar
+  const handleOpenLiquidar = (conta: ContaReceberRow) => {
+    setLiquidacaoConta(conta);
+    setIsLiquidacaoOpen(true);
+  };
+
+  const handleConfirmLiquidar = async (contaId: string, dados: LiquidacaoFormData) => {
+    const res = await liquidarContaReceberAction(contaId, dados);
+    if (res.success) {
+      toast.success('Liquidação registrada com sucesso!');
+      await loadContas(true);
+    } else {
+      toast.error(res.error || 'Erro ao liquidar título.');
+    }
+  };
+
+  // Actions: Cancelar
+  const handleOpenCancelar = (conta: ContaReceberRow) => {
+    setCancelarConta(conta);
+    setIsCancelarOpen(true);
+  };
+
+  const handleConfirmCancelar = async (contaId: string, motivo: string) => {
+    const res = await cancelarContaReceberAction(contaId, motivo);
+    if (res.success) {
+      toast.success('Título cancelado com sucesso.');
+      await loadContas(true);
+    } else {
+      toast.error(res.error || 'Erro ao cancelar título.');
+    }
+  };
 
   return (
     <div className="space-y-4 sm:space-y-4.5 animate-in fade-in duration-300">
+
+      {/* 1. Page Header */}
       <PageHeader
-        title="Contas a Receber"
-        subtitle="Controle de duplicatas, liquidações bancárias e inadimplência de clientes"
+        title={
+          viewMode === 'create'
+            ? 'Novo Título a Receber'
+            : viewMode === 'edit'
+            ? 'Editar Título a Receber'
+            : 'Contas a Receber'
+        }
+        subtitle={
+          viewMode === 'create'
+            ? 'Cadastro manual de título, duplicata ou receita avulsa'
+            : viewMode === 'edit'
+            ? `Edição do título ${editingConta?.documento || ''}`
+            : 'Controle de duplicatas, liquidações bancárias e inadimplência de clientes'
+        }
         icon={ArrowDownCircle}
-        badge="Financeiro"
+        badge={
+          viewMode === 'create'
+            ? 'Novo Título'
+            : viewMode === 'edit'
+            ? 'Edição de Título'
+            : 'Financeiro'
+        }
         badgeVariant="emerald"
-        breadcrumbs={[
-          { label: 'Início', href: '/dashboard' },
-          { label: 'Financeiro' },
-          { label: 'Contas a Receber' },
-        ]}
+        breadcrumbs={
+          viewMode === 'list'
+            ? [
+                { label: 'Início', href: '/dashboard' },
+                { label: 'Financeiro' },
+                { label: 'Contas a Receber' },
+              ]
+            : [
+                { label: 'Início', href: '/dashboard' },
+                { label: 'Financeiro' },
+                { label: 'Contas a Receber', href: '#' },
+                { label: viewMode === 'create' ? 'Novo Título' : 'Editar Título' },
+              ]
+        }
         actions={
-          <Button className="gap-2">
-            <Plus size={16} />
-            <span>Novo Título / Duplicata</span>
-          </Button>
+          viewMode === 'list' ? (
+            <Button onClick={handleOpenCreate} className="gap-2 cursor-pointer">
+              <Plus size={16} />
+              <span>Novo Título / Duplicata</span>
+            </Button>
+          ) : (
+            <Button
+              variant="outline"
+              onClick={() => {
+                setViewMode('list');
+                setEditingConta(null);
+              }}
+              className="gap-2 cursor-pointer text-fg-secondary"
+            >
+              <ArrowLeft size={16} />
+              <span>Voltar à Lista</span>
+            </Button>
+          )
         }
       />
 
-      {/* Summary Cards */}
+      {/* 2. Summary KPI Cards */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-4">
+        {/* Total a Receber */}
         <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <span className="text-tgph-1 text-fg-muted font-medium">Total a Receber (Mês)</span>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">R$ 106.890</span>
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">Total a Receber</span>
+            <DollarSign size={16} className="text-fg-muted" />
           </div>
-        </div>
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <span className="text-tgph-1 text-fg-muted font-medium">Recebidos no Período</span>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-emerald-600">R$ 82.400</span>
-            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-              77% liquidado
+            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+              {isLoading ? '...' : formatCurrencyBRL(kpis.totalReceber)}
             </span>
           </div>
         </div>
+
+        {/* Recebidos no Período */}
         <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <span className="text-tgph-1 text-fg-muted font-medium">A Vencer</span>
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">Recebidos no Mês</span>
+            <CheckCircle2 size={16} className="text-fg-muted" />
+          </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">R$ 18.040</span>
+            <span className="font-display text-tgph-6 font-bold text-emerald-600">
+              {isLoading ? '...' : formatCurrencyBRL(kpis.totalRecebido)}
+            </span>
+            {kpis.percentualLiquidado > 0 && (
+              <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                {kpis.percentualLiquidado.toFixed(0)}% liquidado
+              </span>
+            )}
+          </div>
+        </div>
+
+        {/* A Vencer */}
+        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">A Vencer</span>
+            <Clock size={16} className="text-fg-muted" />
+          </div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+              {isLoading ? '...' : formatCurrencyBRL(kpis.totalAVencer)}
+            </span>
             <span className="text-[11px] font-semibold text-fg-muted">em dia</span>
           </div>
         </div>
+
+        {/* Inadimplência */}
         <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <span className="text-tgph-1 text-fg-muted font-medium">Inadimplência / Atraso</span>
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">Inadimplência / Atraso</span>
+            <AlertCircle size={16} className="text-fg-muted" />
+          </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-rose-600">R$ 6.450</span>
-            <span className="text-[11px] font-semibold text-rose-600 bg-rose-500/10 px-2 py-0.5 rounded-full">
-              1 título
+            <span className={`font-display text-tgph-6 font-bold ${kpis.totalVencido > 0 ? 'text-rose-600' : 'text-emerald-600'}`}>
+              {isLoading ? '...' : formatCurrencyBRL(kpis.totalVencido)}
             </span>
+            {kpis.qtdVencidos > 0 && (
+              <span className="text-[11px] font-semibold text-rose-600 bg-rose-500/10 px-2 py-0.5 rounded-full">
+                {kpis.qtdVencidos} título{kpis.qtdVencidos !== 1 ? 's' : ''}
+              </span>
+            )}
+            {kpis.qtdVencidos === 0 && !isLoading && (
+              <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                Nenhum atraso
+              </span>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-4 bg-surface p-3 border border-border/80 shadow-xs">
-        <div className="relative w-full sm:w-80">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
-          <Input
-            placeholder="Buscar por duplicata, cliente ou banco..."
-            className="pl-9 h-9 text-xs"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
+      {/* 3. Content Area */}
+      {viewMode === 'list' ? (
+        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1 min-h-[500px]">
+          <ContaReceberTable
+            contas={contas}
+            isLoading={isLoading}
+            isRefreshing={isRefreshing}
+            onRefresh={() => loadContas(true)}
+            onNewConta={handleOpenCreate}
+            onEditConta={handleOpenEdit}
+            onLiquidarConta={handleOpenLiquidar}
+            onCancelarConta={handleOpenCancelar}
           />
         </div>
-        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs text-fg-secondary">
-            <Filter size={14} />
-            <span>Status</span>
-          </Button>
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs text-fg-secondary">
-            <Download size={14} />
-            <span>Relatório CNAB</span>
-          </Button>
+      ) : (
+        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1">
+          <ContaReceberForm
+            initialData={editingConta}
+            onSave={handleSaveConta}
+            onCancel={() => {
+              setViewMode('list');
+              setEditingConta(null);
+            }}
+          />
         </div>
-      </div>
+      )}
 
-      {/* Receivables Table */}
-      <div className="rounded-5 border border-border/80 bg-surface shadow-1 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-[9pt] uppercase">
-            <thead className="bg-brand-100/60 border-b border-border text-fg-muted font-bold uppercase tracking-wider text-[9pt]">
-              <tr>
-                <th className="px-5 py-3">Duplicata / Título</th>
-                <th className="px-4 py-3">Cliente / Devedor</th>
-                <th className="px-4 py-3">Data Vencimento</th>
-                <th className="px-4 py-3">Forma de Pagamento</th>
-                <th className="px-4 py-3 text-right">Valor Nominal</th>
-                <th className="px-4 py-3 text-center">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              {filteredReceivables.map((r) => (
-                <tr key={r.id} className="hover:bg-brand-100/40 transition-colors">
-                  <td className="px-5 py-3 font-bold font-mono text-fg-primary text-[9pt] uppercase">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-6.5 w-6.5 items-center justify-center rounded-2 bg-emerald-500/10 text-emerald-600 shrink-0">
-                        <ArrowDownCircle size={13} />
-                      </div>
-                      <span>{r.title}</span>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 font-bold text-fg-primary text-[9pt] uppercase">{r.customer}</td>
-                  <td className="px-4 py-3 text-fg-secondary font-medium text-[9pt] uppercase">{r.dueDate}</td>
-                  <td className="px-4 py-3 text-fg-muted text-[9pt] uppercase">{r.paymentMethod}</td>
-                  <td className="px-4 py-3 text-right font-bold text-fg-primary text-[9pt] uppercase">{r.amount}</td>
-                  <td className="px-4 py-3 text-center">
-                    {r.status === 'Liquidado' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-emerald-600 dark:text-emerald-400">
-                        <CheckCircle2 size={11} />
-                        {r.status}
-                      </span>
-                    ) : r.status === 'Em Atraso' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-rose-600 dark:text-rose-400">
-                        <AlertCircle size={11} />
-                        {r.status}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-sky-600 dark:text-sky-400">
-                        <Clock size={11} />
-                        {r.status}
-                      </span>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {/* 4. Modais */}
+      <LiquidacaoModal
+        isOpen={isLiquidacaoOpen}
+        conta={liquidacaoConta}
+        onClose={() => {
+          setIsLiquidacaoOpen(false);
+          setLiquidacaoConta(null);
+        }}
+        onConfirm={handleConfirmLiquidar}
+      />
+
+      <CancelarTituloModal
+        isOpen={isCancelarOpen}
+        conta={cancelarConta}
+        onClose={() => {
+          setIsCancelarOpen(false);
+          setCancelarConta(null);
+        }}
+        onConfirm={handleConfirmCancelar}
+      />
+
     </div>
   );
 }

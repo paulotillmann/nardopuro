@@ -6,7 +6,9 @@ import { clientes } from '@/db/schema/clientes';
 import { produtos } from '@/db/schema/produtos';
 import { formasPagamento } from '@/db/schema/formas-pagamento';
 import { movimentacoesEstoque } from '@/db/schema/movimentacoes-estoque';
+import { contasReceber } from '@/db/schema/contas-receber';
 import { auditLogs } from '@/db/schema/audit-logs';
+import { gerarContasReceberVendaAction, cancelarContasReceberVendaAction } from '@/app/actions/contas-receber';
 import { auth } from '@/lib/auth/server';
 import { headers } from 'next/headers';
 import { eq, desc, sql, and, lt, ne, inArray } from 'drizzle-orm';
@@ -626,6 +628,9 @@ export async function updateStatusVendaAction(
               .where(eq(produtos.id, item.produtoId));
           }
         }
+
+        // ── Gerar Contas a Receber (parcelas) ──
+        await gerarContasReceberVendaAction(id, tx);
       }
 
       // 2. Se faturar diretamente a partir de status onde o estoque ainda não havia sido baixado
@@ -730,6 +735,13 @@ export async function updateStatusVendaAction(
               .where(eq(produtos.id, item.produtoId));
           }
         }
+
+        // ── Cancelar títulos no Contas a Receber ──
+        await cancelarContasReceberVendaAction(
+          id,
+          `Cancelamento da ${tipoLabel} #${venda.numero} - ${motivo || 'Sem motivo informado'}`,
+          tx,
+        );
       }
 
       // Atualizar status da venda

@@ -9,3 +9,4 @@ export * from './movimentacoes-estoque';
 export * from './formas-pagamento';
 export * from './vendas';
 export * from './ordens-servico';
+export * from './contas-receber';
