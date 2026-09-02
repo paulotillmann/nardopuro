@@ -5,8 +5,6 @@ import {
   Package,
   Plus,
   ArrowLeft,
-  CheckCircle2,
-  AlertCircle,
   AlertTriangle,
   DollarSign,
 } from 'lucide-react';
@@ -28,6 +26,7 @@ import {
 } from '@/app/actions/produtos';
 import { getFornecedoresAction } from '@/app/actions/fornecedores';
 import { formatCurrencyBRL } from '@/lib/utils/masks-and-validators';
+import { toast } from '@/lib/toast';
 
 export default function ProdutosPage() {
   const [viewMode, setViewMode] = React.useState<ViewMode>('list');
@@ -39,7 +38,6 @@ export default function ProdutosPage() {
   });
   const [isLoading, setIsLoading] = React.useState(true);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
-  const [feedback, setFeedback] = React.useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   const [editingProduct, setEditingProduct] = React.useState<Produto | null>(null);
   const [inactivatingProduct, setInactivatingProduct] = React.useState<Produto | null>(null);
@@ -60,13 +58,13 @@ export default function ProdutosPage() {
         setProducts(prodRes.data);
         setKpis(prodRes.kpis);
       } else {
-        setFeedback({ type: 'error', message: prodRes.error || 'Falha ao carregar produtos.' });
+        toast.error(prodRes.error || 'Falha ao carregar produtos.');
       }
 
       if (catRes.success) setCategories(catRes.data);
       if (fornRes.success) setFornecedores(fornRes.data);
     } catch (err: unknown) {
-      setFeedback({ type: 'error', message: err instanceof Error ? err.message : 'Erro inesperado.' });
+      toast.error(err instanceof Error ? err.message : 'Erro inesperado.');
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -78,14 +76,12 @@ export default function ProdutosPage() {
   const handleOpenCreate = () => {
     setEditingProduct(null);
     setViewMode('create');
-    setFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleOpenEdit = (product: Produto) => {
     setEditingProduct(product);
     setViewMode('edit');
-    setFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -99,15 +95,13 @@ export default function ProdutosPage() {
     }
 
     if (result.success) {
-      setFeedback({
-        type: 'success',
-        message: viewMode === 'edit' ? 'Produto atualizado com sucesso!' : 'Novo produto cadastrado com sucesso!',
-      });
+      toast.success(viewMode === 'edit' ? 'Produto atualizado com sucesso!' : 'Novo produto cadastrado com sucesso!');
       setViewMode('list');
       setEditingProduct(null);
       await loadData(true);
       return { success: true };
     } else {
+      toast.error(result.error || 'Erro ao salvar produto.');
       return { success: false, error: result.error };
     }
   };
@@ -120,15 +114,14 @@ export default function ProdutosPage() {
   const handleConfirmInactivate = async (produtoId: string, novoStatus: boolean, motivo?: string) => {
     const res = await toggleStatusProdutoAction(produtoId, novoStatus, motivo);
     if (res.success) {
-      setFeedback({
-        type: 'success',
-        message: novoStatus
+      toast.success(
+        novoStatus
           ? 'Produto reativado com sucesso e disponível no sistema.'
           : 'Produto inativado com sucesso.',
-      });
+      );
       await loadData(true);
     } else {
-      setFeedback({ type: 'error', message: res.error || 'Erro ao alterar status.' });
+      toast.error(res.error || 'Erro ao alterar status.');
     }
   };
 
@@ -168,22 +161,6 @@ export default function ProdutosPage() {
           )
         }
       />
-
-      {/* Feedback Banner */}
-      {feedback && (
-        <div className={`rounded-3 border p-3.5 text-xs flex items-center justify-between animate-in slide-in-from-top-2 ${
-          feedback.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-          : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'}`}>
-          <div className="flex items-center gap-2">
-            {feedback.type === 'success'
-              ? <CheckCircle2 size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-              : <AlertCircle size={16} className="shrink-0 text-rose-600 dark:text-rose-400" />}
-            <span className="font-semibold">{feedback.message}</span>
-          </div>
-          <button type="button" onClick={() => setFeedback(null)}
-            className="text-xs font-bold underline opacity-80 hover:opacity-100 cursor-pointer">Fechar</button>
-        </div>
-      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">

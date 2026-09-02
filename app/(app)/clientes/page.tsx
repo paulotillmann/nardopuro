@@ -5,8 +5,6 @@ import {
   Users,
   UserPlus,
   ArrowLeft,
-  CheckCircle2,
-  AlertCircle,
   TrendingUp,
   CreditCard,
   ShieldCheck,
@@ -26,6 +24,7 @@ import {
   toggleStatusClienteAction,
 } from '@/app/actions/clientes';
 import { formatCurrencyBRL } from '@/lib/utils/masks-and-validators';
+import { toast } from '@/lib/toast';
 
 export default function ClientesPage() {
   const [viewMode, setViewMode] = React.useState<ViewMode>('list');
@@ -38,7 +37,6 @@ export default function ClientesPage() {
   });
   const [isLoading, setIsLoading] = React.useState(true);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
-  const [feedback, setFeedback] = React.useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Cliente selecionado para edição
   const [editingClient, setEditingClient] = React.useState<Cliente | null>(null);
@@ -58,11 +56,11 @@ export default function ClientesPage() {
         setClients(res.data);
         setKpis(res.kpis);
       } else {
-        setFeedback({ type: 'error', message: res.error || 'Falha ao carregar clientes do banco.' });
+        toast.error(res.error || 'Falha ao carregar clientes do banco.');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Erro inesperado ao consultar clientes.';
-      setFeedback({ type: 'error', message: msg });
+      toast.error(msg);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -77,7 +75,6 @@ export default function ClientesPage() {
   const handleOpenCreate = () => {
     setEditingClient(null);
     setViewMode('create');
-    setFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -85,7 +82,6 @@ export default function ClientesPage() {
   const handleOpenEdit = (client: Cliente) => {
     setEditingClient(client);
     setViewMode('edit');
-    setFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -100,15 +96,13 @@ export default function ClientesPage() {
     }
 
     if (result.success) {
-      setFeedback({
-        type: 'success',
-        message: viewMode === 'edit' ? 'Cadastro do cliente atualizado com sucesso!' : 'Novo cliente cadastrado com sucesso!',
-      });
+      toast.success(viewMode === 'edit' ? 'Cadastro do cliente atualizado com sucesso!' : 'Novo cliente cadastrado com sucesso!');
       setViewMode('list');
       setEditingClient(null);
       await loadClients(true);
       return { success: true };
     } else {
+      toast.error(result.error || 'Erro ao salvar cliente.');
       return { success: false, error: result.error };
     }
   };
@@ -123,18 +117,14 @@ export default function ClientesPage() {
   const handleConfirmInactivate = async (clienteId: string, novoStatus: boolean, motivo?: string) => {
     const res = await toggleStatusClienteAction(clienteId, novoStatus, motivo);
     if (res.success) {
-      setFeedback({
-        type: 'success',
-        message: novoStatus
+      toast.success(
+        novoStatus
           ? 'Cliente reativado com sucesso e disponível no sistema.'
           : 'Cliente inativado com sucesso. Ele não será mais exibido para consultas.',
-      });
+      );
       await loadClients(true);
     } else {
-      setFeedback({
-        type: 'error',
-        message: res.error || 'Erro ao alterar status do cliente.',
-      });
+      toast.error(res.error || 'Erro ao alterar status do cliente.');
     }
   };
 
@@ -203,33 +193,6 @@ export default function ClientesPage() {
           )
         }
       />
-
-      {/* Feedback Banner */}
-      {feedback && (
-        <div
-          className={`rounded-3 border p-3.5 text-xs flex items-center justify-between animate-in slide-in-from-top-2 ${
-            feedback.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {feedback.type === 'success' ? (
-              <CheckCircle2 size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <AlertCircle size={16} className="shrink-0 text-rose-600 dark:text-rose-400" />
-            )}
-            <span className="font-semibold">{feedback.message}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            className="text-xs font-bold underline opacity-80 hover:opacity-100 cursor-pointer"
-          >
-            Fechar
-          </button>
-        </div>
-      )}
 
       {/* 2. Summary KPI Cards (Exibidos em todos os modos) */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">

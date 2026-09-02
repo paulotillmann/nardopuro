@@ -37,7 +37,7 @@ export function PageHeader({
   breadcrumbs,
   backHref = '/dashboard',
   backLabel = 'Voltar ao Dashboard',
-  showBackButton = true,
+  showBackButton = false,
   actions,
   className,
 }: PageHeaderProps) {
@@ -96,7 +96,7 @@ export function PageHeader({
           )}
           <div>
             <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-              <h1 className="font-display text-tgph-3 sm:text-tgph-4 md:text-tgph-5 lg:text-tgph-6 xl:text-tgph-7 2xl:text-tgph-8 font-extrabold tracking-tight text-fg-primary">
+              <h1 className="font-display text-tgph-3 sm:text-tgph-4 md:text-tgph-4 lg:text-tgph-6 xl:text-tgph-7 2xl:text-tgph-8 font-extrabold tracking-tight text-fg-primary">
                 {title}
               </h1>
 

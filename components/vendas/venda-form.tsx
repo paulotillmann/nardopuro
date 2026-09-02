@@ -42,11 +42,10 @@ export function VendaForm({
   const isEditing = !!initialData;
 
   // Form state
-  const [tipo, setTipo] = React.useState<TipoVenda>(initialData?.tipo as TipoVenda || 'ORCAMENTO');
+  const [tipo, setTipo] = React.useState<TipoVenda>(initialData?.tipo as TipoVenda || 'PRE_VENDA');
   const [clienteId, setClienteId] = React.useState(initialData?.clienteId || '');
   const [clienteSearch, setClienteSearch] = React.useState('');
   const [showClienteDropdown, setShowClienteDropdown] = React.useState(false);
-  const [dataValidade, setDataValidade] = React.useState(initialData?.dataValidade || '');
   const [formaPagamentoId, setFormaPagamentoId] = React.useState(initialData?.formaPagamentoId || '');
   const [condicaoPagamento, setCondicaoPagamento] = React.useState(initialData?.condicaoPagamento || '');
   const [descontoPercentual, setDescontoPercentual] = React.useState(String(initialData?.descontoPercentual || '0'));
@@ -193,7 +192,6 @@ export function VendaForm({
         tipo,
         clienteId: clienteId || undefined,
         clienteNome: selectedCliente?.nomeRazaoSocial || undefined,
-        dataValidade: dataValidade || undefined,
         formaPagamentoId: formaPagamentoId || undefined,
         condicaoPagamento: condicaoPagamento || undefined,
         descontoPercentual,
@@ -230,7 +228,7 @@ export function VendaForm({
           <FileText size={16} className="text-accent-9" />
           <h3 className="text-sm font-bold text-fg-primary">Identificação da Venda</h3>
         </div>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           {/* Tipo */}
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-fg-secondary">Tipo *</label>
@@ -239,7 +237,6 @@ export function VendaForm({
               onChange={(e) => setTipo(e.target.value as TipoVenda)}
               className="w-full h-9 rounded-3 border border-border bg-surface px-3 text-xs text-fg-primary focus:ring-2 focus:ring-accent-9/30 focus:border-accent-9 transition-colors cursor-pointer"
             >
-              <option value="ORCAMENTO">Orçamento</option>
               <option value="PRE_VENDA">Pré-venda</option>
               <option value="VENDA">Venda</option>
             </select>
@@ -294,17 +291,6 @@ export function VendaForm({
                 ))}
               </div>
             )}
-          </div>
-
-          {/* Data Validade */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-fg-secondary">Validade do Orçamento</label>
-            <Input
-              type="date"
-              value={dataValidade}
-              onChange={(e) => setDataValidade(e.target.value)}
-              className="text-xs"
-            />
           </div>
         </div>
       </div>

@@ -5,11 +5,11 @@ import {
   FileText,
   Plus,
   ArrowLeft,
-  CheckCircle2,
-  AlertCircle,
-  ShoppingBag,
-  TrendingUp,
   DollarSign,
+  TrendingUp,
+  Clock,
+  CheckCircle,
+  ShoppingBag,
   AlertTriangle,
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
@@ -18,18 +18,28 @@ import { VendaTable } from '@/components/vendas/venda-table';
 import { VendaForm } from '@/components/vendas/venda-form';
 import { StatusChangeModal } from '@/components/vendas/status-change-modal';
 import { generateVendaPdf } from '@/lib/utils/venda-pdf';
-import type { VendaRow, VendaComItens, VendaKPIs, VendaFormData, StatusVenda, ViewMode, ClienteOption, ProdutoOption } from '@/components/vendas/types';
+import type {
+  ViewMode,
+  VendaRow,
+  VendaComItens,
+  VendaKPIs,
+  VendaFormData,
+  StatusVenda,
+  ClienteOption,
+  ProdutoOption,
+} from '@/components/vendas/types';
 import {
   getVendasAction,
-  getVendaByIdAction,
   createVendaAction,
   updateVendaAction,
   updateStatusVendaAction,
+  getVendaByIdAction,
   getClientesForSelectAction,
   getProdutosForSelectAction,
   getFormasPagamentoForSelectAction,
 } from '@/app/actions/vendas';
 import { formatCurrencyBRL } from '@/lib/utils/masks-and-validators';
+import { toast } from '@/lib/toast';
 
 export default function PreVendaPage() {
   const [viewMode, setViewMode] = React.useState<ViewMode>('list');
@@ -46,7 +56,6 @@ export default function PreVendaPage() {
   });
   const [isLoading, setIsLoading] = React.useState(true);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
-  const [feedback, setFeedback] = React.useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Edit state
   const [editingVenda, setEditingVenda] = React.useState<VendaComItens | null>(null);
@@ -72,11 +81,11 @@ export default function PreVendaPage() {
         setVendas(res.data);
         setKpis(res.kpis);
       } else {
-        setFeedback({ type: 'error', message: res.error || 'Falha ao carregar vendas.' });
+        toast.error(res.error || 'Falha ao carregar vendas.');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Erro inesperado.';
-      setFeedback({ type: 'error', message: msg });
+      toast.error(msg);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -104,7 +113,6 @@ export default function PreVendaPage() {
     setEditingVenda(null);
     await loadSelectOptions();
     setViewMode('create');
-    setFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -115,10 +123,9 @@ export default function PreVendaPage() {
       setEditingVenda(res.data);
       await loadSelectOptions();
       setViewMode('edit');
-      setFeedback(null);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } else {
-      setFeedback({ type: 'error', message: res.error || 'Erro ao carregar venda para edição.' });
+      toast.error(res.error || 'Erro ao carregar venda para edição.');
     }
   };
 
@@ -133,17 +140,17 @@ export default function PreVendaPage() {
     }
 
     if (result.success) {
-      setFeedback({
-        type: 'success',
-        message: viewMode === 'edit'
+      toast.success(
+        viewMode === 'edit'
           ? 'Venda atualizada com sucesso!'
           : 'Nova venda registrada com sucesso!',
-      });
+      );
       setViewMode('list');
       setEditingVenda(null);
       await loadVendas(true);
       return { success: true };
     } else {
+      toast.error(result.error || 'Erro ao salvar venda.');
       return { success: false, error: result.error };
     }
   };
@@ -159,21 +166,14 @@ export default function PreVendaPage() {
     const res = await updateStatusVendaAction(vendaId, novoStatus, motivo);
     if (res.success) {
       const statusLabels: Record<string, string> = {
-        AGUARDANDO_APROVACAO: 'Venda enviada para aprovação.',
-        APROVADA: 'Venda aprovada com sucesso!',
-        FATURADA: 'Venda faturada com sucesso! Movimentações de estoque geradas.',
-        CANCELADA: 'Venda cancelada.',
+        APROVADA: 'Pré-venda aprovada com sucesso! Saída de estoque gerada.',
+        FATURADA: 'Venda faturada com sucesso!',
+        CANCELADA: 'Venda cancelada com sucesso.',
       };
-      setFeedback({
-        type: 'success',
-        message: statusLabels[novoStatus] || 'Status alterado com sucesso.',
-      });
+      toast.success(statusLabels[novoStatus] || 'Status alterado com sucesso.');
       await loadVendas(true);
     } else {
-      setFeedback({
-        type: 'error',
-        message: res.error || 'Erro ao alterar status.',
-      });
+      toast.error(res.error || 'Erro ao alterar status.');
     }
   };
 
@@ -183,7 +183,7 @@ export default function PreVendaPage() {
     if (res.success && res.data) {
       generateVendaPdf(res.data);
     } else {
-      setFeedback({ type: 'error', message: 'Erro ao carregar dados da venda para impressão.' });
+      toast.error('Erro ao carregar dados da venda para impressão.');
     }
   };
 
@@ -193,46 +193,40 @@ export default function PreVendaPage() {
       <PageHeader
         title={
           viewMode === 'create'
-            ? 'Nova Venda / Orçamento'
+            ? 'Novo Orçamento / Pré-Venda'
             : viewMode === 'edit'
-            ? 'Editar Venda / Orçamento'
-            : 'Pré-venda & Orçamentos'
+            ? 'Editar Venda'
+            : 'Pré-Venda & Pedidos'
         }
         subtitle={
           viewMode === 'create'
-            ? 'Emissão de orçamento, pré-venda ou venda direta com seleção de produtos'
+            ? 'Crie uma nova proposta comercial, orçamento ou pedido de venda'
             : viewMode === 'edit'
-            ? `Editando venda #${String(editingVenda?.numero || 0).padStart(4, '0')}`
-            : 'Emissão rápida de propostas comerciais, pedidos balcão e cotações'
+            ? `Edição da Venda #${editingVenda?.numero || ''}`
+            : 'Gestão do pipeline comercial, orçamentos e emissão de vendas'
         }
         icon={FileText}
-        badge={
-          viewMode === 'create'
-            ? 'Novo Registro'
-            : viewMode === 'edit'
-            ? 'Edição'
-            : 'Vendas'
-        }
+        badge={viewMode === 'create' ? 'Inclusão' : viewMode === 'edit' ? 'Edição' : 'Vendas'}
         badgeVariant="accent"
         breadcrumbs={
           viewMode === 'list'
             ? [
                 { label: 'Início', href: '/dashboard' },
-                { label: 'Vendas' },
-                { label: 'Pré-venda & Orçamentos' },
+                { label: 'Comercial' },
+                { label: 'Pré-Venda & Pedidos' },
               ]
             : [
                 { label: 'Início', href: '/dashboard' },
-                { label: 'Vendas' },
-                { label: 'Pré-venda & Orçamentos', href: '#' },
-                { label: viewMode === 'create' ? 'Nova Venda' : 'Editar Venda' },
+                { label: 'Comercial' },
+                { label: 'Pré-Venda & Pedidos', href: '#' },
+                { label: viewMode === 'create' ? 'Novo Pedido' : 'Editar Venda' },
               ]
         }
         actions={
           viewMode === 'list' ? (
             <Button onClick={handleOpenCreate} className="gap-2 cursor-pointer">
               <Plus size={16} />
-              <span>Nova Venda (F9)</span>
+              <span>Nova Pré-Venda</span>
             </Button>
           ) : (
             <Button
@@ -249,33 +243,6 @@ export default function PreVendaPage() {
           )
         }
       />
-
-      {/* Feedback Banner */}
-      {feedback && (
-        <div
-          className={`rounded-3 border p-3.5 text-xs flex items-center justify-between animate-in slide-in-from-top-2 ${
-            feedback.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {feedback.type === 'success' ? (
-              <CheckCircle2 size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <AlertCircle size={16} className="shrink-0 text-rose-600 dark:text-rose-400" />
-            )}
-            <span className="font-semibold">{feedback.message}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            className="text-xs font-bold underline opacity-80 hover:opacity-100 cursor-pointer"
-          >
-            Fechar
-          </button>
-        </div>
-      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">

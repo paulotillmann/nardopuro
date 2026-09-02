@@ -5,8 +5,6 @@ import {
   Truck,
   Plus,
   ArrowLeft,
-  CheckCircle2,
-  AlertCircle,
   CreditCard,
   ShieldCheck,
 } from 'lucide-react';
@@ -24,6 +22,7 @@ import {
   toggleStatusFornecedorAction,
 } from '@/app/actions/fornecedores';
 import { formatCurrencyBRL } from '@/lib/utils/masks-and-validators';
+import { toast } from '@/lib/toast';
 
 export default function FornecedoresPage() {
   const [viewMode, setViewMode] = React.useState<ViewMode>('list');
@@ -36,7 +35,6 @@ export default function FornecedoresPage() {
   });
   const [isLoading, setIsLoading] = React.useState(true);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
-  const [feedback, setFeedback] = React.useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Fornecedor selecionado para edição
   const [editingSupplier, setEditingSupplier] = React.useState<Fornecedor | null>(null);
@@ -56,11 +54,11 @@ export default function FornecedoresPage() {
         setSuppliers(res.data);
         setKpis(res.kpis);
       } else {
-        setFeedback({ type: 'error', message: res.error || 'Falha ao carregar fornecedores do banco.' });
+        toast.error(res.error || 'Falha ao carregar fornecedores do banco.');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Erro inesperado ao consultar fornecedores.';
-      setFeedback({ type: 'error', message: msg });
+      toast.error(msg);
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -75,7 +73,6 @@ export default function FornecedoresPage() {
   const handleOpenCreate = () => {
     setEditingSupplier(null);
     setViewMode('create');
-    setFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -83,7 +80,6 @@ export default function FornecedoresPage() {
   const handleOpenEdit = (supplier: Fornecedor) => {
     setEditingSupplier(supplier);
     setViewMode('edit');
-    setFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -98,15 +94,13 @@ export default function FornecedoresPage() {
     }
 
     if (result.success) {
-      setFeedback({
-        type: 'success',
-        message: viewMode === 'edit' ? 'Cadastro do fornecedor atualizado com sucesso!' : 'Novo fornecedor cadastrado com sucesso!',
-      });
+      toast.success(viewMode === 'edit' ? 'Cadastro do fornecedor atualizado com sucesso!' : 'Novo fornecedor cadastrado com sucesso!');
       setViewMode('list');
       setEditingSupplier(null);
       await loadSuppliers(true);
       return { success: true };
     } else {
+      toast.error(result.error || 'Erro ao salvar fornecedor.');
       return { success: false, error: result.error };
     }
   };
@@ -121,18 +115,14 @@ export default function FornecedoresPage() {
   const handleConfirmInactivate = async (fornecedorId: string, novoStatus: boolean, motivo?: string) => {
     const res = await toggleStatusFornecedorAction(fornecedorId, novoStatus, motivo);
     if (res.success) {
-      setFeedback({
-        type: 'success',
-        message: novoStatus
+      toast.success(
+        novoStatus
           ? 'Fornecedor reativado com sucesso e disponível no sistema.'
           : 'Fornecedor inativado com sucesso. Ele não será mais exibido para consultas.',
-      });
+      );
       await loadSuppliers(true);
     } else {
-      setFeedback({
-        type: 'error',
-        message: res.error || 'Erro ao alterar status do fornecedor.',
-      });
+      toast.error(res.error || 'Erro ao alterar status do fornecedor.');
     }
   };
 
@@ -152,10 +142,10 @@ export default function FornecedoresPage() {
         }
         subtitle={
           viewMode === 'create'
-            ? 'Cadastramento completo de novo fornecedor (Pessoa Física ou Jurídica)'
+            ? 'Cadastramento completo de novo fornecedor de produtos ou serviços'
             : viewMode === 'edit'
             ? `Edição das informações cadastrais, contatos e condições de ${editingSupplier?.nomeRazaoSocial}`
-            : 'Gestão de distribuidores, fabricantes e parceiros de hardware'
+            : 'Gestão da cadeia de suprimentos, catálogo de parceiros e dados fiscais'
         }
         icon={Truck}
         badge={
@@ -163,7 +153,7 @@ export default function FornecedoresPage() {
             ? 'Inclusão Cadastral'
             : viewMode === 'edit'
             ? 'Edição Cadastral'
-            : 'Distribuidores'
+            : 'Base de Fornecedores'
         }
         badgeVariant="accent"
         breadcrumbs={
@@ -201,33 +191,6 @@ export default function FornecedoresPage() {
           )
         }
       />
-
-      {/* Feedback Banner */}
-      {feedback && (
-        <div
-          className={`rounded-3 border p-3.5 text-xs flex items-center justify-between animate-in slide-in-from-top-2 ${
-            feedback.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {feedback.type === 'success' ? (
-              <CheckCircle2 size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <AlertCircle size={16} className="shrink-0 text-rose-600 dark:text-rose-400" />
-            )}
-            <span className="font-semibold">{feedback.message}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            className="text-xs font-bold underline opacity-80 hover:opacity-100 cursor-pointer"
-          >
-            Fechar
-          </button>
-        </div>
-      )}
 
       {/* 2. Summary KPI Cards (Exibidos em todos os modos) */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">

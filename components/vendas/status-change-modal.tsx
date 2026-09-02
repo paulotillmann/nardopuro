@@ -22,9 +22,9 @@ interface StatusChangeModalProps {
 const STATUS_CONFIG: Record<StatusVenda, { label: string; icon: React.ElementType; color: string; bgColor: string; borderColor: string; description: string }> = {
   RASCUNHO: { label: 'Rascunho', icon: AlertTriangle, color: 'text-fg-muted', bgColor: 'bg-gray-500/10', borderColor: 'border-gray-500/30', description: '' },
   AGUARDANDO_APROVACAO: { label: 'Aguardando Aprovação', icon: AlertTriangle, color: 'text-amber-600', bgColor: 'bg-amber-500/10', borderColor: 'border-amber-500/30', description: 'A venda será enviada para aprovação.' },
-  APROVADA: { label: 'Aprovada', icon: CheckCircle2, color: 'text-sky-600', bgColor: 'bg-sky-500/10', borderColor: 'border-sky-500/30', description: 'Ao aprovar, a venda estará pronta para faturamento.' },
-  FATURADA: { label: 'Faturada', icon: FileCheck, color: 'text-emerald-600', bgColor: 'bg-emerald-500/10', borderColor: 'border-emerald-500/30', description: 'Ao faturar, a saída de estoque será gerada automaticamente para todos os itens. Esta ação não pode ser revertida.' },
-  CANCELADA: { label: 'Cancelada', icon: XCircle, color: 'text-rose-600', bgColor: 'bg-rose-500/10', borderColor: 'border-rose-500/30', description: 'Ao cancelar, a venda será encerrada permanentemente.' },
+  APROVADA: { label: 'Aprovada', icon: CheckCircle2, color: 'text-sky-600', bgColor: 'bg-sky-500/10', borderColor: 'border-sky-500/30', description: 'Ao aprovar a pré-venda, a saída de estoque será gerada automaticamente para todos os itens.' },
+  FATURADA: { label: 'Faturada', icon: FileCheck, color: 'text-emerald-600', bgColor: 'bg-emerald-500/10', borderColor: 'border-emerald-500/30', description: 'Ao faturar, a venda será concluída.' },
+  CANCELADA: { label: 'Cancelada', icon: XCircle, color: 'text-rose-600', bgColor: 'bg-rose-500/10', borderColor: 'border-rose-500/30', description: 'Ao cancelar, caso a pré-venda já tenha sido aprovada, o estoque dos produtos será estornado automaticamente.' },
 };
 
 export function StatusChangeModal({

@@ -326,15 +326,6 @@ export function VendaTable({
 
                                 <div className="border-t border-border/60 my-1" />
 
-                                {v.status === 'RASCUNHO' && (
-                                  <button
-                                    onClick={() => { setOpenActionId(null); setDropdownPos(null); onChangeStatus(v, 'AGUARDANDO_APROVACAO'); }}
-                                    className="w-full flex items-center gap-2 px-3 py-2 text-xs text-amber-600 hover:bg-amber-500/10 transition-colors cursor-pointer"
-                                  >
-                                    <Clock size={13} /> Enviar p/ Aprovação
-                                  </button>
-                                )}
-
                                 {(v.status === 'RASCUNHO' || v.status === 'AGUARDANDO_APROVACAO') && (
                                   <button
                                     onClick={() => { setOpenActionId(null); setDropdownPos(null); onChangeStatus(v, 'APROVADA'); }}

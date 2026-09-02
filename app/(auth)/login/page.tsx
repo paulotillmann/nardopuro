@@ -146,7 +146,7 @@ export default function LoginPage() {
               Alta Performance & Gestão 360°
             </div>
 
-            <h1 className="font-display text-[clamp(1.45rem,2.1vw,2.5rem)] font-extrabold leading-[1.18] tracking-tight text-white">
+            <h1 className="font-tight text-[clamp(1.55rem,2.25vw,2.65rem)] font-medium leading-[1.18] tracking-tight text-white">
               Sua empresa,{' '}
               <span className="font-serif italic font-normal text-transparent bg-clip-text bg-gradient-to-r from-[#00f2fe] via-[#38bdf8] to-[#60a5fa]">
                 totalmente

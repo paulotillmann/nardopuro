@@ -27,7 +27,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           <QueryProvider>
             {children}
-            <Toaster position="bottom-right" richColors />
+            <Toaster
+              position="top-right"
+              visibleToasts={5}
+              toastOptions={{
+                duration: 4000,
+              }}
+            />
           </QueryProvider>
         </ThemeProvider>
       </body>

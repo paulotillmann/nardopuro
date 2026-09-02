@@ -22,6 +22,7 @@ import {
   maskCurrency,
   maskDecimal,
   formatNumberPtBr,
+  parseCurrencyInput,
 } from '@/lib/utils/masks-and-validators';
 
 export interface ProductFormProps {
@@ -215,6 +216,48 @@ export function ProductForm({ initialData, categories, fornecedores, onSave, onC
   const [marca, setMarca] = React.useState(initialData?.marca || '');
   const [unidadeModelo, setUnidadeModelo] = React.useState(initialData?.unidadeModelo || '');
   const [fornecedorId, setFornecedorId] = React.useState(initialData?.fornecedorId || '');
+
+  // Handlers para cálculo automático entre Custo, Venda e Margem de Lucro
+  const handlePrecoCustoChange = React.useCallback((novoCustoStr: string) => {
+    setPrecoCusto(novoCustoStr);
+    const custoNum = parseCurrencyInput(novoCustoStr);
+    const margemNum = parseCurrencyInput(margemLucro);
+    const vendaNum = parseCurrencyInput(precoVenda);
+
+    if (custoNum > 0) {
+      if (margemLucro !== '' && margemNum !== 0) {
+        const venda = custoNum * (1 + margemNum / 100);
+        setPrecoVenda(formatNumberPtBr(venda, 2));
+      } else if (precoVenda !== '' && vendaNum > 0) {
+        const margem = ((vendaNum - custoNum) / custoNum) * 100;
+        setMargemLucro(formatNumberPtBr(margem, 2));
+      }
+    }
+  }, [margemLucro, precoVenda]);
+
+  const handlePrecoVendaChange = React.useCallback((novoPrecoVendaStr: string) => {
+    setPrecoVenda(novoPrecoVendaStr);
+    const vendaNum = parseCurrencyInput(novoPrecoVendaStr);
+    const custoNum = parseCurrencyInput(precoCusto);
+
+    if (custoNum > 0 && novoPrecoVendaStr !== '' && vendaNum > 0) {
+      const margem = ((vendaNum - custoNum) / custoNum) * 100;
+      setMargemLucro(formatNumberPtBr(margem, 2));
+    } else if (!novoPrecoVendaStr || vendaNum === 0) {
+      setMargemLucro('');
+    }
+  }, [precoCusto]);
+
+  const handleMargemLucroChange = React.useCallback((novaMargemStr: string) => {
+    setMargemLucro(novaMargemStr);
+    const margemNum = parseCurrencyInput(novaMargemStr);
+    const custoNum = parseCurrencyInput(precoCusto);
+
+    if (custoNum > 0 && novaMargemStr !== '') {
+      const venda = custoNum * (1 + margemNum / 100);
+      setPrecoVenda(formatNumberPtBr(venda, 2));
+    }
+  }, [precoCusto]);
 
   // Status
   const [isSubmitting, setIsSubmitting] = React.useState(false);
@@ -450,13 +493,13 @@ export function ProductForm({ initialData, categories, fornecedores, onSave, onC
           {/* 3. Preços */}
           {activeTab === 'precos' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs animate-in fade-in duration-200">
-              <NumericInput label="Preço de Custo (R$):" value={precoCusto} onChange={setPrecoCusto} prefix="R$" />
+              <NumericInput label="Preço de Custo (R$):" value={precoCusto} onChange={handlePrecoCustoChange} prefix="R$" />
               <NumericInput label="Substituição Tributária (%):" value={substituicaoTributaria} onChange={setSubstituicaoTributaria} suffix="%" />
               <NumericInput label="Alíquota Receita (%):" value={receitaAliquota} onChange={setReceitaAliquota} suffix="%" />
-              <NumericInput label="Preço de Venda (R$):" value={precoVenda} onChange={setPrecoVenda} prefix="R$" bold />
-              <NumericInput label="Margem de Lucro (%):" value={margemLucro} onChange={setMargemLucro} suffix="%" />
+              <NumericInput label="Preço de Venda (R$):" value={precoVenda} onChange={handlePrecoVendaChange} prefix="R$" bold />
+              <NumericInput label="Margem de Lucro (%):" value={margemLucro} onChange={handleMargemLucroChange} suffix="%" />
               <div className="sm:col-span-3 p-3 rounded-3 bg-brand-50 border border-border/80 text-[8.5pt] text-fg-muted">
-                <strong>Dica:</strong> A margem de lucro pode ser calculada automaticamente com base na diferença entre preço de venda e custo. Configure este cálculo nas preferências do sistema.
+                <strong>Cálculo Automático:</strong> Ao digitar o Preço de Venda, a Margem de Lucro é calculada com base no custo. Da mesma forma, ao informar a Margem de Lucro, o Preço de Venda é calculado automaticamente.
               </div>
             </div>
           )}

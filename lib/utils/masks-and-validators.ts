@@ -176,19 +176,23 @@ export function formatNumberPtBr(
 export function maskDecimal(value: string | null | undefined, maxDecimals: number = 4): string {
   if (value === null || value === undefined || value === '') return '';
 
+  const str = String(value).trim();
+  const isNegative = str.startsWith('-');
+
   // Converte pontos em vírgulas e remove caracteres inválidos
-  const clean = String(value).replace(/\./g, ',').replace(/[^\d,]/g, '');
-  if (!clean) return '';
+  const clean = str.replace(/\./g, ',').replace(/[^\d,]/g, '');
+  if (!clean) return isNegative ? '-' : '';
 
   // Permite apenas uma vírgula
   const firstComma = clean.indexOf(',');
+  let result = clean;
   if (firstComma !== -1) {
     const intPart = clean.slice(0, firstComma);
     const decPart = clean.slice(firstComma + 1).replace(/,/g, '').slice(0, maxDecimals);
-    return `${intPart},${decPart}`;
+    result = `${intPart},${decPart}`;
   }
 
-  return clean;
+  return isNegative ? `-${result}` : result;
 }
 
 /**

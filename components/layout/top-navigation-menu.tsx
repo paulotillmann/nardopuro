@@ -473,11 +473,11 @@ export function TopNavigationMenu() {
                     <NavigationMenuContent className="left-auto right-0">
                       <div className="grid w-[480px] grid-cols-2 gap-2 p-3">
                         <NavItemCard
-                          href="/clientes"
+                          href="/crm"
                           icon={Headphones}
                           title="Atendimentos & OS"
                           description="Chamados técnicos e ordens de serviço"
-                          badge="4 Abertos"
+                          badge="Kanban"
                           badgeVariant="accent"
                         />
                         <NavItemCard

@@ -5,8 +5,6 @@ import {
   Boxes,
   Plus,
   ArrowLeft,
-  CheckCircle2,
-  AlertCircle,
   TrendingUp,
   DollarSign,
   Calendar,
@@ -29,6 +27,7 @@ import {
 import { getProdutosAction } from '@/app/actions/produtos';
 import { getFornecedoresAction } from '@/app/actions/fornecedores';
 import { formatCurrencyBRL } from '@/lib/utils/masks-and-validators';
+import { toast } from '@/lib/toast';
 
 export default function EstoquePage() {
   const [viewMode, setViewMode] = React.useState<ViewMode>('list');
@@ -40,7 +39,6 @@ export default function EstoquePage() {
   });
   const [isLoading, setIsLoading] = React.useState(true);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
-  const [feedback, setFeedback] = React.useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
   // Estados para Ver e Excluir
   const [viewingMovement, setViewingMovement] = React.useState<MovimentacaoRow | null>(null);
@@ -63,13 +61,13 @@ export default function EstoquePage() {
         setMovements(movRes.data);
         setKpis(movRes.kpis);
       } else {
-        setFeedback({ type: 'error', message: movRes.error || 'Falha ao carregar movimentações.' });
+        toast.error(movRes.error || 'Falha ao carregar movimentações.');
       }
 
       if (prodRes.success) setProducts(prodRes.data);
       if (fornRes.success) setFornecedores(fornRes.data);
     } catch (err: unknown) {
-      setFeedback({ type: 'error', message: err instanceof Error ? err.message : 'Erro inesperado.' });
+      toast.error(err instanceof Error ? err.message : 'Erro inesperado.');
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -80,7 +78,6 @@ export default function EstoquePage() {
 
   const handleOpenCreate = () => {
     setViewMode('create');
-    setFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -97,16 +94,10 @@ export default function EstoquePage() {
   const handleConfirmDelete = async (movementId: string, motivo?: string) => {
     const res = await deleteMovimentacaoAction(movementId, motivo);
     if (res.success) {
-      setFeedback({
-        type: 'success',
-        message: 'Movimentação excluída e saldo do produto estornado com sucesso!',
-      });
+      toast.success('Movimentação excluída e saldo do produto estornado com sucesso!');
       await loadData(true);
     } else {
-      setFeedback({
-        type: 'error',
-        message: res.error || 'Erro ao excluir e estornar movimentação.',
-      });
+      toast.error(res.error || 'Erro ao excluir e estornar movimentação.');
     }
   };
 
@@ -114,11 +105,12 @@ export default function EstoquePage() {
     const result = await createEntradaEstoqueAction(formData);
 
     if (result.success) {
-      setFeedback({ type: 'success', message: 'Entrada de estoque registrada com sucesso! Saldo do produto atualizado.' });
+      toast.success('Entrada de estoque registrada com sucesso! Saldo do produto atualizado.');
       setViewMode('list');
       await loadData(true);
       return { success: true };
     }
+    toast.error(result.error || 'Erro ao registrar entrada de estoque.');
     return { success: false, error: result.error };
   };
 
@@ -167,22 +159,6 @@ export default function EstoquePage() {
           )
         }
       />
-
-      {/* Feedback */}
-      {feedback && (
-        <div className={`rounded-3 border p-3.5 text-xs flex items-center justify-between animate-in slide-in-from-top-2 ${
-          feedback.type === 'success' ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-          : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'}`}>
-          <div className="flex items-center gap-2">
-            {feedback.type === 'success'
-              ? <CheckCircle2 size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-              : <AlertCircle size={16} className="shrink-0 text-rose-600 dark:text-rose-400" />}
-            <span className="font-semibold">{feedback.message}</span>
-          </div>
-          <button type="button" onClick={() => setFeedback(null)}
-            className="text-xs font-bold underline opacity-80 hover:opacity-100 cursor-pointer">Fechar</button>
-        </div>
-      )}
 
       {/* KPIs */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">

@@ -576,17 +576,16 @@ export async function updateStatusVendaAction(
     }
 
     await db.transaction(async (tx) => {
-      // Se faturar → gerar saída de estoque para cada item
-      if (novoStatus === 'FATURADA') {
-        updateData.dataFaturamento = new Date();
+      const tipoLabel = venda.tipo === 'PRE_VENDA' ? 'pré-venda' : 'venda';
 
+      // 1. Se aprovada e ainda não havia baixado estoque (não era APROVADA nem FATURADA)
+      if (novoStatus === 'APROVADA' && venda.status !== 'APROVADA' && venda.status !== 'FATURADA') {
         const itens = await tx
           .select()
           .from(vendaItens)
           .where(eq(vendaItens.vendaId, id));
 
         for (const item of itens) {
-          // Buscar saldo atual do produto
           const [produto] = await tx
             .select({
               id: produtos.id,
@@ -606,13 +605,117 @@ export async function updateStatusVendaAction(
             await tx.insert(movimentacoesEstoque).values({
               produtoId: item.produtoId,
               tipoMovimento: 'SAIDA',
-              tipoEntrada: `Venda #${venda.numero}`,
+              tipoEntrada: `${venda.tipo === 'PRE_VENDA' ? 'Pré-venda' : 'Venda'} #${venda.numero}`,
               quantidade: item.quantidade,
               custoUnitario: item.precoUnitario,
               custoTotal: item.valorTotalItem,
               saldoAnterior: saldoAnterior.toFixed(3),
               saldoPosterior: saldoPosterior.toFixed(3),
-              motivo: `Faturamento da venda #${venda.numero} - ${venda.clienteNome || 'Cliente não informado'}`,
+              motivo: `Aprovação da ${tipoLabel} #${venda.numero} - ${venda.clienteNome || 'Cliente não informado'}`,
+              userId: actor.currentUserId,
+              userName: actor.currentUserName,
+            });
+
+            // Atualizar estoque do produto
+            await tx
+              .update(produtos)
+              .set({
+                estoqueAtual: saldoPosterior.toFixed(3),
+                updatedAt: new Date(),
+              })
+              .where(eq(produtos.id, item.produtoId));
+          }
+        }
+      }
+
+      // 2. Se faturar diretamente a partir de status onde o estoque ainda não havia sido baixado
+      if (novoStatus === 'FATURADA') {
+        updateData.dataFaturamento = new Date();
+
+        if (venda.status !== 'APROVADA') {
+          const itens = await tx
+            .select()
+            .from(vendaItens)
+            .where(eq(vendaItens.vendaId, id));
+
+          for (const item of itens) {
+            const [produto] = await tx
+              .select({
+                id: produtos.id,
+                estoqueAtual: produtos.estoqueAtual,
+                descricao: produtos.descricao,
+              })
+              .from(produtos)
+              .where(eq(produtos.id, item.produtoId))
+              .limit(1);
+
+            if (produto) {
+              const saldoAnterior = parseFloat(String(produto.estoqueAtual || '0'));
+              const qtdSaida = parseFloat(String(item.quantidade || '0'));
+              const saldoPosterior = saldoAnterior - qtdSaida;
+
+              // Inserir movimentação de saída
+              await tx.insert(movimentacoesEstoque).values({
+                produtoId: item.produtoId,
+                tipoMovimento: 'SAIDA',
+                tipoEntrada: `${venda.tipo === 'PRE_VENDA' ? 'Pré-venda' : 'Venda'} #${venda.numero}`,
+                quantidade: item.quantidade,
+                custoUnitario: item.precoUnitario,
+                custoTotal: item.valorTotalItem,
+                saldoAnterior: saldoAnterior.toFixed(3),
+                saldoPosterior: saldoPosterior.toFixed(3),
+                motivo: `Faturamento da ${tipoLabel} #${venda.numero} - ${venda.clienteNome || 'Cliente não informado'}`,
+                userId: actor.currentUserId,
+                userName: actor.currentUserName,
+              });
+
+              // Atualizar estoque do produto
+              await tx
+                .update(produtos)
+                .set({
+                  estoqueAtual: saldoPosterior.toFixed(3),
+                  updatedAt: new Date(),
+                })
+                .where(eq(produtos.id, item.produtoId));
+            }
+          }
+        }
+      }
+
+      // 3. Se cancelar e o estoque já tinha sido baixado (estava APROVADA ou FATURADA) → estornar estoque
+      if (novoStatus === 'CANCELADA' && (venda.status === 'APROVADA' || venda.status === 'FATURADA')) {
+        const itens = await tx
+          .select()
+          .from(vendaItens)
+          .where(eq(vendaItens.vendaId, id));
+
+        for (const item of itens) {
+          const [produto] = await tx
+            .select({
+              id: produtos.id,
+              estoqueAtual: produtos.estoqueAtual,
+              descricao: produtos.descricao,
+            })
+            .from(produtos)
+            .where(eq(produtos.id, item.produtoId))
+            .limit(1);
+
+          if (produto) {
+            const saldoAnterior = parseFloat(String(produto.estoqueAtual || '0'));
+            const qtdEstorno = parseFloat(String(item.quantidade || '0'));
+            const saldoPosterior = saldoAnterior + qtdEstorno;
+
+            // Inserir movimentação de entrada (estorno)
+            await tx.insert(movimentacoesEstoque).values({
+              produtoId: item.produtoId,
+              tipoMovimento: 'ENTRADA',
+              tipoEntrada: `Estorno #${venda.numero}`,
+              quantidade: item.quantidade,
+              custoUnitario: item.precoUnitario,
+              custoTotal: item.valorTotalItem,
+              saldoAnterior: saldoAnterior.toFixed(3),
+              saldoPosterior: saldoPosterior.toFixed(3),
+              motivo: `Estorno por cancelamento da ${tipoLabel} #${venda.numero} - ${venda.clienteNome || 'Cliente não informado'}`,
               userId: actor.currentUserId,
               userName: actor.currentUserName,
             });
@@ -678,8 +781,8 @@ export async function deleteVendaAction(
       return { success: false, error: 'Venda não encontrada.' };
     }
 
-    if (venda.status === 'FATURADA') {
-      return { success: false, error: 'Venda faturada não pode ser excluída.' };
+    if (venda.status === 'FATURADA' || venda.status === 'APROVADA') {
+      return { success: false, error: 'Venda aprovada ou faturada não pode ser excluída. Cancele-a primeiro.' };
     }
 
     await db

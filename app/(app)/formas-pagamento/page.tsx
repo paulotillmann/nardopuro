@@ -6,7 +6,6 @@ import {
   Plus,
   ArrowLeft,
   CheckCircle2,
-  AlertCircle,
   Search,
   Edit2,
   Ban,
@@ -24,6 +23,7 @@ import {
   updateFormaPagamentoAction,
   toggleStatusFormaPagamentoAction,
 } from '@/app/actions/formas-pagamento';
+import { toast } from '@/lib/toast';
 
 const TIPOS_PAGAMENTO = [
   'Dinheiro',
@@ -41,7 +41,6 @@ export default function FormasPagamentoPage() {
   const [viewMode, setViewMode] = React.useState<ViewMode>('list');
   const [formas, setFormas] = React.useState<FormaPagamento[]>([]);
   const [isLoading, setIsLoading] = React.useState(true);
-  const [feedback, setFeedback] = React.useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [editingForma, setEditingForma] = React.useState<FormaPagamento | null>(null);
   const [searchTerm, setSearchTerm] = React.useState('');
   const [isSaving, setIsSaving] = React.useState(false);
@@ -65,11 +64,11 @@ export default function FormasPagamentoPage() {
       if (res.success) {
         setFormas(res.data);
       } else {
-        setFeedback({ type: 'error', message: res.error || 'Falha ao carregar formas de pagamento.' });
+        toast.error(res.error || 'Falha ao carregar formas de pagamento.');
       }
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Erro inesperado.';
-      setFeedback({ type: 'error', message: msg });
+      toast.error(msg);
     } finally {
       setIsLoading(false);
     }
@@ -96,7 +95,6 @@ export default function FormasPagamentoPage() {
     resetForm();
     setEditingForma(null);
     setViewMode('create');
-    setFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -113,7 +111,6 @@ export default function FormasPagamentoPage() {
       ativo: fp.ativo,
     });
     setViewMode('edit');
-    setFeedback(null);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -130,21 +127,20 @@ export default function FormasPagamentoPage() {
       }
 
       if (result.success) {
-        setFeedback({
-          type: 'success',
-          message: viewMode === 'edit'
+        toast.success(
+          viewMode === 'edit'
             ? 'Forma de pagamento atualizada com sucesso!'
             : 'Nova forma de pagamento cadastrada com sucesso!',
-        });
+        );
         setViewMode('list');
         setEditingForma(null);
         resetForm();
         await loadFormas();
       } else {
-        setFeedback({ type: 'error', message: result.error || 'Erro ao salvar.' });
+        toast.error(result.error || 'Erro ao salvar.');
       }
     } catch {
-      setFeedback({ type: 'error', message: 'Erro inesperado ao salvar.' });
+      toast.error('Erro inesperado ao salvar.');
     } finally {
       setIsSaving(false);
     }
@@ -153,13 +149,10 @@ export default function FormasPagamentoPage() {
   const handleToggleStatus = async (fp: FormaPagamento) => {
     const res = await toggleStatusFormaPagamentoAction(fp.id, !fp.ativo);
     if (res.success) {
-      setFeedback({
-        type: 'success',
-        message: fp.ativo ? 'Forma de pagamento inativada.' : 'Forma de pagamento reativada.',
-      });
+      toast.success(fp.ativo ? 'Forma de pagamento inativada.' : 'Forma de pagamento reativada.');
       await loadFormas();
     } else {
-      setFeedback({ type: 'error', message: res.error || 'Erro ao alterar status.' });
+      toast.error(res.error || 'Erro ao alterar status.');
     }
   };
 
@@ -226,33 +219,6 @@ export default function FormasPagamentoPage() {
           )
         }
       />
-
-      {/* Feedback Banner */}
-      {feedback && (
-        <div
-          className={`rounded-3 border p-3.5 text-xs flex items-center justify-between animate-in slide-in-from-top-2 ${
-            feedback.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
-              : 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
-          }`}
-        >
-          <div className="flex items-center gap-2">
-            {feedback.type === 'success' ? (
-              <CheckCircle2 size={16} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
-            ) : (
-              <AlertCircle size={16} className="shrink-0 text-rose-600 dark:text-rose-400" />
-            )}
-            <span className="font-semibold">{feedback.message}</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setFeedback(null)}
-            className="text-xs font-bold underline opacity-80 hover:opacity-100 cursor-pointer"
-          >
-            Fechar
-          </button>
-        </div>
-      )}
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">

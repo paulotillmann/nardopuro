@@ -1,4 +1,4 @@
-import { Inter, Poppins, JetBrains_Mono } from 'next/font/google';
+import { Inter, Poppins, JetBrains_Mono, Inter_Tight, Instrument_Serif } from 'next/font/google';
 
 export const fontSans = Inter({
   subsets: ['latin'],
@@ -19,4 +19,20 @@ export const fontMono = JetBrains_Mono({
   display: 'swap',
 });
 
-export const fontVariables = `${fontSans.variable} ${fontDisplay.variable} ${fontMono.variable}`;
+export const fontInterTight = Inter_Tight({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-inter-tight',
+  display: 'swap',
+});
+
+export const fontInstrumentSerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: ['400'],
+  style: ['normal', 'italic'],
+  variable: '--font-instrument-serif',
+  display: 'swap',
+});
+
+export const fontVariables = `${fontSans.variable} ${fontDisplay.variable} ${fontMono.variable} ${fontInterTight.variable} ${fontInstrumentSerif.variable}`;
+

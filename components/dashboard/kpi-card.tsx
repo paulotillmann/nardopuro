@@ -31,24 +31,27 @@ export function KpiCard({
   subtitle,
   icon: Icon,
   trend,
-  sparkline = [20, 35, 30, 45, 60, 55, 75, 80],
+  sparkline,
   variant = 'default',
   progress,
 }: KpiCardProps) {
   // Sparkline calculation
-  const max = Math.max(...sparkline, 1);
-  const min = Math.min(...sparkline, 0);
+  const hasSparkline = !!(sparkline && sparkline.length > 1);
+  const max = hasSparkline ? Math.max(...sparkline, 1) : 1;
+  const min = hasSparkline ? Math.min(...sparkline, 0) : 0;
   const range = max - min || 1;
   const height = 32;
   const width = 90;
 
-  const points = sparkline
-    .map((val, idx) => {
-      const x = (idx / (sparkline.length - 1)) * width;
-      const y = height - ((val - min) / range) * (height - 6) - 3;
-      return `${x},${y}`;
-    })
-    .join(' ');
+  const points = hasSparkline
+    ? sparkline!
+        .map((val, idx) => {
+          const x = (idx / (sparkline!.length - 1)) * width;
+          const y = height - ((val - min) / range) * (height - 6) - 3;
+          return `${x},${y}`;
+        })
+        .join(' ')
+    : '';
 
   const strokeColor =
     variant === 'accent'
@@ -127,91 +130,93 @@ export function KpiCard({
       </div>
 
       {/* Middle/Bottom: Trend and Sparkline */}
-      <div
-        className={cn(
-          'mt-2.5 flex items-end justify-between gap-2.5 pt-2 border-t min-w-0',
-          isAccent ? 'border-slate-800/80' : 'border-border/40'
-        )}
-      >
-        {trend && (
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <div className="flex items-center gap-1.5 text-tgph-1 font-semibold leading-none">
-              {trend.direction === 'up' && (
-                <span
-                  className={cn(
-                    'inline-flex items-center rounded px-1.5 py-0.5 whitespace-nowrap',
-                    isAccent
-                      ? 'text-emerald-400 bg-emerald-500/15'
-                      : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'
-                  )}
-                >
-                  <TrendingUp size={11} className="mr-0.5 shrink-0" />
-                  +{trend.value}%
-                </span>
-              )}
-              {trend.direction === 'down' && (
-                <span
-                  className={cn(
-                    'inline-flex items-center rounded px-1.5 py-0.5 whitespace-nowrap',
-                    isAccent
-                      ? 'text-rose-400 bg-rose-500/15'
-                      : 'text-rose-600 dark:text-rose-400 bg-rose-500/10'
-                  )}
-                >
-                  <TrendingDown size={11} className="mr-0.5 shrink-0" />
-                  -{trend.value}%
-                </span>
-              )}
-              {trend.direction === 'neutral' && (
-                <span
-                  className={cn(
-                    'inline-flex items-center rounded px-1.5 py-0.5 whitespace-nowrap',
-                    isAccent ? 'text-slate-400 bg-slate-800' : 'text-fg-muted bg-brand-200'
-                  )}
-                >
-                  <Minus size={11} className="mr-0.5 shrink-0" />
-                  {trend.value}%
-                </span>
-              )}
+      {(trend || hasSparkline) && (
+        <div
+          className={cn(
+            'mt-2.5 flex items-end justify-between gap-2.5 pt-2 border-t min-w-0',
+            isAccent ? 'border-slate-800/80' : 'border-border/40'
+          )}
+        >
+          {trend && (
+            <div className="min-w-0 flex-1 space-y-0.5">
+              <div className="flex items-center gap-1.5 text-tgph-1 font-semibold leading-none">
+                {trend.direction === 'up' && (
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded px-1.5 py-0.5 whitespace-nowrap',
+                      isAccent
+                        ? 'text-emerald-400 bg-emerald-500/15'
+                        : 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10'
+                    )}
+                  >
+                    <TrendingUp size={11} className="mr-0.5 shrink-0" />
+                    +{trend.value}%
+                  </span>
+                )}
+                {trend.direction === 'down' && (
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded px-1.5 py-0.5 whitespace-nowrap',
+                      isAccent
+                        ? 'text-rose-400 bg-rose-500/15'
+                        : 'text-rose-600 dark:text-rose-400 bg-rose-500/10'
+                    )}
+                  >
+                    <TrendingDown size={11} className="mr-0.5 shrink-0" />
+                    -{trend.value}%
+                  </span>
+                )}
+                {trend.direction === 'neutral' && (
+                  <span
+                    className={cn(
+                      'inline-flex items-center rounded px-1.5 py-0.5 whitespace-nowrap',
+                      isAccent ? 'text-slate-400 bg-slate-800' : 'text-fg-muted bg-brand-200'
+                    )}
+                  >
+                    <Minus size={11} className="mr-0.5 shrink-0" />
+                    {trend.value}%
+                  </span>
+                )}
+              </div>
+              <p
+                className={cn(
+                  'text-[11px] truncate leading-tight mt-0.5',
+                  isAccent ? 'text-slate-400' : 'text-fg-muted'
+                )}
+                title={trend.label}
+              >
+                {trend.label}
+              </p>
             </div>
-            <p
-              className={cn(
-                'text-[11px] truncate leading-tight mt-0.5',
-                isAccent ? 'text-slate-400' : 'text-fg-muted'
-              )}
-              title={trend.label}
-            >
-              {trend.label}
-            </p>
-          </div>
-        )}
+          )}
 
-        {/* Inline Mini Sparkline */}
-        {sparkline && sparkline.length > 1 && (
-          <div className="w-18 sm:w-22 h-7.5 shrink-0">
-            <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full overflow-visible">
-              <defs>
-                <linearGradient id={`grad-${title.replace(/\s+/g, '')}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor={strokeColor} stopOpacity={isAccent ? 0.45 : 0.25} />
-                  <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0" />
-                </linearGradient>
-              </defs>
-              <polygon
-                points={`0,${height} ${points} ${width},${height}`}
-                fill={`url(#grad-${title.replace(/\s+/g, '')})`}
-              />
-              <polyline
-                fill="none"
-                stroke={strokeColor}
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                points={points}
-              />
-            </svg>
-          </div>
-        )}
-      </div>
+          {/* Inline Mini Sparkline */}
+          {hasSparkline && (
+            <div className="w-18 sm:w-22 h-7.5 shrink-0">
+              <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full overflow-visible">
+                <defs>
+                  <linearGradient id={`grad-${title.replace(/\s+/g, '')}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={strokeColor} stopOpacity={isAccent ? 0.45 : 0.25} />
+                    <stop offset="100%" stopColor={strokeColor} stopOpacity="0.0" />
+                  </linearGradient>
+                </defs>
+                <polygon
+                  points={`0,${height} ${points} ${width},${height}`}
+                  fill={`url(#grad-${title.replace(/\s+/g, '')})`}
+                />
+                <polyline
+                  fill="none"
+                  stroke={strokeColor}
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  points={points}
+                />
+              </svg>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Optional Progress Bar (ex: Meta de vendas) */}
       {progress && (
