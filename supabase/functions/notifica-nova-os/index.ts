@@ -83,6 +83,12 @@ const TIPO_SERVICO: Record<string, string> = {
   DESENVOLVIMENTO: '💻 Desenvolvimento',
   CABEAMENTO: '🔌 Cabeamento',
   CONSULTORIA: '🎓 Consultoria',
+  ORCAMENTO: '🧮 Orçamento',
+  VENDA_EQUIPAMENTO: '🛒 Venda de Equipamento',
+  LOCACAO: '📦 Locação',
+  FINANCEIRO_BOLETO: '🧾 2ª Via de Boleto',
+  FINANCEIRO_NOTA_FISCAL: '📄 Nota Fiscal',
+  FINANCEIRO_PAGAMENTO: '💰 Pagamento / Financeiro',
 };
 
 const STATUS: Record<string, string> = {

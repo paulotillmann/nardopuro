@@ -11,6 +11,10 @@ import { clientes } from './clientes';
 import { users } from './auth';
 
 // ── Enums ────────────────────────────────────────────────────────────────────
+// Os sete primeiros valores são das OS técnicas; os seis seguintes vieram com o
+// atendimento de Vendas e Financeiro no agente de WhatsApp. Como não existe uma
+// coluna `setor`, é este enum que diz de qual área é a OS — a deduplicação de
+// chamados só roda sobre os tipos técnicos.
 export const tipoServicoEnum = pgEnum('tipo_servico', [
   'SUPORTE_TECNICO',
   'MANUTENCAO_PREVENTIVA',
@@ -19,6 +23,12 @@ export const tipoServicoEnum = pgEnum('tipo_servico', [
   'DESENVOLVIMENTO',
   'CABEAMENTO',
   'CONSULTORIA',
+  'ORCAMENTO',
+  'VENDA_EQUIPAMENTO',
+  'LOCACAO',
+  'FINANCEIRO_BOLETO',
+  'FINANCEIRO_NOTA_FISCAL',
+  'FINANCEIRO_PAGAMENTO',
 ]);
 
 export const statusOSEnum = pgEnum('status_os', [

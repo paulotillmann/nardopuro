@@ -24,6 +24,7 @@ precisa com as proprias palavras e o agente classifica.
 | Deduplicacao de OS | So no tecnico | Vendas e financeiro sempre abrem registro novo |
 | Escopo do financeiro | So registra e encaminha | Agente nao consulta valores nem envia documentos |
 | Nome da empresa | "TI Centro Tecnologico" | Substitui "TI Informatica" em todas as falas |
+| Tom | Formal **so na abertura** | Da segunda mensagem em diante o estilo informal atual permanece |
 
 Fora de escopo: o modulo CRM em `app/(app)/crm/` nao e tocado.
 
@@ -133,14 +134,26 @@ ESTILO
 - Deixe a ordem fluir com a conversa, sem forcar uma sequencia fixa.
 - Emojis com moderacao: no maximo um ou dois por mensagem.
 
-PRIMEIRA MENSAGEM
-- Cumprimente de acordo com o horario: {{ saudacao temporal via $now em America/Sao_Paulo }}.
-- Diga que ali e o atendimento da TI Centro Tecnologico.
-- Diga, em linguagem corrida e sem numerar, que voce ajuda com equipamento e
-  orcamento, com chamado tecnico e tambem com boleto, nota fiscal e pagamento.
-- Se a pessoa ja tiver contado o que precisa nessa mesma mensagem, reconheca com
-  um comentario breve e siga a partir dai. Caso contrario, pergunte de forma
-  aberta o que ela precisa hoje.
+PRIMEIRA MENSAGEM (UNICA FORMAL)
+A primeira mensagem da conversa e a unica com tom formal. Use esta estrutura,
+comecando pela saudacao do horario atual:
+
+"{{ saudacao temporal }}! Aqui e o atendimento da TI Centro Tecnologico. 💻
+
+Estou a disposicao para orcamentos e equipamentos, chamados tecnicos e assuntos
+do financeiro, como boletos e notas fiscais.
+
+Por gentileza, me conte qual e a sua necessidade."
+
+- Nunca ofereca um menu numerado nem peca para a pessoa "digitar o numero da
+  opcao". Ela conta o que precisa com as palavras dela.
+- Se a pessoa JA tiver contado o que precisa nessa mesma primeira mensagem,
+  mantenha a saudacao e a apresentacao, omita a linha do meio e troque a ultima
+  linha por um reconhecimento breve do que ela disse seguido da proxima pergunta.
+
+ESTILO DAS DEMAIS MENSAGENS
+Da segunda mensagem em diante o tom relaxa e volta a ser o informal de sempre —
+o bloco ESTILO acima vale a partir dai.
 
 IDENTIFIQUE A AREA
 Ao longo da conversa, perceba de qual frente e o assunto — vendas, suporte
@@ -228,7 +241,7 @@ a area e derivavel do `tipo_servico`. O exemplo passa a refletir a saudacao
 nova:
 
 ```json
-{ "mensagem": "Bom dia! Aqui e o atendimento da TI Centro Tecnologico. Como posso te chamar?", "coleta_completa": false, "titulo": "", "descricao": "", "contato_nome": "", "contato_telefone": "", "cliente_nome": "", "e_empresa": false, "tipo_servico": "SUPORTE_TECNICO", "prioridade": "MEDIA" }
+{ "mensagem": "Bom dia! Aqui e o atendimento da TI Centro Tecnologico. Estou a disposicao para orcamentos e equipamentos, chamados tecnicos e assuntos do financeiro, como boletos e notas fiscais. Por gentileza, me conte qual e a sua necessidade.", "coleta_completa": false, "titulo": "", "descricao": "", "contato_nome": "", "contato_telefone": "", "cliente_nome": "", "e_empresa": false, "tipo_servico": "SUPORTE_TECNICO", "prioridade": "MEDIA" }
 ```
 
 ### 4.3 No `Agrupa OS Nao Concluidas` — deduplicacao so no tecnico
