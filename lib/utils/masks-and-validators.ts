@@ -222,3 +222,66 @@ export function maskCurrency(value: string | null | undefined): string {
   return `${formattedInt},${decPart}`;
 }
 
+/**
+ * Faz parse da condição de pagamento em formatos como "30/60/90", "15/45", "30 dias", "30", "0/30/60", "3x" e retorna array de dias.
+ * Se não for um formato válido, retorna null.
+ */
+export function parseCondicaoPagamento(condicao: string | null | undefined): number[] | null {
+  if (!condicao) return null;
+  const str = condicao.trim();
+  if (!str) return null;
+
+  // Formato "3x", "4x", etc.
+  const matchX = str.match(/^(\d+)\s*x$/i);
+  if (matchX) {
+    const qtd = parseInt(matchX[1], 10);
+    if (qtd > 0 && qtd <= 60) {
+      return Array.from({ length: qtd }, (_, i) => (i + 1) * 30);
+    }
+  }
+
+  // Formato "à vista" ou "a vista"
+  if (/^a\s*vista|à\s*vista$/i.test(str)) {
+    return [0];
+  }
+
+  // Se tiver barras "30/60/90", "15/45", "0/30/60"
+  if (str.includes('/')) {
+    const parts = str
+      .split('/')
+      .map((p) => parseInt(p.replace(/[^\d]/g, ''), 10))
+      .filter((n) => !isNaN(n) && n >= 0);
+    return parts.length > 0 ? parts : null;
+  }
+
+  // Se tiver vírgulas "30, 60, 90"
+  if (str.includes(',')) {
+    const parts = str
+      .split(',')
+      .map((p) => parseInt(p.replace(/[^\d]/g, ''), 10))
+      .filter((n) => !isNaN(n) && n >= 0);
+    return parts.length > 0 ? parts : null;
+  }
+
+  // Se tiver hífens "30-60-90"
+  if (str.includes('-') && !str.startsWith('-')) {
+    const parts = str
+      .split('-')
+      .map((p) => parseInt(p.replace(/[^\d]/g, ''), 10))
+      .filter((n) => !isNaN(n) && n >= 0);
+    return parts.length > 0 ? parts : null;
+  }
+
+  // Formato "30 dias" ou apenas número "30"
+  const digitsOnly = str.replace(/[^\d]/g, '');
+  if (digitsOnly) {
+    const num = parseInt(digitsOnly, 10);
+    if (!isNaN(num) && num >= 0) {
+      return [num];
+    }
+  }
+
+  return null;
+}
+
+
