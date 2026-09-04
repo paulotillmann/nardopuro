@@ -5,3 +5,9 @@ project_id = "ogjisnvvzmeppclhwkch"
 # autenticação é feita pelo header x-webhook-secret dentro da própria função.
 [functions.notifica-nova-os]
 verify_jwt = false
+
+# Disparada pelo job lembrete-agenda do pg_cron, via fn_lembrete_agenda_tick e
+# pg_net. Mesma razão do verify_jwt desligado: a chamada nasce no Postgres, sem
+# JWT, e quem autentica é o header x-webhook-secret dentro da função.
+[functions.lembrete-agenda]
+verify_jwt = false

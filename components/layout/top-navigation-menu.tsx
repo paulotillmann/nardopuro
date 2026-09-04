@@ -53,6 +53,7 @@ interface NavItemCardProps {
   description: string;
   badge?: string;
   badgeVariant?: 'default' | 'accent' | 'warning' | 'success';
+  disabled?: boolean;
 }
 
 function NavItemCard({
@@ -62,9 +63,36 @@ function NavItemCard({
   description,
   badge,
   badgeVariant = 'default',
+  disabled = false,
 }: NavItemCardProps) {
   const pathname = usePathname();
-  const isActive = pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = !disabled && (pathname === href || pathname.startsWith(`${href}/`));
+
+  if (disabled) {
+    return (
+      <div
+        className="group flex items-start gap-3 rounded-4 p-3 opacity-50 cursor-not-allowed select-none bg-brand-100/40 border border-dashed border-border/60"
+        title="Funcionalidade desativada"
+      >
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-3 bg-brand-200 text-fg-muted">
+          <Icon size={18} strokeWidth={2} />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2">
+            <span className="text-tgph-2 font-semibold tracking-tight text-fg-muted">{title}</span>
+            {badge && (
+              <span className="rounded-full px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wider bg-brand-200 text-fg-muted">
+                {badge}
+              </span>
+            )}
+          </div>
+          <p className="text-tgph-1 text-fg-muted line-clamp-1 mt-0.5 leading-normal">
+            {description}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <Link
@@ -180,7 +208,7 @@ export function TopNavigationMenu() {
   const showFornecedores = canAccessRoute('/fornecedores');
   const showRepresentantes = canAccessRoute('/representantes');
   const showFormasPagamento = canAccessRoute('/formas-pagamento') || isAdmin;
-  const showCadastros = showClientes || showProdutos || showFornecedores || showRepresentantes || showFormasPagamento;
+  const showCadastros = showClientes || showProdutos || showFornecedores || showFormasPagamento;
 
   const showPreVenda = canAccessRoute('/pre-venda');
   const showNfe = canAccessRoute('/nfe');
@@ -291,14 +319,6 @@ export function TopNavigationMenu() {
                             description="Distribuidores e parceiros de hardware"
                           />
                         )}
-                        {showRepresentantes && (
-                          <NavItemCard
-                            href="/representantes"
-                            icon={UserCog}
-                            title="Representantes"
-                            description="Vendedores, metas e comissões"
-                          />
-                        )}
                         {showFormasPagamento && (
                           <NavItemCard
                             href="/formas-pagamento"
@@ -342,27 +362,19 @@ export function TopNavigationMenu() {
                           />
                         )}
                         {showPreVenda && (
-                          <NavItemCard
-                            href="/pre-venda"
-                            icon={ShieldCheck}
-                            title="Histórico de Pedidos"
-                            description="Acompanhamento de entregas e status"
-                          />
-                        )}
-                        {showPreVenda && (
-                          <div className="flex flex-col justify-between rounded-4 bg-gradient-to-br from-brand-100 to-brand-200/60 p-3 border border-border/60">
+                          <div className="col-span-2 flex items-center justify-between rounded-4 bg-gradient-to-r from-brand-100 via-brand-100 to-brand-200/60 p-3 border border-border/60">
                             <div>
                               <div className="flex items-center gap-1.5 text-accent-9 font-semibold text-tgph-2">
                                 <Sparkles size={14} />
                                 <span>Venda Rápida F9</span>
                               </div>
-                              <p className="text-tgph-1 text-fg-muted mt-1">
+                              <p className="text-tgph-1 text-fg-muted mt-0.5">
                                 Abra um novo orçamento em menos de 10 segundos
                               </p>
                             </div>
                             <Link
                               href="/pre-venda"
-                              className="mt-2 inline-flex items-center gap-1 text-[11px] font-semibold text-accent-9 hover:underline"
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-9 hover:underline whitespace-nowrap"
                             >
                               Emitir agora <ChevronRight size={12} />
                             </Link>
@@ -404,8 +416,9 @@ export function TopNavigationMenu() {
                             icon={Package}
                             title="Entrada de NF-e"
                             description="Importação automática via XML"
-                            badge="XML"
-                            badgeVariant="success"
+                            badge="Desativado"
+                            badgeVariant="default"
+                            disabled
                           />
                         )}
                       </div>
@@ -448,14 +461,6 @@ export function TopNavigationMenu() {
                           title="Fluxo de Caixa"
                           description="Projeções diárias, semanais e DRE"
                         />
-                        {showContasReceber && (
-                          <NavItemCard
-                            href="/contas-receber"
-                            icon={Clock}
-                            title="Cobrança & Inadimplência"
-                            description="Relatórios de atrasos e renegociações"
-                          />
-                        )}
                       </div>
                     </NavigationMenuContent>
                   </NavigationMenuItem>
@@ -481,22 +486,12 @@ export function TopNavigationMenu() {
                           badgeVariant="accent"
                         />
                         <NavItemCard
-                          href="/pre-venda"
-                          icon={TrendingUp}
-                          title="Pipeline & Oportunidades"
-                          description="Funil de cotações e follow-up comercial"
-                        />
-                        <NavItemCard
-                          href="/clientes"
+                          href="/crm/agenda"
                           icon={CalendarCheck}
-                          title="Agenda & Visitas"
-                          description="Registro de contatos e retornos agendados"
-                        />
-                        <NavItemCard
-                          href="/clientes"
-                          icon={Users}
-                          title="Contratos de TI"
-                          description="Manutenção mensal e suporte contínuo"
+                          title="Agenda"
+                          description="Compromissos, reuniões, anotações e tarefas"
+                          badge="Pessoal"
+                          badgeVariant="accent"
                         />
                       </div>
                     </NavigationMenuContent>
@@ -697,11 +692,6 @@ export function TopNavigationMenu() {
                       <Truck size={16} /> Fornecedores
                     </Link>
                   )}
-                  {showRepresentantes && (
-                    <Link href="/representantes" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/representantes') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                      <UserCog size={16} /> Representantes
-                    </Link>
-                  )}
                   {showFormasPagamento && (
                     <Link href="/formas-pagamento" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/formas-pagamento') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
                       <Receipt size={16} /> Formas de Pagamento
@@ -770,8 +760,11 @@ export function TopNavigationMenu() {
                   CRM
                 </p>
                 <div className="mt-1 space-y-0.5">
-                  <Link href="/crm" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/crm') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
+                  <Link href="/crm" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname === '/crm' ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
                     <Headphones size={16} /> Atendimentos & Suporte
+                  </Link>
+                  <Link href="/crm/agenda" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/crm/agenda') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
+                    <CalendarCheck size={16} /> Agenda
                   </Link>
                 </div>
               </div>

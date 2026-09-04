@@ -165,7 +165,11 @@ select vault.create_secret('<64 hex aleatorios>',
        'edge_lembrete_agenda_secret', 'Header x-webhook-secret da lembrete-agenda');
 ```
 
-O mesmo valor do segundo segredo vai no secret `WEBHOOK_SECRET` da função.
+O mesmo valor do segundo segredo vai no secret `LEMBRETE_AGENDA_SECRET` do
+projeto. O nome é próprio, e não `WEBHOOK_SECRET`, porque secrets de Edge
+Function no Supabase são definidos por projeto e visíveis a todas as funções —
+reaproveitar o nome faria `lembrete-agenda` e `notifica-nova-os` dividirem o
+mesmo segredo, e rotacionar um rotacionaria os dois.
 
 ## Riscos conhecidos
 

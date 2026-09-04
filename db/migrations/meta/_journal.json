@@ -29,6 +29,20 @@
       "when": 1788371803858,
       "tag": "0003_ampliacao_tipo_servico_vendas_financeiro",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1788550253296,
+      "tag": "0004_agenda_eventos",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1788552321374,
+      "tag": "0005_lembrete_agenda",
+      "breakpoints": true
     }
   ]
 }

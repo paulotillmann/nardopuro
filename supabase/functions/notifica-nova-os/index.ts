@@ -8,6 +8,9 @@
 // (segredo `edge_notifica_nova_os_secret`) e nos secrets desta função.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { normalizaTelefone } from '../_shared/telefone.ts';
+import { enviaWhatsapp, evolutionConfigurado } from '../_shared/evolution.ts';
+import { VAZIO, REGUA, formataData, texto, rotulaEnum } from '../_shared/formato.ts';
 
 // A trigger envia `to_jsonb(NEW)` inteiro, então o payload espelha a linha de
 // `ordens_servico` — qualquer coluna nova aparece aqui sem alterar o SQL.
@@ -46,34 +49,8 @@ interface Destinatario {
 }
 
 const WEBHOOK_SECRET = Deno.env.get('WEBHOOK_SECRET') ?? '';
-const EVOLUTION_API_URL = (Deno.env.get('EVOLUTION_API_URL') ?? '').replace(/\/+$/, '');
-const EVOLUTION_APIKEY = Deno.env.get('EVOLUTION_APIKEY') ?? '';
-const EVOLUTION_INSTANCE = Deno.env.get('EVOLUTION_INSTANCE') ?? 'ti informatica';
-
-/**
- * Converte um telefone brasileiro em qualquer formato para os dígitos com DDI
- * que o Evolution espera: 55 + DDD + número.
- *
- * O 55 inicial só é removido quando o total tem 12 ou 13 dígitos — do contrário
- * um celular do DDD 55 (Rio Grande do Sul) seria mutilado.
- */
-function normalizaTelefone(bruto: string | null): string | null {
-  let d = (bruto ?? '').replace(/\D/g, '');
-  if (!d) return null;
-
-  if (d.length >= 12 && d.startsWith('55')) d = d.slice(2);
-
-  // Fixo/celular antigo sem o nono dígito
-  if (d.length === 10) d = d.slice(0, 2) + '9' + d.slice(2);
-
-  if (d.length !== 11) return null;
-  return `55${d}`;
-}
 
 // ── Formatação da mensagem ───────────────────────────────────────────────────
-
-const VAZIO = '—';
-const REGUA = '━━━━━━━━━━━━━━━━━━';
 
 const TIPO_SERVICO: Record<string, string> = {
   SUPORTE_TECNICO: '🖥️ Suporte Técnico',
@@ -106,36 +83,6 @@ const PRIORIDADE: Record<string, string> = {
   ALTA: '🟠 Alta',
   URGENTE: '🔴 Urgente',
 };
-
-/** Enum sem tradução cadastrada vira `PRIMEIRA_LETRA maiúscula` legível. */
-function rotulaEnum(mapa: Record<string, string>, valor: string | null): string {
-  if (!valor) return VAZIO;
-  return mapa[valor] ?? valor.replaceAll('_', ' ');
-}
-
-/** Timestamp ISO → `dd/mm/aaaa às hh:mm` no fuso de Brasília. */
-function formataData(iso: string | null): string {
-  if (!iso) return VAZIO;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return VAZIO;
-
-  const partes = new Intl.DateTimeFormat('pt-BR', {
-    timeZone: 'America/Sao_Paulo',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).formatToParts(d);
-
-  const p = (t: string) => partes.find((x) => x.type === t)?.value ?? '';
-  return `${p('day')}/${p('month')}/${p('year')} às ${p('hour')}:${p('minute')}`;
-}
-
-function texto(valor: string | null): string {
-  const v = (valor ?? '').trim();
-  return v.length > 0 ? v : VAZIO;
-}
 
 function montaMensagem(os: OsPayload): string {
   const l: string[] = [];
@@ -177,32 +124,6 @@ function montaMensagem(os: OsPayload): string {
   return l.join('\n');
 }
 
-async function enviaWhatsapp(numero: string, texto: string) {
-  const url = `${EVOLUTION_API_URL}/message/sendText/${encodeURIComponent(EVOLUTION_INSTANCE)}`;
-
-  const resp = await fetch(url, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      apikey: EVOLUTION_APIKEY,
-    },
-    body: JSON.stringify({ number: numero, text: texto, delay: 1200 }),
-  });
-
-  const corpo = await resp.text();
-  if (!resp.ok) {
-    throw new Error(`Evolution respondeu ${resp.status}: ${corpo.slice(0, 400)}`);
-  }
-
-  let providerId: string | null = null;
-  try {
-    providerId = JSON.parse(corpo)?.key?.id ?? null;
-  } catch {
-    // resposta sem JSON utilizável; segue sem o id
-  }
-  return providerId;
-}
-
 Deno.serve(async (req) => {
   if (req.method !== 'POST') {
     return new Response('Method Not Allowed', { status: 405 });
@@ -212,7 +133,7 @@ Deno.serve(async (req) => {
     return new Response('Unauthorized', { status: 401 });
   }
 
-  if (!EVOLUTION_API_URL || !EVOLUTION_APIKEY) {
+  if (!evolutionConfigurado()) {
     console.error('EVOLUTION_API_URL ou EVOLUTION_APIKEY nao configurados');
     return new Response(
       JSON.stringify({ error: 'Evolution nao configurado nesta funcao' }),
@@ -249,7 +170,7 @@ Deno.serve(async (req) => {
     );
   }
 
-  const texto = montaMensagem(os);
+  const mensagem = montaMensagem(os);
   const registros: Record<string, unknown>[] = [];
   let enviados = 0;
 
@@ -273,7 +194,7 @@ Deno.serve(async (req) => {
     }
 
     try {
-      const providerId = await enviaWhatsapp(numero, texto);
+      const providerId = await enviaWhatsapp(numero, mensagem);
       registros.push({ ...base, status: 'ENVIADO', provider_id: providerId });
       enviados++;
     } catch (err) {
