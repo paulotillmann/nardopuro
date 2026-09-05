@@ -11,6 +11,12 @@
   "observability": {
     "enabled": true
   },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "784c2821e5ad45928fe73c249a4419c1"
+    }
+  ],
   "vars": {
     "APP_NAME": "TIinformatica"
     // NEXT_PUBLIC_* e outros env vars não secretos vão aqui
