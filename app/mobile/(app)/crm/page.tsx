@@ -126,11 +126,11 @@ export default function MobileCRMPage() {
         {/* Title Bar with New Button */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-white flex items-center gap-2">
-              <ClipboardList className="h-5 w-5 text-[#00e5ff]" />
+            <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+              <ClipboardList className="h-5 w-5 text-sky-600 dark:text-[#00e5ff]" />
               Atendimentos & OS
             </h1>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
               {filteredOrdens.length} de {ordens.length} registros
             </p>
           </div>
@@ -139,7 +139,7 @@ export default function MobileCRMPage() {
             <button
               onClick={loadData}
               disabled={loading}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white active:scale-95 transition-all"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white active:scale-95 transition-all shadow-xs cursor-pointer"
               title="Recarregar lista"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -147,7 +147,7 @@ export default function MobileCRMPage() {
 
             <Link
               href="/mobile/crm/nova"
-              className="flex h-9 items-center gap-1.5 px-3 rounded-xl bg-gradient-to-r from-[#00e5ff] to-[#0284c7] text-black font-bold text-xs shadow-md active:scale-95 transition-all"
+              className="flex h-9 items-center gap-1.5 px-3 rounded-xl bg-gradient-to-r from-[#00e5ff] via-[#38bdf8] to-[#0284c7] text-black font-bold text-xs shadow-md active:scale-95 transition-all"
             >
               <Plus className="h-4 w-4 stroke-[3]" />
               <span>Nova OS</span>
@@ -157,7 +157,7 @@ export default function MobileCRMPage() {
 
         {/* Search Bar */}
         <div className="relative flex items-center">
-          <div className="pointer-events-none absolute left-3 flex items-center text-zinc-400">
+          <div className="pointer-events-none absolute left-3 flex items-center text-slate-400 dark:text-zinc-400">
             <Search className="h-4 w-4" />
           </div>
           <input
@@ -165,12 +165,12 @@ export default function MobileCRMPage() {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Buscar por cliente, título, #OS..."
-            className="w-full rounded-xl border border-zinc-800 bg-[#0a0f1d] py-2.5 pl-9 pr-8 text-xs text-white placeholder-zinc-500 focus:border-[#00e5ff] focus:outline-none focus:ring-1 focus:ring-[#00e5ff]/30"
+            className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0a0f1d] py-2.5 pl-9 pr-8 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:border-sky-500 dark:focus:border-[#00e5ff] focus:outline-none focus:ring-1 focus:ring-sky-500/30 dark:focus:ring-[#00e5ff]/30 shadow-xs"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-zinc-800 text-zinc-400 hover:text-white"
+              className="absolute right-2.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-200 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
             >
               <X className="h-3 w-3" />
             </button>
@@ -188,17 +188,17 @@ export default function MobileCRMPage() {
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
                 className={cn(
-                  'flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 cursor-pointer border',
+                  'flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 cursor-pointer border shadow-xs',
                   isSelected
-                    ? 'bg-[#00e5ff]/15 text-[#00e5ff] border-[#00e5ff]/40 shadow-[0_0_12px_rgba(0,229,255,0.2)]'
-                    : 'bg-[#0a0f1d] text-zinc-400 border-zinc-800 hover:border-zinc-700'
+                    ? 'bg-sky-500/10 text-sky-700 dark:bg-[#00e5ff]/15 dark:text-[#00e5ff] border-sky-300 dark:border-[#00e5ff]/40 dark:shadow-[0_0_12px_rgba(0,229,255,0.2)]'
+                    : 'bg-white dark:bg-[#0a0f1d] text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
                 )}
               >
                 <span>{tab.label}</span>
                 <span
                   className={cn(
                     'rounded-full px-1.5 py-0.2 text-[10px]',
-                    isSelected ? 'bg-[#00e5ff] text-black font-bold' : 'bg-zinc-800 text-zinc-400'
+                    isSelected ? 'bg-sky-600 text-white dark:bg-[#00e5ff] dark:text-black font-bold' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'
                   )}
                 >
                   {count}
@@ -211,16 +211,16 @@ export default function MobileCRMPage() {
         {/* OS Cards List */}
         <div className="pt-2">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-12 space-y-2 text-zinc-400">
-              <Loader2 className="h-6 w-6 animate-spin text-[#00e5ff]" />
+            <div className="flex flex-col items-center justify-center py-12 space-y-2 text-slate-500 dark:text-zinc-400">
+              <Loader2 className="h-6 w-6 animate-spin text-sky-600 dark:text-[#00e5ff]" />
               <span className="text-xs">Carregando ordens de serviço...</span>
             </div>
           ) : filteredOrdens.length === 0 ? (
-            <div className="rounded-2xl border border-zinc-800 bg-[#0a0f1d] p-8 text-center text-zinc-400 space-y-3">
-              <FolderOpen className="h-10 w-10 mx-auto text-zinc-600" />
+            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0a0f1d] p-8 text-center text-slate-500 dark:text-zinc-400 space-y-3 shadow-sm">
+              <FolderOpen className="h-10 w-10 mx-auto text-slate-400 dark:text-zinc-600" />
               <div>
-                <p className="text-sm font-bold text-white">Nenhum chamado encontrado</p>
-                <p className="text-xs text-zinc-500 mt-0.5">
+                <p className="text-sm font-bold text-slate-900 dark:text-white">Nenhum chamado encontrado</p>
+                <p className="text-xs text-slate-500 dark:text-zinc-500 mt-0.5">
                   {searchTerm
                     ? 'Tente ajustar os termos da sua pesquisa.'
                     : 'Não há ordens de serviço para o filtro selecionado.'}
@@ -228,7 +228,7 @@ export default function MobileCRMPage() {
               </div>
               <Link
                 href="/mobile/crm/nova"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#00e5ff] to-[#0284c7] text-black text-xs font-bold shadow-md"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#00e5ff] via-[#38bdf8] to-[#0284c7] text-black text-xs font-bold shadow-md"
               >
                 <Plus className="h-4 w-4" />
                 <span>Criar nova OS</span>

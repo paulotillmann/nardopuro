@@ -165,11 +165,11 @@ export default function MobileAgendaPage() {
         {/* Title Bar with New Event button */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-lg font-bold tracking-tight text-white flex items-center gap-2">
-              <CalendarDays className="h-5 w-5 text-[#00e5ff]" />
+            <h1 className="text-lg font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
+              <CalendarDays className="h-5 w-5 text-sky-600 dark:text-[#00e5ff]" />
               Minha Agenda
             </h1>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-slate-500 dark:text-zinc-400">
               {filteredEventos.length} evento(s) no período
             </p>
           </div>
@@ -178,7 +178,7 @@ export default function MobileAgendaPage() {
             <button
               onClick={loadData}
               disabled={loading}
-              className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-white active:scale-95 transition-all"
+              className="flex h-9 w-9 items-center justify-center rounded-xl bg-white dark:bg-zinc-900 border border-slate-200 dark:border-zinc-800 text-slate-600 dark:text-zinc-300 hover:text-slate-900 dark:hover:text-white active:scale-95 transition-all shadow-xs cursor-pointer"
               title="Atualizar agenda"
             >
               <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
@@ -186,7 +186,7 @@ export default function MobileAgendaPage() {
 
             <button
               onClick={() => setIsDrawerOpen(true)}
-              className="flex h-9 items-center gap-1.5 px-3 rounded-xl bg-gradient-to-r from-[#00e5ff] to-[#0284c7] text-black font-bold text-xs shadow-md active:scale-95 transition-all cursor-pointer"
+              className="flex h-9 items-center gap-1.5 px-3 rounded-xl bg-gradient-to-r from-[#00e5ff] via-[#38bdf8] to-[#0284c7] text-black font-bold text-xs shadow-md active:scale-95 transition-all cursor-pointer"
             >
               <Plus className="h-4 w-4 stroke-[3]" />
               <span>Novo Evento</span>
@@ -196,23 +196,23 @@ export default function MobileAgendaPage() {
 
         {/* KPIs Compactos */}
         <div className="grid grid-cols-3 gap-2">
-          <div className="rounded-xl border border-sky-500/20 bg-[#0a0f1d] p-2.5 text-center">
-            <span className="text-[10px] text-zinc-400 block font-medium">Reuniões</span>
-            <span className="text-base font-bold text-purple-400 mt-0.5 block">
+          <div className="rounded-xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#0a0f1d] p-2.5 text-center shadow-xs">
+            <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-medium">Reuniões</span>
+            <span className="text-base font-bold text-purple-600 dark:text-purple-400 mt-0.5 block">
               {kpis.reunioes}
             </span>
           </div>
 
-          <div className="rounded-xl border border-sky-500/20 bg-[#0a0f1d] p-2.5 text-center">
-            <span className="text-[10px] text-zinc-400 block font-medium">Compromissos</span>
-            <span className="text-base font-bold text-[#00e5ff] mt-0.5 block">
+          <div className="rounded-xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#0a0f1d] p-2.5 text-center shadow-xs">
+            <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-medium">Compromissos</span>
+            <span className="text-base font-bold text-sky-600 dark:text-[#00e5ff] mt-0.5 block">
               {kpis.compromissos}
             </span>
           </div>
 
-          <div className="rounded-xl border border-sky-500/20 bg-[#0a0f1d] p-2.5 text-center">
-            <span className="text-[10px] text-zinc-400 block font-medium">Tarefas Pend.</span>
-            <span className="text-base font-bold text-emerald-400 mt-0.5 block">
+          <div className="rounded-xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#0a0f1d] p-2.5 text-center shadow-xs">
+            <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-medium">Tarefas Pend.</span>
+            <span className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 block">
               {kpis.tarefasPendentes}
             </span>
           </div>
@@ -221,10 +221,10 @@ export default function MobileAgendaPage() {
         {/* Horizontal Days Strip (Carrossel de Dias) */}
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-semibold text-zinc-300">Selecione o Dia:</span>
+            <span className="font-semibold text-slate-700 dark:text-zinc-300">Selecione o Dia:</span>
             <button
               onClick={() => setSelectedDate(selectedDate === 'ALL' ? daysStrip[2]?.dateStr : 'ALL')}
-              className="text-[11px] font-bold text-[#00e5ff] hover:underline"
+              className="text-[11px] font-bold text-sky-600 dark:text-[#00e5ff] hover:underline cursor-pointer"
             >
               {selectedDate === 'ALL' ? 'Filtrar por dia' : 'Ver Todos os Dias'}
             </button>
@@ -240,16 +240,16 @@ export default function MobileAgendaPage() {
                   key={day.dateStr}
                   onClick={() => setSelectedDate(day.dateStr)}
                   className={cn(
-                    'flex flex-col items-center justify-center min-w-[54px] py-2.5 px-2 rounded-2xl border transition-all active:scale-95 cursor-pointer relative',
+                    'flex flex-col items-center justify-center min-w-[54px] py-2.5 px-2 rounded-2xl border transition-all active:scale-95 cursor-pointer relative shadow-xs',
                     isSelected
-                      ? 'bg-gradient-to-b from-sky-950/80 to-[#0a0f1d] border-[#00e5ff] shadow-[0_0_15px_rgba(0,229,255,0.3)]'
-                      : 'bg-[#0a0f1d] border-zinc-800 hover:border-zinc-700 text-zinc-400'
+                      ? 'bg-sky-50/90 dark:bg-gradient-to-b dark:from-sky-950/80 dark:to-[#0a0f1d] border-sky-400 dark:border-[#00e5ff] dark:shadow-[0_0_15px_rgba(0,229,255,0.3)]'
+                      : 'bg-white dark:bg-[#0a0f1d] border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700 text-slate-500 dark:text-zinc-400'
                   )}
                 >
                   <span
                     className={cn(
                       'text-[10px] uppercase font-bold tracking-tight',
-                      isSelected ? 'text-[#00e5ff]' : day.isToday ? 'text-sky-300' : 'text-zinc-400'
+                      isSelected ? 'text-sky-700 dark:text-[#00e5ff]' : day.isToday ? 'text-sky-600 dark:text-sky-300' : 'text-slate-500 dark:text-zinc-400'
                     )}
                   >
                     {day.weekdayShort}
@@ -257,7 +257,7 @@ export default function MobileAgendaPage() {
                   <span
                     className={cn(
                       'text-sm font-bold mt-0.5',
-                      isSelected ? 'text-white' : 'text-zinc-200'
+                      isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-zinc-200'
                     )}
                   >
                     {day.dayNum}
@@ -268,7 +268,7 @@ export default function MobileAgendaPage() {
                     <span
                       className={cn(
                         'absolute bottom-1 h-1.5 w-1.5 rounded-full',
-                        isSelected ? 'bg-[#00e5ff] shadow-[0_0_6px_#00e5ff]' : 'bg-sky-400'
+                        isSelected ? 'bg-sky-600 dark:bg-[#00e5ff] dark:shadow-[0_0_6px_#00e5ff]' : 'bg-sky-400'
                       )}
                     />
                   )}
@@ -293,17 +293,17 @@ export default function MobileAgendaPage() {
                 key={tab.id}
                 onClick={() => setFilterTipo(tab.id as FilterTipo)}
                 className={cn(
-                  'flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 cursor-pointer border',
+                  'flex items-center gap-1.5 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-semibold transition-all active:scale-95 cursor-pointer border shadow-xs',
                   isSelected
-                    ? 'bg-[#00e5ff]/15 text-[#00e5ff] border-[#00e5ff]/40 shadow-[0_0_12px_rgba(0,229,255,0.2)]'
-                    : 'bg-[#0a0f1d] text-zinc-400 border-zinc-800 hover:border-zinc-700'
+                    ? 'bg-sky-500/10 text-sky-700 dark:bg-[#00e5ff]/15 dark:text-[#00e5ff] border-sky-300 dark:border-[#00e5ff]/40 dark:shadow-[0_0_12px_rgba(0,229,255,0.2)]'
+                    : 'bg-white dark:bg-[#0a0f1d] text-slate-600 dark:text-zinc-400 border-slate-200 dark:border-zinc-800 hover:border-slate-300 dark:hover:border-zinc-700'
                 )}
               >
                 <span>{tab.label}</span>
                 <span
                   className={cn(
                     'rounded-full px-1.5 py-0.2 text-[10px]',
-                    isSelected ? 'bg-[#00e5ff] text-black font-bold' : 'bg-zinc-800 text-zinc-400'
+                    isSelected ? 'bg-sky-600 text-white dark:bg-[#00e5ff] dark:text-black font-bold' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'
                   )}
                 >
                   {tab.count}
@@ -316,16 +316,16 @@ export default function MobileAgendaPage() {
         {/* Events List */}
         <div className="pt-2">
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-12 space-y-2 text-zinc-400">
-              <Loader2 className="h-6 w-6 animate-spin text-[#00e5ff]" />
+            <div className="flex flex-col items-center justify-center py-12 space-y-2 text-slate-500 dark:text-zinc-400">
+              <Loader2 className="h-6 w-6 animate-spin text-sky-600 dark:text-[#00e5ff]" />
               <span className="text-xs">Carregando sua agenda...</span>
             </div>
           ) : filteredEventos.length === 0 ? (
-            <div className="rounded-2xl border border-zinc-800 bg-[#0a0f1d] p-8 text-center text-zinc-400 space-y-3">
-              <FolderOpen className="h-10 w-10 mx-auto text-zinc-600" />
+            <div className="rounded-2xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-[#0a0f1d] p-8 text-center text-slate-500 dark:text-zinc-400 space-y-3 shadow-sm">
+              <FolderOpen className="h-10 w-10 mx-auto text-slate-400 dark:text-zinc-600" />
               <div>
-                <p className="text-sm font-bold text-white">Nenhum evento agendado</p>
-                <p className="text-xs text-zinc-500 mt-0.5">
+                <p className="text-sm font-bold text-slate-900 dark:text-white">Nenhum evento agendado</p>
+                <p className="text-xs text-slate-500 dark:text-zinc-500 mt-0.5">
                   {selectedDate !== 'ALL'
                     ? 'Não há compromissos para a data selecionada.'
                     : 'Sua agenda está livre.'}
@@ -333,7 +333,7 @@ export default function MobileAgendaPage() {
               </div>
               <button
                 onClick={() => setIsDrawerOpen(true)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#00e5ff] to-[#0284c7] text-black text-xs font-bold shadow-md cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#00e5ff] via-[#38bdf8] to-[#0284c7] text-black text-xs font-bold shadow-md cursor-pointer"
               >
                 <Plus className="h-4 w-4" />
                 <span>Agendar Evento</span>

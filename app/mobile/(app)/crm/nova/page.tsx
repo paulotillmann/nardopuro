@@ -134,30 +134,30 @@ export default function MobileNovaOSPage() {
   return (
     <div className="flex-1 flex flex-col">
       {/* Top Bar with Back Link */}
-      <div className="sticky top-0 z-40 bg-[#050811]/90 backdrop-blur-xl border-b border-sky-500/15 px-4 py-3.5 flex items-center justify-between">
+      <div className="sticky top-0 z-40 bg-white/90 dark:bg-[#050811]/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-sky-500/15 px-4 py-3.5 flex items-center justify-between transition-colors">
         <Link
           href="/mobile/crm"
-          className="flex items-center gap-1.5 text-xs font-semibold text-zinc-400 hover:text-white"
+          className="flex items-center gap-1.5 text-xs font-semibold text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white"
         >
           <ArrowLeft className="h-4 w-4" />
           <span>Voltar</span>
         </Link>
-        <span className="text-sm font-bold text-white">Nova OS</span>
+        <span className="text-sm font-bold text-slate-900 dark:text-white">Nova OS</span>
         <div className="w-12" /> {/* Spacer */}
       </div>
 
       <div className="px-4 py-4 max-w-md mx-auto w-full space-y-4">
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Box de Informações Principais */}
-          <div className="rounded-2xl border border-sky-500/20 bg-[#0a0f1d] p-4 space-y-3.5 shadow-md">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
-              <Wrench className="h-3.5 w-3.5 text-[#00e5ff]" />
+          <div className="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#0a0f1d] p-4 space-y-3.5 shadow-sm dark:shadow-md">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
+              <Wrench className="h-3.5 w-3.5 text-sky-600 dark:text-[#00e5ff]" />
               Identificação do Chamado
             </h2>
 
             {/* Título */}
             <div className="space-y-1">
-              <label htmlFor="titulo" className="text-xs font-semibold text-zinc-300">
+              <label htmlFor="titulo" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
                 Título do Serviço *
               </label>
               <input
@@ -167,23 +167,23 @@ export default function MobileNovaOSPage() {
                 value={titulo}
                 onChange={(e) => setTitulo(e.target.value)}
                 placeholder="Ex: Formatação de desktop no Financeiro"
-                className="w-full rounded-xl border border-zinc-800 bg-[#050811] py-2.5 px-3 text-xs text-white placeholder-zinc-500 focus:border-[#00e5ff] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#050811] py-2.5 px-3 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:border-sky-500 dark:focus:border-[#00e5ff] focus:outline-none"
               />
             </div>
 
             {/* Tipo de Serviço */}
             <div className="space-y-1">
-              <label htmlFor="tipoServico" className="text-xs font-semibold text-zinc-300">
+              <label htmlFor="tipoServico" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
                 Tipo de Serviço
               </label>
               <select
                 id="tipoServico"
                 value={tipoServico}
                 onChange={(e) => setTipoServico(e.target.value as TipoServico)}
-                className="w-full rounded-xl border border-zinc-800 bg-[#050811] py-2.5 px-3 text-xs text-white focus:border-[#00e5ff] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#050811] py-2.5 px-3 text-xs text-slate-900 dark:text-white focus:border-sky-500 dark:focus:border-[#00e5ff] focus:outline-none"
               >
                 {TIPOS_SERVICO.map((t) => (
-                  <option key={t.value} value={t.value} className="bg-[#0a0f1d] text-white">
+                  <option key={t.value} value={t.value} className="bg-white dark:bg-[#0a0f1d] text-slate-900 dark:text-white">
                     {t.label}
                   </option>
                 ))}
@@ -192,17 +192,17 @@ export default function MobileNovaOSPage() {
 
             {/* Prioridade */}
             <div className="space-y-1">
-              <label htmlFor="prioridade" className="text-xs font-semibold text-zinc-300">
+              <label htmlFor="prioridade" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
                 Prioridade
               </label>
               <select
                 id="prioridade"
                 value={prioridade}
                 onChange={(e) => setPrioridade(e.target.value as PrioridadeOS)}
-                className="w-full rounded-xl border border-zinc-800 bg-[#050811] py-2.5 px-3 text-xs text-white focus:border-[#00e5ff] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#050811] py-2.5 px-3 text-xs text-slate-900 dark:text-white focus:border-sky-500 dark:focus:border-[#00e5ff] focus:outline-none"
               >
                 {PRIORIDADES.map((p) => (
-                  <option key={p.value} value={p.value} className="bg-[#0a0f1d] text-white">
+                  <option key={p.value} value={p.value} className="bg-white dark:bg-[#0a0f1d] text-slate-900 dark:text-white">
                     {p.label}
                   </option>
                 ))}
@@ -211,15 +211,15 @@ export default function MobileNovaOSPage() {
           </div>
 
           {/* Box do Cliente e Contato */}
-          <div className="rounded-2xl border border-sky-500/20 bg-[#0a0f1d] p-4 space-y-3.5 shadow-md">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
-              <Building className="h-3.5 w-3.5 text-[#00e5ff]" />
+          <div className="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#0a0f1d] p-4 space-y-3.5 shadow-sm dark:shadow-md">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
+              <Building className="h-3.5 w-3.5 text-sky-600 dark:text-[#00e5ff]" />
               Cliente & Contato
             </h2>
 
             {/* Seleção de Cliente */}
             <div className="space-y-1">
-              <label htmlFor="clienteId" className="text-xs font-semibold text-zinc-300">
+              <label htmlFor="clienteId" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
                 Cliente Vinculado
               </label>
               <select
@@ -227,13 +227,13 @@ export default function MobileNovaOSPage() {
                 value={clienteId}
                 onChange={(e) => setClienteId(e.target.value)}
                 disabled={loadingOptions}
-                className="w-full rounded-xl border border-zinc-800 bg-[#050811] py-2.5 px-3 text-xs text-white focus:border-[#00e5ff] focus:outline-none disabled:opacity-50"
+                className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#050811] py-2.5 px-3 text-xs text-slate-900 dark:text-white focus:border-sky-500 dark:focus:border-[#00e5ff] focus:outline-none disabled:opacity-50"
               >
-                <option value="" className="bg-[#0a0f1d] text-zinc-500">
+                <option value="" className="bg-white dark:bg-[#0a0f1d] text-slate-500 dark:text-zinc-500">
                   {loadingOptions ? 'Carregando clientes...' : 'Selecione um cliente (opcional)'}
                 </option>
                 {clientes.map((c) => (
-                  <option key={c.id} value={c.id} className="bg-[#0a0f1d] text-white">
+                  <option key={c.id} value={c.id} className="bg-white dark:bg-[#0a0f1d] text-slate-900 dark:text-white">
                     {c.codigo ? `[${c.codigo}] ` : ''}
                     {c.nomeRazaoSocial}
                   </option>
@@ -243,7 +243,7 @@ export default function MobileNovaOSPage() {
 
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <label htmlFor="contatoNome" className="text-xs font-semibold text-zinc-300">
+                <label htmlFor="contatoNome" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
                   Nome do Contato
                 </label>
                 <input
@@ -252,12 +252,12 @@ export default function MobileNovaOSPage() {
                   value={contatoNome}
                   onChange={(e) => setContatoNome(e.target.value)}
                   placeholder="Ex: Carlos Silva"
-                  className="w-full rounded-xl border border-zinc-800 bg-[#050811] py-2.5 px-3 text-xs text-white placeholder-zinc-500 focus:border-[#00e5ff] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#050811] py-2.5 px-3 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:border-sky-500 dark:focus:border-[#00e5ff] focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1">
-                <label htmlFor="contatoTelefone" className="text-xs font-semibold text-zinc-300">
+                <label htmlFor="contatoTelefone" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
                   Telefone / WhatsApp
                 </label>
                 <input
@@ -267,22 +267,22 @@ export default function MobileNovaOSPage() {
                   value={contatoTelefone}
                   onChange={(e) => setContatoTelefone(e.target.value)}
                   placeholder="(00) 00000-0000"
-                  className="w-full rounded-xl border border-zinc-800 bg-[#050811] py-2.5 px-3 text-xs text-white placeholder-zinc-500 focus:border-[#00e5ff] focus:outline-none"
+                  className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#050811] py-2.5 px-3 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:border-sky-500 dark:focus:border-[#00e5ff] focus:outline-none"
                 />
               </div>
             </div>
           </div>
 
           {/* Box de Atribuição & Detalhes */}
-          <div className="rounded-2xl border border-sky-500/20 bg-[#0a0f1d] p-4 space-y-3.5 shadow-md">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
-              <User className="h-3.5 w-3.5 text-[#00e5ff]" />
+          <div className="rounded-2xl border border-slate-200/90 dark:border-sky-500/20 bg-white dark:bg-[#0a0f1d] p-4 space-y-3.5 shadow-sm dark:shadow-md">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400 flex items-center gap-1.5">
+              <User className="h-3.5 w-3.5 text-sky-600 dark:text-[#00e5ff]" />
               Técnico & Descrição
             </h2>
 
             {/* Técnico */}
             <div className="space-y-1">
-              <label htmlFor="tecnicoId" className="text-xs font-semibold text-zinc-300">
+              <label htmlFor="tecnicoId" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
                 Técnico Responsável
               </label>
               <select
@@ -290,13 +290,13 @@ export default function MobileNovaOSPage() {
                 value={tecnicoId}
                 onChange={(e) => setTecnicoId(e.target.value)}
                 disabled={loadingOptions}
-                className="w-full rounded-xl border border-zinc-800 bg-[#050811] py-2.5 px-3 text-xs text-white focus:border-[#00e5ff] focus:outline-none disabled:opacity-50"
+                className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#050811] py-2.5 px-3 text-xs text-slate-900 dark:text-white focus:border-sky-500 dark:focus:border-[#00e5ff] focus:outline-none disabled:opacity-50"
               >
-                <option value="" className="bg-[#0a0f1d] text-zinc-500">
+                <option value="" className="bg-white dark:bg-[#0a0f1d] text-slate-500 dark:text-zinc-500">
                   {loadingOptions ? 'Carregando técnicos...' : 'Selecione o técnico (opcional)'}
                 </option>
                 {tecnicos.map((t) => (
-                  <option key={t.id} value={t.id} className="bg-[#0a0f1d] text-white">
+                  <option key={t.id} value={t.id} className="bg-white dark:bg-[#0a0f1d] text-slate-900 dark:text-white">
                     {t.name || t.email}
                   </option>
                 ))}
@@ -305,7 +305,7 @@ export default function MobileNovaOSPage() {
 
             {/* Descrição */}
             <div className="space-y-1">
-              <label htmlFor="descricao" className="text-xs font-semibold text-zinc-300">
+              <label htmlFor="descricao" className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
                 Descrição Detalhada do Problema
               </label>
               <textarea
@@ -314,7 +314,7 @@ export default function MobileNovaOSPage() {
                 value={descricao}
                 onChange={(e) => setDescricao(e.target.value)}
                 placeholder="Detalhes dos sintomas relatados pelo cliente..."
-                className="w-full rounded-xl border border-zinc-800 bg-[#050811] p-3 text-xs text-white placeholder-zinc-500 focus:border-[#00e5ff] focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 dark:border-zinc-800 bg-slate-50/70 dark:bg-[#050811] p-3 text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-zinc-500 focus:border-sky-500 dark:focus:border-[#00e5ff] focus:outline-none"
               />
             </div>
           </div>
