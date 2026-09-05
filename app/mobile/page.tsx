@@ -101,13 +101,6 @@ function MobileLoginContent() {
             )}
           </button>
 
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-sky-200 dark:border-sky-500/30 bg-white/80 dark:bg-sky-950/50 px-2.5 py-1 text-[10px] font-medium text-sky-700 dark:text-[#38bdf8] backdrop-blur-md shadow-xs">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 dark:bg-[#00e5ff] opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500 dark:bg-[#00e5ff]" />
-            </span>
-            <span>ONLINE</span>
-          </div>
         </div>
       </header>
 
