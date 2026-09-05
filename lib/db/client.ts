@@ -5,13 +5,10 @@ import * as schema from '@/db/schema';
 type DrizzleDB = PostgresJsDatabase<typeof schema>;
 
 /**
- * Obtém a connection string:
- * - Cloudflare Workers: via Hyperdrive binding → env.HYPERDRIVE.connectionString
- * - Local/Node.js: via process.env.DATABASE_URL
+ * Detecta se estamos rodando no Cloudflare Workers (via OpenNext).
+ * O OpenNext define o contexto via Symbol.for("__cloudflare-context__").
  */
-function getConnectionString(): string {
-  // Em Cloudflare Workers, o OpenNext armazena o contexto no global scope
-  // usando Symbol.for("__cloudflare-context__") — inclui env.HYPERDRIVE
+function getHyperdriveConnectionString(): string | null {
   try {
     const cfCtx = (globalThis as any)[Symbol.for('__cloudflare-context__')];
     if (cfCtx?.env?.HYPERDRIVE?.connectionString) {
@@ -20,29 +17,47 @@ function getConnectionString(): string {
   } catch {
     // Não estamos no Cloudflare Workers
   }
-
-  // Fallback: process.env.DATABASE_URL (local / Node.js)
-  const envUrl = process.env.DATABASE_URL;
-  if (!envUrl) {
-    throw new Error('DATABASE_URL não definido — configure Supabase em .env');
-  }
-  return envUrl;
+  return null;
 }
 
-let _db: DrizzleDB | null = null;
+/**
+ * Cria uma instância do Drizzle DB.
+ *
+ * - Cloudflare Workers: usa Hyperdrive connectionString (nova conexão por request,
+ *   pois o Hyperdrive gerencia o pool internamente)
+ * - Local/Node.js: usa process.env.DATABASE_URL com singleton para performance
+ */
+// Singleton apenas para desenvolvimento local (Node.js)
+let _localDb: DrizzleDB | null = null;
 
 function getDb(): DrizzleDB {
-  if (!_db) {
-    const client = postgres(getConnectionString(), {
+  // Tenta Hyperdrive primeiro (Cloudflare Workers)
+  const hyperdriveUrl = getHyperdriveConnectionString();
+  if (hyperdriveUrl) {
+    // No Workers, NÃO cachear — Hyperdrive gerencia o pool
+    // e a connectionString muda a cada request
+    const client = postgres(hyperdriveUrl, {
       prepare: false,
       max: 5,
     });
-    _db = drizzle(client, { schema });
+    return drizzle(client, { schema });
   }
-  return _db;
+
+  // Fallback: Node.js local — cachear para performance do dev server
+  if (!_localDb) {
+    const envUrl = process.env.DATABASE_URL;
+    if (!envUrl) {
+      throw new Error('DATABASE_URL não definido — configure Supabase em .env');
+    }
+    const client = postgres(envUrl, { prepare: false });
+    _localDb = drizzle(client, { schema });
+  }
+  return _localDb;
 }
 
-// Proxy para manter compatibilidade com { db } em todos os imports existentes
+// Proxy para manter compatibilidade com { db } em todos os imports existentes.
+// A cada acesso de propriedade, getDb() é chamado, garantindo que no Workers
+// cada request obtenha uma nova conexão via Hyperdrive.
 export const db: DrizzleDB = new Proxy({} as DrizzleDB, {
   get(_target, prop, receiver) {
     return Reflect.get(getDb(), prop, receiver);
