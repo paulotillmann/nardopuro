@@ -6,6 +6,13 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
 };
 
-initOpenNextCloudflareForDev();
+if (process.env.NODE_ENV === 'development') {
+  try {
+    initOpenNextCloudflareForDev();
+  } catch {
+    // Ignora se não houver bindings locais configurados
+  }
+}
 
 export default nextConfig;
+
