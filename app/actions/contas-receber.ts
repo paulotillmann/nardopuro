@@ -22,6 +22,8 @@ import type {
   FormaPagamentoOption,
 } from '@/components/contas-receber/types';
 
+import { parseCondicaoPagamento } from '@/lib/utils/masks-and-validators';
+
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 async function getAuditActor() {
@@ -61,19 +63,6 @@ function normalizeNumeric(val: string | number | null | undefined, scale: number
     parsed = parseFloat(str.replace(/[^\d.-]/g, ''));
   }
   return isNaN(parsed) ? '0' : parsed.toFixed(scale);
-}
-
-/**
- * Faz parse da condição de pagamento no formato "30/60/90" e retorna array de dias.
- * Se não for um formato válido, retorna null.
- */
-function parseCondicaoPagamento(condicao: string | null | undefined): number[] | null {
-  if (!condicao) return null;
-  const cleaned = condicao.replace(/[^\d/]/g, '').trim();
-  if (!cleaned) return null;
-  const parts = cleaned.split('/').map((p) => parseInt(p, 10)).filter((n) => !isNaN(n) && n >= 0);
-  if (parts.length === 0) return null;
-  return parts;
 }
 
 // ── Queries ──────────────────────────────────────────────────────────────────
@@ -280,7 +269,7 @@ export async function getFormasPagamentoForContasAction(): Promise<{ success: bo
  */
 export async function createContaReceberAction(
   formData: ContaReceberFormData,
-): Promise<{ success: boolean; data?: ContaReceber; error?: string }> {
+): Promise<{ success: boolean; data?: ContaReceber; count?: number; error?: string }> {
   try {
     if (!formData.dataVencimento) {
       return { success: false, error: 'Data de vencimento é obrigatória.' };
@@ -293,7 +282,79 @@ export async function createContaReceberAction(
       return { success: false, error: 'O valor original deve ser maior que zero.' };
     }
 
-    // Gerar documento se não informado
+    // Parse condição de pagamento se informada
+    const parcelasDias = parseCondicaoPagamento(formData.condicaoPagamento);
+
+    // Se a condição de pagamento gerar múltiplas parcelas (> 1)
+    if (parcelasDias && parcelasDias.length > 1) {
+      const totalParcelas = parcelasDias.length;
+      const valorParcela = parseFloat((valorOriginal / totalParcelas).toFixed(2));
+      const valorUltimaParcela = parseFloat((valorOriginal - (valorParcela * (totalParcelas - 1))).toFixed(2));
+      const docBase = formData.documento?.trim() || `MAN-${Date.now().toString(36).toUpperCase()}`;
+
+      // Data de emissão ou data base para o cálculo dos vencimentos
+      const dataBase = formData.dataEmissao ? new Date(formData.dataEmissao + 'T12:00:00') : new Date();
+
+      const createdList: ContaReceber[] = [];
+
+      await db.transaction(async (tx) => {
+        for (let i = 0; i < totalParcelas; i++) {
+          const dias = parcelasDias[i];
+          const numParcela = i + 1;
+          const isUltima = numParcela === totalParcelas;
+          const valParcela = isUltima ? valorUltimaParcela : valorParcela;
+
+          const dataVenc = new Date(dataBase);
+          dataVenc.setDate(dataVenc.getDate() + dias);
+          const dataVencStr = dataVenc.toISOString().split('T')[0];
+
+          const documentoParcela = `${docBase}/${String(numParcela).padStart(2, '0')}`;
+
+          const [inserted] = await tx
+            .insert(contasReceber)
+            .values({
+              documento: documentoParcela,
+              parcela: numParcela,
+              totalParcelas,
+              vendaId: formData.vendaId || null,
+              vendaNumero: formData.vendaNumero || null,
+              clienteId: formData.clienteId || null,
+              clienteNome: formData.clienteNome?.trim() || null,
+              formaPagamentoId: formData.formaPagamentoId || null,
+              formaPagamentoNome: formData.formaPagamentoNome?.trim() || null,
+              dataEmissao: dataBase,
+              dataVencimento: dataVencStr,
+              valorOriginal: valParcela.toFixed(2),
+              saldoDevedor: valParcela.toFixed(2),
+              categoria: formData.categoria?.trim() || 'Outros',
+              observacoes: formData.observacoes?.trim()
+                ? `${formData.observacoes.trim()} (Parcela ${numParcela}/${totalParcelas} - ${dias} dias)`
+                : `Parcela ${numParcela}/${totalParcelas} (${dias} dias)`,
+            })
+            .returning();
+
+          createdList.push(inserted);
+
+          await tx.insert(auditLogs).values({
+            tabela: 'contas_receber',
+            registroId: inserted.id,
+            acao: 'INSERT',
+            dadosNovos: inserted,
+            userId: actor.currentUserId,
+            userName: actor.currentUserName,
+            userEmail: actor.currentUserEmail,
+            ipAddress: actor.ipAddress,
+            userAgent: actor.userAgent,
+          });
+        }
+      });
+
+      return { success: true, data: createdList[0], count: createdList.length };
+    }
+
+    // Parcela única (ou vencimento manual)
+    const dataVencStr = formData.dataVencimento;
+    const dataBase = formData.dataEmissao ? new Date(formData.dataEmissao + 'T12:00:00') : new Date();
     const documento = formData.documento?.trim() || `MAN-${Date.now().toString(36).toUpperCase()}`;
 
     const [inserted] = await db
@@ -308,8 +369,8 @@ export async function createContaReceberAction(
         clienteNome: formData.clienteNome?.trim() || null,
         formaPagamentoId: formData.formaPagamentoId || null,
         formaPagamentoNome: formData.formaPagamentoNome?.trim() || null,
-        dataEmissao: formData.dataEmissao ? new Date(formData.dataEmissao) : new Date(),
-        dataVencimento: formData.dataVencimento,
+        dataEmissao: dataBase,
+        dataVencimento: dataVencStr,
         valorOriginal: valorOriginal.toFixed(2),
         saldoDevedor: valorOriginal.toFixed(2),
         categoria: formData.categoria?.trim() || 'Outros',
@@ -330,7 +391,7 @@ export async function createContaReceberAction(
       userAgent: actor.userAgent,
     });
 
-    return { success: true, data: inserted };
+    return { success: true, data: inserted, count: 1 };
   } catch (err: unknown) {
     console.error('[createContaReceberAction] Erro:', err);
     const errorMsg = err instanceof Error ? err.message : 'Erro ao criar título.';
@@ -365,6 +426,7 @@ export async function updateContaReceberAction(
     const valorOriginal = parseFloat(normalizeNumeric(formData.valorOriginal));
     const valorPago = parseFloat(String(existing.valorPago || '0'));
     const saldoDevedor = valorOriginal - valorPago;
+    const dataEmissaoBase = formData.dataEmissao ? new Date(formData.dataEmissao + 'T12:00:00') : existing.dataEmissao;
 
     await db
       .update(contasReceber)
@@ -374,6 +436,7 @@ export async function updateContaReceberAction(
         clienteNome: formData.clienteNome?.trim() || existing.clienteNome,
         formaPagamentoId: formData.formaPagamentoId || existing.formaPagamentoId,
         formaPagamentoNome: formData.formaPagamentoNome?.trim() || existing.formaPagamentoNome,
+        dataEmissao: dataEmissaoBase,
         dataVencimento: formData.dataVencimento || existing.dataVencimento,
         valorOriginal: valorOriginal.toFixed(2),
         saldoDevedor: saldoDevedor.toFixed(2),

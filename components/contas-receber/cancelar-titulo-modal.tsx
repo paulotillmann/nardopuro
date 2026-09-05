@@ -17,6 +17,13 @@ function formatCurrency(val: string | number | null | undefined): string {
   return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 
+const MOTIVOS_SUGERIDOS = [
+  'Cancelamento a pedido do cliente',
+  'Lançamento duplicado / incorreto',
+  'Venda cancelada ou devolvida',
+  'Negociação ou parcelamento refeito',
+];
+
 export function CancelarTituloModal({
   isOpen,
   conta,
@@ -25,19 +32,34 @@ export function CancelarTituloModal({
 }: CancelarTituloModalProps) {
   const [motivo, setMotivo] = React.useState('');
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [error, setError] = React.useState('');
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
   React.useEffect(() => {
-    if (isOpen) setMotivo('');
+    if (isOpen) {
+      setMotivo('');
+      setError('');
+    }
   }, [isOpen]);
 
   if (!isOpen || !conta) return null;
 
   const handleConfirm = async () => {
-    if (!motivo.trim()) return;
+    setError('');
+    const motivoLimpo = motivo.trim();
+
+    if (!motivoLimpo) {
+      setError('Por favor, informe o motivo do cancelamento para continuar.');
+      textareaRef.current?.focus();
+      return;
+    }
+
     setIsSubmitting(true);
     try {
-      await onConfirm(conta.id, motivo.trim());
+      await onConfirm(conta.id, motivoLimpo);
       onClose();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erro ao cancelar título.');
     } finally {
       setIsSubmitting(false);
     }
@@ -53,7 +75,8 @@ export function CancelarTituloModal({
         {/* Close */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 p-1 rounded-2 text-fg-muted hover:text-fg-primary hover:bg-brand-100 transition-colors cursor-pointer"
+          disabled={isSubmitting}
+          className="absolute top-4 right-4 p-1 rounded-2 text-fg-muted hover:text-fg-primary hover:bg-brand-100 transition-colors cursor-pointer disabled:opacity-50"
         >
           <X size={16} />
         </button>
@@ -81,8 +104,15 @@ export function CancelarTituloModal({
           </p>
         </div>
 
+        {/* Error Alert */}
+        {error && (
+          <div className="rounded-3 border border-rose-500/40 bg-rose-500/15 p-3 mb-4 animate-in fade-in">
+            <p className="text-xs font-bold text-rose-600">{error}</p>
+          </div>
+        )}
+
         {/* Info */}
-        <div className="space-y-2 mb-5">
+        <div className="space-y-2 mb-4 bg-brand-50/60 p-3 rounded-3 border border-border/60">
           <div className="flex items-center justify-between text-xs">
             <span className="text-fg-muted">Valor Original:</span>
             <span className="font-bold text-fg-primary">
@@ -106,23 +136,50 @@ export function CancelarTituloModal({
         </div>
 
         {/* Motivo */}
-        <div className="space-y-1.5 mb-5">
-          <label className="text-xs font-semibold text-fg-secondary">Motivo do Cancelamento *</label>
+        <div className="space-y-2 mb-5">
+          <label className="text-xs font-semibold text-fg-secondary block">
+            Motivo do Cancelamento *
+          </label>
           <textarea
+            ref={textareaRef}
             value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
+            onChange={(e) => {
+              setMotivo(e.target.value);
+              if (error) setError('');
+            }}
             placeholder="Informe o motivo do cancelamento..."
             rows={3}
-            className="w-full rounded-3 border border-border bg-surface px-3 py-2 text-xs text-fg-primary placeholder:text-fg-muted focus:ring-2 focus:ring-accent-9/30 focus:border-accent-9 transition-colors resize-none"
-            required
+            className={`w-full rounded-3 border bg-surface px-3 py-2 text-xs text-fg-primary placeholder:text-fg-muted focus:ring-2 transition-colors resize-none ${
+              error
+                ? 'border-rose-500 focus:ring-rose-500/30'
+                : 'border-border focus:ring-accent-9/30 focus:border-accent-9'
+            }`}
           />
+
+          {/* Atalhos de motivos */}
+          <div className="flex flex-wrap gap-1">
+            {MOTIVOS_SUGERIDOS.map((sug) => (
+              <button
+                key={sug}
+                type="button"
+                onClick={() => {
+                  setMotivo(sug);
+                  if (error) setError('');
+                }}
+                className="text-[7.5pt] px-2 py-0.5 rounded-full border border-border bg-surface text-fg-muted hover:text-fg-primary hover:border-accent-9 transition-colors cursor-pointer"
+              >
+                {sug}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Actions */}
         <div className="flex items-center gap-3">
           <Button
+            type="button"
             onClick={handleConfirm}
-            disabled={isSubmitting || !motivo.trim()}
+            disabled={isSubmitting}
             className="gap-2 cursor-pointer flex-1 bg-rose-600 hover:bg-rose-700 text-white"
           >
             {isSubmitting ? (
@@ -132,7 +189,13 @@ export function CancelarTituloModal({
             )}
             <span>Confirmar Cancelamento</span>
           </Button>
-          <Button variant="outline" onClick={onClose} className="cursor-pointer flex-1">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="cursor-pointer flex-1"
+          >
             Voltar
           </Button>
         </div>

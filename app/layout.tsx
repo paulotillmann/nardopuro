@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { fontVariables } from '@/lib/fonts';
 import { QueryProvider } from '@/components/providers/query-provider';
@@ -9,6 +9,13 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'TIinformatica',
   description: 'ERP web da TIinformatica',
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#050811',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

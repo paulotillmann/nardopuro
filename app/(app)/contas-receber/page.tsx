@@ -12,6 +12,8 @@ import {
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
+import { MonthPicker } from '@/components/dashboard/month-picker';
+import { MONTH_NAMES_SHORT } from '@/lib/dashboard-mock-data';
 import { ContaReceberTable } from '@/components/contas-receber/conta-receber-table';
 import { ContaReceberForm } from '@/components/contas-receber/conta-receber-form';
 import { LiquidacaoModal } from '@/components/contas-receber/liquidacao-modal';
@@ -40,17 +42,12 @@ function formatCurrencyBRL(val: number): string {
 export default function ContasReceberPage() {
   const [viewMode, setViewMode] = React.useState<ViewMode>('list');
   const [contas, setContas] = React.useState<ContaReceberRow[]>([]);
-  const [kpis, setKpis] = React.useState<ContaReceberKPIs>({
-    totalReceber: 0,
-    totalRecebido: 0,
-    totalAVencer: 0,
-    totalVencido: 0,
-    qtdTitulos: 0,
-    qtdVencidos: 0,
-    percentualLiquidado: 0,
-  });
   const [isLoading, setIsLoading] = React.useState(true);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
+
+  // Month & Year Filter state (defaults to current month)
+  const [selectedYear, setSelectedYear] = React.useState<number>(new Date().getFullYear());
+  const [selectedMonth, setSelectedMonth] = React.useState<number | null>(new Date().getMonth());
 
   // Editing state
   const [editingConta, setEditingConta] = React.useState<ContaReceber | null>(null);
@@ -70,7 +67,6 @@ export default function ContasReceberPage() {
       const res = await getContasReceberAction();
       if (res.success) {
         setContas(res.data);
-        setKpis(res.kpis);
       } else {
         toast.error(res.error || 'Falha ao carregar contas a receber.');
       }
@@ -86,6 +82,104 @@ export default function ContasReceberPage() {
   React.useEffect(() => {
     loadContas();
   }, [loadContas]);
+
+  // Filtragem de contas por Período / Mês
+  const filteredContasByPeriod = React.useMemo(() => {
+    if (selectedMonth === null) {
+      const yearStr = String(selectedYear);
+      return contas.filter((c) => {
+        const vencYear = c.dataVencimento ? c.dataVencimento.slice(0, 4) : '';
+        const emiYear = c.dataEmissao ? new Date(c.dataEmissao).getFullYear().toString() : '';
+        const liqYear = c.dataLiquidacao ? new Date(c.dataLiquidacao).getFullYear().toString() : '';
+        return vencYear === yearStr || emiYear === yearStr || liqYear === yearStr;
+      });
+    }
+
+    const startStr = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-01`;
+    const daysInMonth = new Date(selectedYear, selectedMonth + 1, 0).getDate();
+    const endStr = `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`;
+
+    return contas.filter((c) => {
+      // Vencimento dentro do mês
+      const vencMatch = !!(c.dataVencimento && c.dataVencimento >= startStr && c.dataVencimento <= endStr);
+
+      // Ou liquidação dentro do mês
+      let liqMatch = false;
+      if (c.dataLiquidacao) {
+        const liqDateStr = new Date(c.dataLiquidacao).toISOString().split('T')[0];
+        liqMatch = liqDateStr >= startStr && liqDateStr <= endStr;
+      }
+
+      // Ou emissão dentro do mês
+      let emiMatch = false;
+      if (c.dataEmissao) {
+        const emiDateStr = new Date(c.dataEmissao).toISOString().split('T')[0];
+        emiMatch = emiDateStr >= startStr && emiDateStr <= endStr;
+      }
+
+      return vencMatch || liqMatch || emiMatch;
+    });
+  }, [contas, selectedYear, selectedMonth]);
+
+  // Recalcular KPIs com base no período filtrado
+  const kpis = React.useMemo<ContaReceberKPIs>(() => {
+    const today = new Date().toISOString().split('T')[0];
+    const startStr = selectedMonth !== null
+      ? `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-01`
+      : `${selectedYear}-01-01`;
+    const daysInMonth = selectedMonth !== null
+      ? new Date(selectedYear, selectedMonth + 1, 0).getDate()
+      : 31;
+    const endStr = selectedMonth !== null
+      ? `${selectedYear}-${String(selectedMonth + 1).padStart(2, '0')}-${String(daysInMonth).padStart(2, '0')}`
+      : `${selectedYear}-12-31`;
+
+    let totalReceber = 0;
+    let totalRecebido = 0;
+    let totalAVencer = 0;
+    let totalVencido = 0;
+    let qtdTitulos = 0;
+    let qtdVencidos = 0;
+
+    for (const c of filteredContasByPeriod) {
+      qtdTitulos++;
+      const valorPg = parseFloat(String(c.valorPago || '0'));
+      const saldo = parseFloat(String(c.saldoDevedor || '0'));
+
+      if (c.status === 'ABERTO' || c.status === 'LIQUIDADO_PARCIAL') {
+        totalReceber += saldo;
+        if (c.dataVencimento < today) {
+          totalVencido += saldo;
+          qtdVencidos++;
+        } else {
+          totalAVencer += saldo;
+        }
+      }
+
+      if (c.status === 'LIQUIDADO' || c.status === 'LIQUIDADO_PARCIAL') {
+        if (c.dataLiquidacao) {
+          const liqDateStr = new Date(c.dataLiquidacao).toISOString().split('T')[0];
+          if (liqDateStr >= startStr && liqDateStr <= endStr) {
+            totalRecebido += valorPg;
+          }
+        }
+      }
+    }
+
+    const percentualLiquidado = totalReceber + totalRecebido > 0
+      ? (totalRecebido / (totalReceber + totalRecebido)) * 100
+      : 0;
+
+    return {
+      totalReceber,
+      totalRecebido,
+      totalAVencer,
+      totalVencido,
+      qtdTitulos,
+      qtdVencidos,
+      percentualLiquidado,
+    };
+  }, [filteredContasByPeriod, selectedYear, selectedMonth]);
 
   // Actions: Create
   const handleOpenCreate = () => {
@@ -103,7 +197,7 @@ export default function ContasReceberPage() {
 
   // Actions: Save (Create or Edit)
   const handleSaveConta = async (formData: ContaReceberFormData) => {
-    let result: { success: boolean; error?: string };
+    let result: { success: boolean; count?: number; error?: string };
 
     if (viewMode === 'edit' && editingConta) {
       result = await updateContaReceberAction(editingConta.id, formData);
@@ -112,11 +206,23 @@ export default function ContasReceberPage() {
     }
 
     if (result.success) {
-      toast.success(
-        viewMode === 'edit'
-          ? 'Título atualizado com sucesso!'
-          : 'Novo título cadastrado com sucesso!',
-      );
+      if (viewMode === 'edit') {
+        toast.success('Título atualizado com sucesso!');
+      } else if (result.count && result.count > 1) {
+        toast.success(`${result.count} parcelas cadastradas com sucesso!`);
+      } else {
+        toast.success('Novo título cadastrado com sucesso!');
+      }
+
+      // Sincronizar filtro de período para o vencimento do título cadastrado/editado
+      if (formData.dataVencimento) {
+        const vDate = new Date(formData.dataVencimento + 'T12:00:00');
+        if (!isNaN(vDate.getTime())) {
+          setSelectedYear(vDate.getFullYear());
+          setSelectedMonth(vDate.getMonth());
+        }
+      }
+
       setViewMode('list');
       setEditingConta(null);
       await loadContas(true);
@@ -140,6 +246,7 @@ export default function ContasReceberPage() {
       await loadContas(true);
     } else {
       toast.error(res.error || 'Erro ao liquidar título.');
+      throw new Error(res.error || 'Erro ao liquidar título.');
     }
   };
 
@@ -156,6 +263,7 @@ export default function ContasReceberPage() {
       await loadContas(true);
     } else {
       toast.error(res.error || 'Erro ao cancelar título.');
+      throw new Error(res.error || 'Erro ao cancelar título.');
     }
   };
 
@@ -203,10 +311,20 @@ export default function ContasReceberPage() {
         }
         actions={
           viewMode === 'list' ? (
-            <Button onClick={handleOpenCreate} className="gap-2 cursor-pointer">
-              <Plus size={16} />
-              <span>Novo Título / Duplicata</span>
-            </Button>
+            <div className="flex items-center gap-2">
+              <MonthPicker
+                year={selectedYear}
+                month={selectedMonth}
+                onSelect={(y, m) => {
+                  setSelectedYear(y);
+                  setSelectedMonth(m);
+                }}
+              />
+              <Button onClick={handleOpenCreate} className="gap-2 cursor-pointer">
+                <Plus size={16} />
+                <span>Novo Título / Duplicata</span>
+              </Button>
+            </div>
           ) : (
             <Button
               variant="outline"
@@ -241,7 +359,9 @@ export default function ContasReceberPage() {
         {/* Recebidos no Período */}
         <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
           <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Recebidos no Mês</span>
+            <span className="text-tgph-1 text-fg-muted font-medium">
+              {selectedMonth !== null ? `Recebidos em ${MONTH_NAMES_SHORT[selectedMonth]}` : `Recebidos no Ano ${selectedYear}`}
+            </span>
             <CheckCircle2 size={16} className="text-fg-muted" />
           </div>
           <div className="flex items-baseline gap-2 mt-1">
@@ -298,7 +418,8 @@ export default function ContasReceberPage() {
       {viewMode === 'list' ? (
         <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1 min-h-[500px]">
           <ContaReceberTable
-            contas={contas}
+            contas={filteredContasByPeriod}
+            totalGeralContas={contas.length}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
             onRefresh={() => loadContas(true)}
@@ -306,6 +427,12 @@ export default function ContasReceberPage() {
             onEditConta={handleOpenEdit}
             onLiquidarConta={handleOpenLiquidar}
             onCancelarConta={handleOpenCancelar}
+            selectedYear={selectedYear}
+            selectedMonth={selectedMonth}
+            onSelectMonth={(y, m) => {
+              setSelectedYear(y);
+              setSelectedMonth(m);
+            }}
           />
         </div>
       ) : (

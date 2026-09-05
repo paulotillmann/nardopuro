@@ -43,6 +43,17 @@ export interface ContaReceberFormData {
   valorOriginal: string | number;
   categoria?: string;
   observacoes?: string;
+  condicaoPagamento?: string;
+}
+
+export interface ParcelaPreview {
+  numero: number;
+  total: number;
+  documento: string;
+  dias: number;
+  dataVencimento: string;
+  valor: number;
+  isVencida?: boolean;
 }
 
 export interface LiquidacaoFormData {

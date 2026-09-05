@@ -7,7 +7,6 @@ import {
   Download,
   RefreshCw,
   Plus,
-  Database,
   CheckCircle2,
   AlertCircle,
   Clock,
@@ -16,13 +15,17 @@ import {
   Edit2,
   CreditCard,
   Eye,
+  Calendar,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import type { ContaReceberRow, StatusVisual } from '@/components/contas-receber/types';
 import PremiumRibbon from '@/components/shadcn-space/pagination/pagination-02';
+import { MonthPicker } from '@/components/dashboard/month-picker';
+import { MONTH_NAMES_SHORT } from '@/lib/dashboard-mock-data';
 
 export interface ContaReceberTableProps {
   contas: ContaReceberRow[];
+  totalGeralContas?: number;
   isLoading: boolean;
   isRefreshing: boolean;
   onRefresh: () => void;
@@ -30,6 +33,9 @@ export interface ContaReceberTableProps {
   onEditConta: (conta: ContaReceberRow) => void;
   onLiquidarConta: (conta: ContaReceberRow) => void;
   onCancelarConta: (conta: ContaReceberRow) => void;
+  selectedYear?: number;
+  selectedMonth?: number | null;
+  onSelectMonth?: (year: number, month: number | null) => void;
 }
 
 const STATUS_CONFIG: Record<string, { label: string; icon: React.ElementType; color: string; bgColor: string }> = {
@@ -48,12 +54,21 @@ function formatCurrency(val: string | number | null | undefined): string {
 
 function formatDate(val: string | Date | null | undefined): string {
   if (!val) return '-';
-  const d = typeof val === 'string' ? new Date(val + 'T12:00:00') : val;
-  return d.toLocaleDateString('pt-BR');
+  if (val instanceof Date) return val.toLocaleDateString('pt-BR');
+  if (typeof val === 'string') {
+    if (val.includes('T')) {
+      const d = new Date(val);
+      return isNaN(d.getTime()) ? val : d.toLocaleDateString('pt-BR');
+    }
+    const d = new Date(val + 'T12:00:00');
+    return isNaN(d.getTime()) ? val : d.toLocaleDateString('pt-BR');
+  }
+  return '-';
 }
 
 export function ContaReceberTable({
   contas,
+  totalGeralContas,
   isLoading,
   isRefreshing,
   onRefresh,
@@ -61,6 +76,9 @@ export function ContaReceberTable({
   onEditConta,
   onLiquidarConta,
   onCancelarConta,
+  selectedYear,
+  selectedMonth,
+  onSelectMonth,
 }: ContaReceberTableProps) {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<string>('todos');
@@ -69,7 +87,7 @@ export function ContaReceberTable({
 
   React.useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, statusFilter]);
+  }, [searchTerm, statusFilter, selectedYear, selectedMonth]);
 
   // Filtragem
   const filteredContas = React.useMemo(() => {
@@ -111,7 +129,7 @@ export function ContaReceberTable({
     if (filteredContas.length === 0) return;
 
     const headers = [
-      'Numero', 'Documento', 'Parcela', 'Cliente', 'Vencimento',
+      'Numero', 'Documento', 'Parcela', 'Cliente', 'Emissao', 'Vencimento',
       'Forma_Pagamento', 'Valor_Original', 'Valor_Pago', 'Saldo_Devedor',
       'Status', 'Categoria',
     ];
@@ -121,6 +139,7 @@ export function ContaReceberTable({
       `"${c.documento}"`,
       `${c.parcela}/${c.totalParcelas}`,
       `"${(c.clienteNome || '').replace(/"/g, '""')}"`,
+      formatDate(c.dataEmissao),
       c.dataVencimento || '',
       `"${(c.formaPagamentoNome || '').replace(/"/g, '""')}"`,
       c.valorOriginal || '0',
@@ -151,15 +170,9 @@ export function ContaReceberTable({
             <ArrowDownCircle size={20} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="font-display text-tgph-3 font-bold text-fg-primary">
-                Títulos a Receber
-              </h3>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9pt] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <Database size={10} />
-                Supabase contas_receber
-              </span>
-            </div>
+            <h3 className="font-display text-tgph-3 font-bold text-fg-primary">
+              Títulos a Receber
+            </h3>
             <p className="text-tgph-1 text-fg-muted mt-0.5">
               Duplicatas, parcelamentos e liquidações de clientes.
             </p>
@@ -167,6 +180,14 @@ export function ContaReceberTable({
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+          {onSelectMonth && selectedYear !== undefined && (
+            <MonthPicker
+              year={selectedYear}
+              month={selectedMonth ?? null}
+              onSelect={onSelectMonth}
+            />
+          )}
+
           <button
             type="button"
             onClick={onRefresh}
@@ -235,6 +256,7 @@ export function ContaReceberTable({
             <tr className="border-b border-border/70 bg-surface-subtle text-[9pt] font-bold uppercase tracking-wider text-fg-muted">
               <th className="py-2.5 px-3 text-[9pt] font-bold text-fg-muted">Documento</th>
               <th className="py-2.5 px-3 text-[9pt] font-bold text-fg-muted">Cliente / Devedor</th>
+              <th className="py-2.5 px-3 text-[9pt] font-bold text-fg-muted">Emissão</th>
               <th className="py-2.5 px-3 text-[9pt] font-bold text-fg-muted">Vencimento</th>
               <th className="py-2.5 px-3 text-[9pt] font-bold text-fg-muted">Forma Pgto</th>
               <th className="py-2.5 px-3 text-[9pt] font-bold text-fg-muted text-right">Valor Original</th>
@@ -250,6 +272,7 @@ export function ContaReceberTable({
                 <tr key={idx} className="animate-pulse">
                   <td className="py-3 px-3"><div className="h-3.5 w-28 bg-brand-200/60 rounded" /></td>
                   <td className="py-3 px-3"><div className="h-3.5 w-48 bg-brand-200/60 rounded" /></td>
+                  <td className="py-3 px-3"><div className="h-3.5 w-20 bg-brand-200/60 rounded" /></td>
                   <td className="py-3 px-3"><div className="h-3.5 w-20 bg-brand-200/60 rounded" /></td>
                   <td className="py-3 px-3"><div className="h-3.5 w-28 bg-brand-200/60 rounded" /></td>
                   <td className="py-3 px-3 text-right"><div className="h-3.5 w-20 bg-brand-200/60 rounded ml-auto" /></td>
@@ -295,9 +318,19 @@ export function ContaReceberTable({
                       {conta.clienteNome || <span className="text-fg-muted font-normal italic text-[8.5pt]">Não inf.</span>}
                     </td>
 
+                    {/* Emissão */}
+                    <td className="py-2.5 px-3 text-fg-muted font-medium text-[9pt] whitespace-nowrap">
+                      {formatDate(conta.dataEmissao)}
+                    </td>
+
                     {/* Vencimento */}
-                    <td className="py-2.5 px-3 text-fg-secondary font-medium text-[9pt] whitespace-nowrap">
-                      {formatDate(conta.dataVencimento)}
+                    <td className="py-2.5 px-3 whitespace-nowrap">
+                      <span className={cn(
+                        'text-[9pt]',
+                        sv === 'VENCIDO' ? 'text-rose-600 font-bold' : 'text-fg-secondary font-medium',
+                      )}>
+                        {formatDate(conta.dataVencimento)}
+                      </span>
                     </td>
 
                     {/* Forma Pagamento */}
@@ -374,7 +407,7 @@ export function ContaReceberTable({
               })
             ) : (
               <tr>
-                <td colSpan={9} className="py-12 text-center text-[9pt] text-fg-muted">
+                <td colSpan={10} className="py-12 text-center text-[9pt] text-fg-muted">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <ArrowDownCircle size={32} className="text-fg-muted/40" />
                     <p className="font-semibold text-fg-primary">Nenhum título encontrado</p>
@@ -410,8 +443,6 @@ export function ContaReceberTable({
           <span>
             Página <strong>{currentPage}</strong> de <strong>{totalPages}</strong> (20 por página)
           </span>
-          <span className="inline-block h-1 w-1 rounded-full bg-border" />
-          <span>Fonte de dados: <code>public.contas_receber</code></span>
         </div>
         <div className="flex items-center gap-3">
           <span>Ordenação: <strong>Mais recentes primeiro</strong></span>
