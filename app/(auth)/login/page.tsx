@@ -235,43 +235,10 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Left Footer info: TECHNOCODE & Copyright */}
-        <div className="relative z-10 flex flex-col gap-3 pt-3 border-t border-sky-500/15">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="relative w-8 h-8 rounded-lg bg-white/5 border border-white/10 p-1 flex items-center justify-center shrink-0 shadow-[0_0_10px_rgba(0,229,255,0.15)]">
-                <Image
-                  src="/img/technocode-logo-white.png"
-                  alt="TECHNOCODE Logo"
-                  width={32}
-                  height={32}
-                  className="object-contain w-full h-full drop-shadow-[0_0_6px_rgba(255,255,255,0.4)]"
-                />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-[11px] font-bold text-white tracking-wide">
-                  TECHNOCODE Desenvolvimento
-                </span>
-                <span className="text-[10px] text-slate-400">
-                  Paulo Tillmann • (34) 98832-2462
-                </span>
-              </div>
-            </div>
-            <a
-              href="https://wa.me/5534988322462?text=Ol%C3%A1%20Paulo%2C%20gostaria%20de%20um%20or%C3%A7amento%20de%20desenvolvimento"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-medium text-[#00e5ff] hover:text-white transition-colors"
-            >
-              <MessageSquare className="w-3 h-3" />
-              <span>WhatsApp</span>
-            </a>
-          </div>
-
-          <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1 border-t border-white/5">
-            <span>© {new Date().getFullYear()} TIinformatica Tecnologia.</span>
-            <span className="font-mono text-sky-400/60">v2.4 Enterprise Cloud</span>
-          </div>
+        {/* Left Footer info */}
+        <div className="relative z-10 flex items-center justify-between pt-4 text-xs text-slate-500 border-t border-sky-500/10">
+          <span>© {new Date().getFullYear()} TIinformatica Tecnologia.</span>
+          <span className="font-mono text-[11px] text-sky-400/60">v2.4 Enterprise Cloud</span>
         </div>
       </div>
 
@@ -501,12 +468,12 @@ export default function LoginPage() {
           {/* Card Publicidade TECHNOCODE no rodapé do formulário */}
           <div className="rounded-xl border border-slate-200/90 bg-slate-50/90 p-3 flex items-center justify-between gap-3 text-xs shadow-xs">
             <div className="flex items-center gap-2.5">
-              <div className="relative w-8 h-8 bg-slate-900 rounded-lg p-1 flex items-center justify-center shrink-0 shadow-sm">
+              <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
                 <Image
-                  src="/img/technocode-logo-white.png"
+                  src="/img/logo_technocode-black.png"
                   alt="TECHNOCODE"
-                  width={30}
-                  height={30}
+                  width={36}
+                  height={36}
                   className="object-contain w-full h-full"
                 />
               </div>
