@@ -237,9 +237,27 @@ function MobileLoginContent() {
         </div>
       </main>
 
-      {/* Mobile Footer */}
-      <footer className="relative z-10 w-full px-5 py-4 text-center">
-        <p className="text-[11px] text-slate-500 dark:text-zinc-500">
+      {/* Mobile Footer com TECHNOCODE */}
+      <footer className="relative z-10 w-full px-5 py-4 flex flex-col items-center gap-3">
+        <a
+          href="https://wa.me/5534988322462?text=Ol%C3%A1%20Paulo%2C%20gostaria%20de%20um%20or%C3%A7amento%20de%20desenvolvimento"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-sky-500/20 text-[11px] text-slate-700 dark:text-slate-300 hover:border-sky-500/40 transition-colors"
+        >
+          <div className="relative w-5 h-5 rounded-md bg-slate-900 p-0.5 flex items-center justify-center shrink-0">
+            <Image
+              src="/img/technocode-logo-white.png"
+              alt="TECHNOCODE"
+              width={20}
+              height={20}
+              className="object-contain w-full h-full"
+            />
+          </div>
+          <span>Desenvolvido por <strong>TECHNOCODE</strong> (Paulo Tillmann)</span>
+        </a>
+
+        <p className="text-[10px] text-slate-400 dark:text-zinc-500">
           TIinformatica ERP &copy; {new Date().getFullYear()} • Versão Mobile
         </p>
       </footer>
