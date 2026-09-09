@@ -15,6 +15,10 @@ export const auth = betterAuth({
       verification: authSchema.verifications,
     },
   }),
+  trustedOrigins: [
+    'https://tiinformatica.net',
+    'https://www.tiinformatica.net',
+  ],
   emailAndPassword: {
     enabled: true,
     autoSignIn: true,
