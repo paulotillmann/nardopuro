@@ -66,9 +66,9 @@ export function LandingFooter() {
         </div>
 
         {/* Bloco de Publicidade / Empresa Desenvolvedora: TECHNOCODE */}
-        <div className="rounded-2xl border border-cyan-500/25 bg-gradient-to-r from-[#060c1c]/95 via-[#081329]/90 to-[#060c1c]/95 p-5 sm:p-6 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.5)] flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-6 py-2">
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 text-center sm:text-left">
-            <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center p-2 rounded-xl bg-white/[0.04] border border-cyan-500/20 shadow-[0_0_20px_rgba(0,229,255,0.12)]">
+            <div className="relative w-16 h-16 sm:w-20 sm:h-20 shrink-0 flex items-center justify-center">
               <Image
                 src="/img/technocode-logo-white.png"
                 alt="TECHNOCODE Desenvolvimento de Sistemas"
