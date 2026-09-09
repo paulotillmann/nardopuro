@@ -482,7 +482,7 @@ export default function LoginPage() {
                   TECHNOCODE Desenvolvimento de Sistemas
                 </span>
                 <span className="text-[10px] text-slate-500">
-                  Analista de TI: <strong className="text-slate-700 font-semibold">Paulo Tillmann</strong> • (34) 98832-2462
+                  Analista de TI: <strong className="text-slate-700 font-semibold">Paulo Tillmann</strong>
                 </span>
               </div>
             </div>
@@ -490,10 +490,10 @@ export default function LoginPage() {
               href="https://wa.me/5534988322462?text=Ol%C3%A1%20Paulo%2C%20gostaria%20de%20um%20or%C3%A7amento%20de%20desenvolvimento"
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-all shadow-xs"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-all shadow-xs"
             >
-              <MessageSquare className="w-3 h-3" />
-              <span>Contato</span>
+              <MessageSquare className="w-3.5 h-3.5" />
+              <span>(34) 98832-2462</span>
             </a>
           </div>
         </div>
