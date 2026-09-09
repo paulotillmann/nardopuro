@@ -14,7 +14,7 @@ import {
 import { brl } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 
-import { DashboardAlertItem } from '@/lib/dashboard-mock-data';
+import { DashboardAlertItem } from '@/app/actions/dashboard';
 
 interface AlertItem {
   id: string;

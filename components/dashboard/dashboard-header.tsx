@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils/cn';
 
 import { MonthPicker } from '@/components/dashboard/month-picker';
-import { DashboardPreset } from '@/lib/dashboard-mock-data';
+import { DashboardPreset } from '@/app/actions/dashboard';
 
 interface DashboardHeaderProps {
   preset: DashboardPreset;
@@ -23,6 +23,8 @@ interface DashboardHeaderProps {
   month: number | null;
   onSelectPreset: (preset: DashboardPreset) => void;
   onSelectMonth: (year: number, month: number | null) => void;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
 }
 
 export function DashboardHeader({
@@ -31,13 +33,21 @@ export function DashboardHeader({
   month,
   onSelectPreset,
   onSelectMonth,
+  onRefresh,
+  isRefreshing = false,
 }: DashboardHeaderProps) {
-  const [isRefreshing, setIsRefreshing] = React.useState(false);
+  const [internalRefreshing, setInternalRefreshing] = React.useState(false);
 
   const handleRefresh = () => {
-    setIsRefreshing(true);
-    setTimeout(() => setIsRefreshing(false), 600);
+    if (onRefresh) {
+      onRefresh();
+    } else {
+      setInternalRefreshing(true);
+      setTimeout(() => setInternalRefreshing(false), 600);
+    }
   };
+
+  const refreshing = isRefreshing || internalRefreshing;
 
   const PRESETS: { id: DashboardPreset; label: string }[] = [
     { id: 'today', label: 'Hoje' },
@@ -79,7 +89,7 @@ export function DashboardHeader({
                 type="button"
                 onClick={() => onSelectPreset(item.id)}
                 className={cn(
-                  'rounded-3 px-3 py-1.5 text-xs font-semibold transition-all duration-150',
+                  'rounded-3 px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer',
                   isSelected
                     ? 'bg-surface text-fg-primary shadow-1 font-bold'
                     : 'text-fg-muted hover:text-fg-primary',
@@ -105,10 +115,10 @@ export function DashboardHeader({
           variant="outline"
           size="sm"
           onClick={handleRefresh}
-          className="h-9 px-2.5 text-fg-muted hover:text-fg-primary"
+          className="h-9 px-2.5 text-fg-muted hover:text-fg-primary cursor-pointer"
           title="Atualizar dados"
         >
-          <RefreshCw size={14} className={cn(isRefreshing && 'animate-spin text-accent-9')} />
+          <RefreshCw size={14} className={cn(refreshing && 'animate-spin text-accent-9')} />
         </Button>
 
         {/* Action Button: Nova Pré-Venda */}
@@ -122,3 +132,4 @@ export function DashboardHeader({
     </div>
   );
 }
+

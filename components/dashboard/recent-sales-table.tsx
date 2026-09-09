@@ -16,7 +16,7 @@ import {
 import { brl, dateBR } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 
-import { DashboardRecentSale } from '@/lib/dashboard-mock-data';
+import { DashboardRecentSale } from '@/app/actions/dashboard';
 
 interface SaleItem {
   id: string;

@@ -6,7 +6,7 @@ import { UserCheck, Award, TrendingUp, ChevronRight } from 'lucide-react';
 import { brl } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 
-import { DashboardSellerRank } from '@/lib/dashboard-mock-data';
+import { DashboardSellerRank } from '@/app/actions/dashboard';
 
 interface SellerRank {
   id: string;
@@ -15,7 +15,7 @@ interface SellerRank {
   initials: string;
   salesTotal: number;
   salesCount: number;
-  target: number;
+  target?: number;
   commission: number;
   avatarColor: string;
 }
@@ -63,9 +63,10 @@ export interface SalesTeamCardProps {
 
 export function SalesTeamCard({
   sellers = DEFAULT_SELLERS,
-  periodBadge = 'Metas do Mês',
+  periodBadge = 'Desempenho',
 }: SalesTeamCardProps) {
   const activeSellers = sellers && sellers.length > 0 ? sellers : DEFAULT_SELLERS;
+  const maxSales = Math.max(...activeSellers.map((s) => s.salesTotal), 1);
 
   return (
     <div className="flex flex-col justify-between rounded-5 border border-border/80 bg-surface p-5 sm:p-6 shadow-1">
@@ -81,7 +82,7 @@ export function SalesTeamCard({
             </span>
           </div>
           <p className="text-tgph-1 text-fg-muted mt-0.5">
-            Atingimento individual e comissões provisionadas
+            Faturamento individual e comissões provisionadas
           </p>
         </div>
 
@@ -96,8 +97,8 @@ export function SalesTeamCard({
       {/* Sellers List */}
       <div className="my-3 space-y-4">
         {activeSellers.map((seller, idx) => {
-          const percent = Math.round((seller.salesTotal / Math.max(seller.target, 1)) * 100);
-          const isWinner = idx === 0;
+          const isWinner = idx === 0 && seller.salesTotal > 0;
+          const sharePercent = Math.round((seller.salesTotal / maxSales) * 100);
 
           return (
             <div key={seller.id} className="space-y-2">
@@ -124,9 +125,9 @@ export function SalesTeamCard({
                       <p className="text-tgph-1 font-bold text-fg-primary truncate">
                         {seller.name}
                       </p>
-                      {percent >= 100 && (
-                        <span className="rounded bg-emerald-500/15 px-1.5 py-0.2 text-[10px] font-black text-emerald-600 dark:text-emerald-400">
-                          Meta Batida 🎯
+                      {isWinner && (
+                        <span className="rounded bg-amber-500/15 px-1.5 py-0.2 text-[10px] font-black text-amber-600 dark:text-amber-400">
+                          Top Vendedor 🏆
                         </span>
                       )}
                     </div>
@@ -141,7 +142,7 @@ export function SalesTeamCard({
                     {brl(seller.salesTotal, false)}
                   </p>
                   <p className="text-[11px] text-fg-muted font-medium">
-                    {percent}% de {brl(seller.target, false)}
+                    {seller.salesCount} vendas
                   </p>
                 </div>
               </div>
@@ -151,9 +152,9 @@ export function SalesTeamCard({
                 <div
                   className={cn(
                     'h-full rounded-full transition-all duration-500',
-                    percent >= 100 ? 'bg-emerald-500' : 'bg-accent-9',
+                    isWinner ? 'bg-emerald-500' : 'bg-accent-9',
                   )}
-                  style={{ width: `${Math.min(100, percent)}%` }}
+                  style={{ width: `${Math.min(100, Math.max(sharePercent, 4))}%` }}
                 />
               </div>
             </div>
@@ -162,7 +163,7 @@ export function SalesTeamCard({
       </div>
 
       <div className="pt-3 border-t border-border/50 flex items-center justify-between text-[11px] text-fg-muted">
-        <span>Comissão total gerada no período:</span>
+        <span>Comissão total estimada no período:</span>
         <strong className="text-tgph-2 font-bold text-fg-primary">
           {brl(activeSellers.reduce((acc, s) => acc + s.commission, 0), false)}
         </strong>
@@ -170,3 +171,4 @@ export function SalesTeamCard({
     </div>
   );
 }
+

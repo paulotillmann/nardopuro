@@ -56,7 +56,7 @@ export function BottomNav({ osCount }: BottomNavProps) {
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-[#0a0f1d]/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-sky-500/20 pb-[max(env(safe-area-inset-bottom),8px)] shadow-[0_-4px_25px_rgba(0,0,0,0.06)] dark:shadow-[0_-8px_30px_rgba(0,0,0,0.6)] transition-colors">
+    <nav className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-[#0a0f1d]/95 backdrop-blur-xl border-t border-slate-200/80 dark:border-sky-500/20 pb-[max(env(safe-area-inset-bottom),8px)] shadow-[0_-4px_25px_rgba(0,0,0,0.06)] dark:shadow-[0_-8px_30px_rgba(0,0,0,0.6)] transition-colors">
       <div className="max-w-md mx-auto flex items-center justify-around px-3 py-2">
         {navItems.map((item) => {
           const Icon = item.icon;

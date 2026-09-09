@@ -245,9 +245,9 @@ function MobileLoginContent() {
           rel="noopener noreferrer"
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-white/[0.04] border border-slate-200 dark:border-sky-500/20 text-[11px] text-slate-700 dark:text-slate-300 hover:border-sky-500/40 transition-colors"
         >
-          <div className="relative w-5 h-5 rounded-md bg-slate-900 p-0.5 flex items-center justify-center shrink-0">
+          <div className="relative w-5 h-5 rounded-md bg-white p-0.5 flex items-center justify-center shrink-0 shadow-xs">
             <Image
-              src="/img/technocode-logo-white.png"
+              src="/img/logo_technocode-black.png"
               alt="TECHNOCODE"
               width={20}
               height={20}

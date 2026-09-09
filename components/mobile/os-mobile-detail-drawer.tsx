@@ -83,9 +83,9 @@ export function OSMobileDetailDrawer({
   const whatsappPhone = os.contatoTelefone?.replace(/\D/g, '');
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 dark:bg-black/75 backdrop-blur-sm transition-opacity p-0 sm:p-4">
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/70 dark:bg-black/80 backdrop-blur-sm transition-opacity p-0 sm:p-4">
       {/* Container Principal do Drawer (Bottom Sheet) */}
-      <div className="relative w-full max-w-md max-h-[90dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-sky-500/30 bg-white dark:bg-[#0a0f1d] text-slate-900 dark:text-white shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-300">
+      <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-sky-500/30 bg-white dark:bg-[#0a0f1d] text-slate-900 dark:text-white shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-300">
         
         {/* Handle de arrasto no topo */}
         <div className="w-full flex justify-center pt-3 pb-1">
@@ -227,7 +227,7 @@ export function OSMobileDetailDrawer({
         </div>
 
         {/* Drawer Footer com Ações de Mudança de Status */}
-        <div className="p-4 bg-slate-50 dark:bg-[#050811] border-t border-slate-200 dark:border-zinc-800/80 space-y-2">
+        <div className="p-4 pb-[max(env(safe-area-inset-bottom),16px)] bg-slate-50 dark:bg-[#050811] border-t border-slate-200 dark:border-zinc-800/80 space-y-2">
           <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider block">
             Ações Rápidas de Status:
           </span>
@@ -294,6 +294,17 @@ export function OSMobileDetailDrawer({
               </>
             )}
 
+            {os.status === 'CONCLUIDO' && (
+              <button
+                disabled={loadingStatus}
+                onClick={() => handleStatusChange('EM_ANDAMENTO')}
+                className="flex-1 flex items-center justify-center gap-1.5 py-3 px-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 dark:bg-amber-500/20 dark:border-amber-500/40 dark:text-amber-300 font-bold text-xs active:scale-95 disabled:opacity-50 cursor-pointer shadow-xs"
+              >
+                <PlayCircle className="h-4 w-4 text-amber-600 dark:text-amber-400" />
+                <span>Reabrir Atendimento</span>
+              </button>
+            )}
+
             {os.status !== 'CANCELADO' && os.status !== 'FECHADO' && (
               <button
                 disabled={loadingStatus}
@@ -304,12 +315,18 @@ export function OSMobileDetailDrawer({
                 <span>Cancelar</span>
               </button>
             )}
+
+            {(os.status === 'CANCELADO' || os.status === 'FECHADO') && (
+              <div className="w-full py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-zinc-800/80 text-center text-xs text-slate-500 dark:text-zinc-400">
+                Esta Ordem de Serviço está finalizada ({os.status}).
+              </div>
+            )}
           </div>
         </div>
 
         {/* Modal Intermediário para Concluir/Cancelar e registrar Solução */}
         {showSolutionModal && (
-          <div className="absolute inset-0 z-50 bg-white/95 dark:bg-[#0a0f1d]/95 backdrop-blur-md p-5 flex flex-col justify-between animate-in fade-in">
+          <div className="absolute inset-0 z-50 bg-white/95 dark:bg-[#0a0f1d]/95 backdrop-blur-md p-5 pb-[max(env(safe-area-inset-bottom),20px)] flex flex-col justify-between animate-in fade-in">
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">

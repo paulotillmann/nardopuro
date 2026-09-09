@@ -5,13 +5,9 @@ import { ArrowDownCircle, ArrowUpCircle, Wallet, TrendingUp } from 'lucide-react
 import { brl } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 
-interface FlowData {
-  period: string;
-  inflow: number; // Entradas
-  outflow: number; // Saídas
-}
+import { DashboardFlowItem } from '@/app/actions/dashboard';
 
-const FLOW_DATA: FlowData[] = [
+const DEFAULT_FLOW_DATA: DashboardFlowItem[] = [
   { period: 'Jan/26', inflow: 305000, outflow: 198000 },
   { period: 'Fev/26', inflow: 290000, outflow: 185000 },
   { period: 'Mar/26', inflow: 340000, outflow: 215000 },
@@ -22,12 +18,27 @@ const FLOW_DATA: FlowData[] = [
   { period: 'Ago/26', inflow: 412455, outflow: 258900 },
 ];
 
-export function FinancialFlowChart() {
-  const totalInflow = FLOW_DATA.reduce((acc, d) => acc + d.inflow, 0);
-  const totalOutflow = FLOW_DATA.reduce((acc, d) => acc + d.outflow, 0);
-  const netBalance = totalInflow - totalOutflow;
+export interface FinancialFlowChartProps {
+  flowData?: DashboardFlowItem[];
+  totalInflow?: number;
+  totalOutflow?: number;
+  netBalance?: number;
+}
 
-  const maxVal = Math.max(...FLOW_DATA.map((d) => Math.max(d.inflow, d.outflow))) * 1.12;
+export function FinancialFlowChart({
+  flowData = DEFAULT_FLOW_DATA,
+  totalInflow: propTotalInflow,
+  totalOutflow: propTotalOutflow,
+  netBalance: propNetBalance,
+}: FinancialFlowChartProps) {
+  const activeFlowData = flowData && flowData.length > 0 ? flowData : DEFAULT_FLOW_DATA;
+
+  const totalInflow = propTotalInflow ?? activeFlowData.reduce((acc, d) => acc + d.inflow, 0);
+  const totalOutflow = propTotalOutflow ?? activeFlowData.reduce((acc, d) => acc + d.outflow, 0);
+  const netBalance = propNetBalance ?? totalInflow - totalOutflow;
+
+  const maxVal = Math.max(...activeFlowData.map((d) => Math.max(d.inflow, d.outflow)), 1000) * 1.12;
+  const isSuperavit = netBalance >= 0;
 
   return (
     <div className="flex flex-col justify-between rounded-5 border border-border/80 bg-surface p-5 sm:p-6 shadow-1 h-full">
@@ -38,12 +49,19 @@ export function FinancialFlowChart() {
             <h2 className="font-display text-tgph-4 font-bold text-fg-primary">
               Fluxo Financeiro Mensal
             </h2>
-            <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
-              Superavitário
+            <span
+              className={cn(
+                'rounded-full px-2 py-0.5 text-[11px] font-bold',
+                isSuperavit
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  : 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
+              )}
+            >
+              {isSuperavit ? 'Superavitário' : 'Déficit no Período'}
             </span>
           </div>
           <p className="text-tgph-1 text-fg-muted mt-0.5">
-            Entradas (recebimentos) vs Saídas (fornecedores e custos operacionais)
+            Entradas (Contas a Receber) vs Saídas (Contas a Pagar)
           </p>
         </div>
 
@@ -60,17 +78,22 @@ export function FinancialFlowChart() {
       </div>
 
       {/* Bar Chart Visualization */}
-      <div className="my-6 grid grid-cols-8 gap-1.5 sm:gap-2.5 items-end h-52 pt-4">
-        {FLOW_DATA.map((item, idx) => {
-          const inPercent = (item.inflow / maxVal) * 100;
-          const outPercent = (item.outflow / maxVal) * 100;
+      <div
+        className="my-6 grid gap-1.5 sm:gap-2.5 items-end h-52 pt-4"
+        style={{
+          gridTemplateColumns: `repeat(${activeFlowData.length}, minmax(0, 1fr))`,
+        }}
+      >
+        {activeFlowData.map((item, idx) => {
+          const inPercent = Math.max((item.inflow / maxVal) * 100, item.inflow > 0 ? 4 : 0);
+          const outPercent = Math.max((item.outflow / maxVal) * 100, item.outflow > 0 ? 4 : 0);
           const monthBalance = item.inflow - item.outflow;
 
           return (
             <div key={idx} className="group flex flex-col items-center h-full justify-end">
               {/* Tooltip on group hover */}
               <div className="opacity-0 group-hover:opacity-100 transition-opacity mb-2 text-center text-[10px] font-bold text-fg-muted whitespace-nowrap">
-                Saldo: +{brl(monthBalance, false)}
+                Saldo: {monthBalance >= 0 ? `+${brl(monthBalance, false)}` : `-${brl(Math.abs(monthBalance), false)}`}
               </div>
 
               {/* Bars side-by-side */}
@@ -125,11 +148,17 @@ export function FinancialFlowChart() {
             <Wallet size={13} />
             <span>Saldo Líquido</span>
           </div>
-          <p className="text-tgph-2 sm:text-tgph-3 font-bold text-accent-9 mt-1 tabular-nums">
-            +{brl(netBalance, false)}
+          <p
+            className={cn(
+              'text-tgph-2 sm:text-tgph-3 font-bold mt-1 tabular-nums',
+              isSuperavit ? 'text-accent-9' : 'text-rose-600 dark:text-rose-400',
+            )}
+          >
+            {isSuperavit ? `+${brl(netBalance, false)}` : `-${brl(Math.abs(netBalance), false)}`}
           </p>
         </div>
       </div>
     </div>
   );
 }
+

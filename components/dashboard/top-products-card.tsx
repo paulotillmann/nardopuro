@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { brl } from '@/lib/utils/format';
 import { cn } from '@/lib/utils/cn';
 
-import { DashboardProductRank } from '@/lib/dashboard-mock-data';
+import { DashboardProductRank } from '@/app/actions/dashboard';
 
 interface ProductRank {
   code: string;

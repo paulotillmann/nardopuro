@@ -110,7 +110,7 @@ export function AgendaNovoDrawer({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 dark:bg-black/75 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-200">
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/70 dark:bg-black/80 backdrop-blur-sm p-0 sm:p-4 animate-in fade-in duration-200">
       <div className="relative w-full max-w-md max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl border border-slate-200/90 dark:border-sky-500/30 bg-white dark:bg-[#0a0f1d] text-slate-900 dark:text-white shadow-2xl overflow-hidden animate-in slide-in-from-bottom duration-300">
         
         {/* Pull handle */}
@@ -267,7 +267,7 @@ export function AgendaNovoDrawer({
           </div>
 
           {/* Submit Action */}
-          <div className="pt-2">
+          <div className="pt-2 pb-[max(env(safe-area-inset-bottom),16px)]">
             <button
               type="submit"
               disabled={loading}

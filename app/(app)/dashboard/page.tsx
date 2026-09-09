@@ -18,25 +18,55 @@ import { RecentSalesTable } from '@/components/dashboard/recent-sales-table';
 import { CriticalAlertsCard } from '@/components/dashboard/critical-alerts-card';
 import { SalesTeamCard } from '@/components/dashboard/sales-team-card';
 import { brl } from '@/lib/utils/format';
-
-import { getDashboardDataForPeriod, DashboardPreset } from '@/lib/dashboard-mock-data';
+import {
+  getDashboardDataAction,
+  DashboardPreset,
+  DashboardDataResult,
+} from '@/app/actions/dashboard';
 
 export default function DashboardPage() {
-  const [selectedYear, setSelectedYear] = React.useState<number>(2026);
-  const [selectedMonth, setSelectedMonth] = React.useState<number | null>(7); // Default to August (0-indexed: 7 = Ago)
+  const now = new Date();
+  const [selectedYear, setSelectedYear] = React.useState<number>(now.getFullYear());
+  const [selectedMonth, setSelectedMonth] = React.useState<number | null>(now.getMonth());
   const [selectedPreset, setSelectedPreset] = React.useState<DashboardPreset>('current_month');
+  const [dashboardData, setDashboardData] = React.useState<DashboardDataResult | null>(null);
+  const [isLoading, setIsLoading] = React.useState(true);
+  const [isRefreshing, setIsRefreshing] = React.useState(false);
 
-  const dashboardData = React.useMemo(() => {
-    return getDashboardDataForPeriod(selectedYear, selectedMonth, selectedPreset);
-  }, [selectedYear, selectedMonth, selectedPreset]);
+  const fetchDashboardData = React.useCallback(async (isManualRefresh = false) => {
+    if (isManualRefresh) {
+      setIsRefreshing(true);
+    } else {
+      setIsLoading(true);
+    }
+
+    try {
+      const data = await getDashboardDataAction({
+        preset: selectedPreset,
+        year: selectedYear,
+        month: selectedMonth,
+      });
+      setDashboardData(data);
+    } catch (error) {
+      console.error('Erro ao buscar dados do dashboard:', error);
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, [selectedPreset, selectedYear, selectedMonth]);
+
+  React.useEffect(() => {
+    fetchDashboardData();
+  }, [fetchDashboardData]);
 
   const handleSelectPreset = (preset: DashboardPreset) => {
     setSelectedPreset(preset);
-    if (preset === 'current_month') {
-      setSelectedYear(2026);
-      setSelectedMonth(7);
+    const currentDate = new Date();
+    if (preset === 'today' || preset === '7d' || preset === 'current_month') {
+      setSelectedYear(currentDate.getFullYear());
+      setSelectedMonth(preset === 'current_month' ? currentDate.getMonth() : null);
     } else if (preset === 'year') {
-      setSelectedYear(2026);
+      setSelectedYear(currentDate.getFullYear());
       setSelectedMonth(null);
     }
   };
@@ -44,18 +74,20 @@ export default function DashboardPage() {
   const handleSelectMonth = (year: number, month: number | null) => {
     setSelectedYear(year);
     setSelectedMonth(month);
+    const currentDate = new Date();
     if (month === null) {
       setSelectedPreset('year');
-    } else if (month === 7 && year === 2026) {
+    } else if (month === currentDate.getMonth() && year === currentDate.getFullYear()) {
       setSelectedPreset('current_month');
     } else {
       setSelectedPreset(null);
     }
   };
 
+  const kpis = dashboardData?.kpis;
+
   return (
     <div className="space-y-4 sm:space-y-4.5 animate-in fade-in duration-300">
-      
       {/* 1. Header with Controls & Actions */}
       <DashboardHeader
         preset={selectedPreset}
@@ -63,6 +95,8 @@ export default function DashboardPage() {
         month={selectedMonth}
         onSelectPreset={handleSelectPreset}
         onSelectMonth={handleSelectMonth}
+        onRefresh={() => fetchDashboardData(true)}
+        isRefreshing={isRefreshing || isLoading}
       />
 
       {/* 2. KPI Cards Grid (4 Core Business Metrics) */}
@@ -70,63 +104,58 @@ export default function DashboardPage() {
         {/* Faturamento Bruto */}
         <KpiCard
           title="Faturamento Bruto"
-          value={brl(dashboardData.kpis.revenue.value, false)}
+          value={brl(kpis?.revenue.value ?? 0, false)}
           icon={DollarSign}
           variant="accent"
           trend={{
-            value: dashboardData.kpis.revenue.trend,
-            direction: 'up',
+            value: Math.abs(kpis?.revenue.trend ?? 0),
+            direction: (kpis?.revenue.trend ?? 0) >= 0 ? 'up' : 'down',
             label: 'vs período anterior',
           }}
-          sparkline={dashboardData.kpis.revenue.sparkline}
-          progress={{
-            current: dashboardData.kpis.revenue.value,
-            target: dashboardData.kpis.revenue.target,
-            label: 'Meta do período',
-          }}
+          sparkline={kpis?.revenue.sparkline}
         />
 
         {/* Total de Vendas */}
         <KpiCard
           title="Total de Vendas"
-          value={dashboardData.kpis.orders.value.toLocaleString('pt-BR')}
+          value={(kpis?.orders.value ?? 0).toLocaleString('pt-BR')}
           suffix="vendas"
           icon={ShoppingCart}
           variant="info"
           trend={{
-            value: dashboardData.kpis.orders.trend,
-            direction: 'up',
-            label: `Ticket méd: ${brl(dashboardData.kpis.orders.avgTicket, false)}`,
+            value: Math.abs(kpis?.orders.trend ?? 0),
+            direction: (kpis?.orders.trend ?? 0) >= 0 ? 'up' : 'down',
+            label: `Ticket méd: ${brl(kpis?.orders.avgTicket ?? 0, false)}`,
           }}
-          sparkline={dashboardData.kpis.orders.sparkline}
+          sparkline={kpis?.orders.sparkline}
         />
 
         {/* Contas a Receber */}
         <KpiCard
           title="Contas a Receber"
-          value={brl(dashboardData.kpis.receivable.value, false)}
+          value={brl(kpis?.receivable.value ?? 0, false)}
           icon={ArrowDownCircle}
           variant="success"
           trend={{
-            value: dashboardData.kpis.receivable.trend,
-            direction: 'up',
-            label: `${brl(dashboardData.kpis.receivable.next7Days, false)} próx 7 dias`,
+            value: 0,
+            direction: 'neutral',
+            label: `${brl(kpis?.receivable.next7Days ?? 0, false)} próx 7 dias`,
           }}
-          sparkline={dashboardData.kpis.receivable.sparkline}
+          sparkline={kpis?.receivable.sparkline}
         />
 
         {/* Contas a Pagar */}
         <KpiCard
           title="Contas a Pagar"
-          value={brl(dashboardData.kpis.payable.value, false)}
+          value={brl(kpis?.payable.value ?? 0, false)}
           icon={ArrowUpCircle}
           variant="warning"
           trend={{
-            value: dashboardData.kpis.payable.trend,
-            direction: 'down',
-            label: `${brl(dashboardData.kpis.payable.next7Days, false)} próx 7 dias`,
+            value: 0,
+            direction: 'neutral',
+            label: `${brl(kpis?.payable.next7Days ?? 0, false)} próx 7 dias`,
           }}
-          sparkline={dashboardData.kpis.payable.sparkline}
+          sparkline={kpis?.payable.sparkline}
         />
       </div>
 
@@ -134,30 +163,36 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:gap-4.5 lg:grid-cols-5">
         <div className="lg:col-span-3">
           <SalesRevenueChart
-            periodBadge={dashboardData.periodBadge}
-            dataPoints={dashboardData.salesEvolution.points}
-            totalRevenue={dashboardData.salesEvolution.totalRevenue}
-            totalOrders={dashboardData.salesEvolution.totalOrders}
-            avgTicket={dashboardData.salesEvolution.avgTicket}
-            topDayRevenue={dashboardData.salesEvolution.topDayRevenue}
-            topDayDate={dashboardData.salesEvolution.topDayDate}
-            targetProjection={dashboardData.salesEvolution.targetProjection}
+            periodBadge={dashboardData?.periodBadge}
+            dataPoints={dashboardData?.salesEvolution.points}
+            totalRevenue={dashboardData?.salesEvolution.totalRevenue}
+            totalOrders={dashboardData?.salesEvolution.totalOrders}
+            avgTicket={dashboardData?.salesEvolution.avgTicket}
+            topDayRevenue={dashboardData?.salesEvolution.topDayRevenue}
+            topDayDate={dashboardData?.salesEvolution.topDayDate}
+            dailyAvgRevenue={dashboardData?.salesEvolution.dailyAvgRevenue}
           />
         </div>
         <div className="lg:col-span-2">
           <CategoryDistributionChart
-            categories={dashboardData.categoryDistribution.categories}
-            total={dashboardData.categoryDistribution.total}
+            categories={dashboardData?.categoryDistribution.categories}
+            total={dashboardData?.categoryDistribution.total}
+            leadingCategory={dashboardData?.categoryDistribution.leadingCategory}
           />
         </div>
       </div>
 
       {/* 4. Financial & Product Performance: Weekly Flow + Top Products & ABC */}
       <div className="grid grid-cols-1 gap-4 sm:gap-4.5 lg:grid-cols-2">
-        <FinancialFlowChart />
+        <FinancialFlowChart
+          flowData={dashboardData?.financialFlow.points}
+          totalInflow={dashboardData?.financialFlow.totalInflow}
+          totalOutflow={dashboardData?.financialFlow.totalOutflow}
+          netBalance={dashboardData?.financialFlow.netBalance}
+        />
         <TopProductsCard
-          products={dashboardData.topProducts}
-          periodBadge={dashboardData.periodBadge}
+          products={dashboardData?.topProducts}
+          periodBadge={dashboardData?.periodBadge}
         />
       </div>
 
@@ -165,19 +200,19 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 gap-4 sm:gap-4.5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <RecentSalesTable
-            sales={dashboardData.recentSales}
-            periodBadge={dashboardData.periodBadge}
+            sales={dashboardData?.recentSales}
+            periodBadge={dashboardData?.periodBadge}
           />
         </div>
         <div className="lg:col-span-1 space-y-4">
-          <CriticalAlertsCard alerts={dashboardData.criticalAlerts} />
+          <CriticalAlertsCard alerts={dashboardData?.criticalAlerts} />
           <SalesTeamCard
-            sellers={dashboardData.salesTeam}
-            periodBadge={dashboardData.periodBadge}
+            sellers={dashboardData?.salesTeam}
+            periodBadge={dashboardData?.periodBadge}
           />
         </div>
       </div>
-
     </div>
   );
 }
+
