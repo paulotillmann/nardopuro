@@ -468,12 +468,12 @@ export default function LoginPage() {
           {/* Card Publicidade TECHNOCODE no rodapé do formulário */}
           <div className="rounded-xl border border-slate-200/90 bg-slate-50/90 p-3 flex items-center justify-between gap-3 text-xs shadow-xs">
             <div className="flex items-center gap-2.5">
-              <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
+              <div className="relative w-[42px] h-[42px] flex items-center justify-center shrink-0">
                 <Image
                   src="/img/logo_technocode-black.png"
                   alt="TECHNOCODE"
-                  width={36}
-                  height={36}
+                  width={42}
+                  height={42}
                   className="object-contain w-full h-full"
                 />
               </div>
