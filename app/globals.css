@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'lenis/dist/lenis.css';
 
 /* Dark mode via classe .dark ou [data-theme="dark"] no <html> */
 @custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
@@ -294,5 +295,20 @@ button {
 .dark [data-sonner-toast][data-styled='true'][data-type='info'] {
   background: rgba(6, 21, 36, 0.95) !important;
   color: #bae6fd !important;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.25s ease-out forwards;
 }
 

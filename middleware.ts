@@ -19,8 +19,9 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // Permite acesso às rotas públicas exatas ou prefixadas
+  // Permite acesso às rotas públicas exatas ou prefixadas (incluindo a Landing Page em '/')
   if (
+    pathname === '/' ||
     pathname === '/mobile' ||
     PUBLIC_PATHS.some((p) => p !== '/mobile' && pathname.startsWith(p))
   ) {
