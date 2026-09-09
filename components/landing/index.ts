@@ -10,3 +10,4 @@ export { LandingFaq } from './landing-faq';
 export { LandingContact } from './landing-contact';
 export { LandingFooter } from './landing-footer';
 export { SmoothScrollManager } from './smooth-scroll-manager';
+export { default as LightRays } from './LightRays';

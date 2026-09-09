@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { ArrowRight, MessageCircle, ShieldCheck, Sparkles, Award, Cpu } from 'lucide-react';
+import { ArrowRight, MessageCircle, ShieldCheck, Award, Cpu } from 'lucide-react';
+import LightRays from './LightRays';
 
 interface LandingHeroHubProps {
   whatsappUrl: string;
@@ -102,6 +103,22 @@ export function LandingHeroHub({ whatsappUrl }: LandingHeroHubProps) {
     >
       {/* Background Ambient Glows & Cyber Matrix (tons de azul forte e ciano) */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
+        {/* LightRays Volumetric Cyber Lighting Effect */}
+        <div style={{ width: '100%', height: '600px', position: 'relative' }}>
+          <LightRays
+            raysOrigin="top-center"
+            raysColor="#00ffff"
+            raysSpeed={1.5}
+            lightSpread={0.8}
+            rayLength={1.2}
+            followMouse={true}
+            mouseInfluence={0.1}
+            noiseAmount={0.1}
+            distortion={0.05}
+            className="custom-rays"
+          />
+        </div>
+
         {/* Gradiente radial azul elétrico profundo */}
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] sm:w-[900px] h-[550px] bg-radial from-cyan-600/18 via-blue-700/10 to-transparent blur-3xl" />
         <div className="absolute top-1/3 right-10 w-[450px] h-[450px] bg-blue-600/15 rounded-full blur-[120px]" />
@@ -129,8 +146,7 @@ export function LandingHeroHub({ whatsappUrl }: LandingHeroHubProps) {
       <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full z-10">
         {/* Top Chip / Badge */}
         <div className="flex justify-center mb-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#07132a]/80 border border-cyan-500/30 text-cyan-300 text-xs font-mono tracking-wider shadow-[0_0_15px_rgba(0,240,255,0.15)]">
-            <Sparkles className="w-3.5 h-3.5 text-cyan-400 animate-pulse" />
+          <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#07132a]/80 border border-cyan-500/30 text-cyan-300 text-xs font-mono tracking-wider shadow-[0_0_15px_rgba(0,240,255,0.15)]">
             <span>TI INFORMÁTICA • PARCEIRO OFICIAL DELL</span>
           </div>
         </div>
@@ -310,14 +326,14 @@ export function LandingHeroHub({ whatsappUrl }: LandingHeroHubProps) {
               >
                 <div className="flex flex-col text-left">
                   <span
-                    className={`font-tight font-bold text-sm transition-colors duration-300 ${
+                    className={`font-tight font-bold text-base transition-colors duration-300 ${
                       isActive ? 'text-white' : 'text-slate-200'
                     }`}
                   >
                     {point.title}
                   </span>
                   <span
-                    className={`text-[11px] font-sans transition-colors duration-300 ${
+                    className={`text-xs font-sans transition-colors duration-300 ${
                       isActive ? 'text-cyan-300/90 font-medium' : 'text-slate-400'
                     }`}
                   >
