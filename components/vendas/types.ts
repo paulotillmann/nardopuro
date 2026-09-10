@@ -28,8 +28,23 @@ export interface VendaRow extends Venda {
 }
 
 export interface VendaComItens extends Venda {
-  itens: VendaItem[];
+  itens: (VendaItem & { produtoCodigo?: number | null })[];
   formaPagamentoNome?: string | null;
+  clienteCodigo?: number | null;
+  clienteRazaoSocial?: string | null;
+  clienteNomeFantasia?: string | null;
+  clienteCpfCnpj?: string | null;
+  clienteRgIe?: string | null;
+  clienteCep?: string | null;
+  clienteEndereco?: string | null;
+  clienteNumero?: string | null;
+  clienteComplemento?: string | null;
+  clienteBairro?: string | null;
+  clienteCidade?: string | null;
+  clienteEstado?: string | null;
+  clienteTelefone?: string | null;
+  clienteCelular?: string | null;
+  clienteEmail?: string | null;
 }
 
 export interface VendaItemFormData {

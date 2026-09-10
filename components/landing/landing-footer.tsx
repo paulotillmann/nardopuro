@@ -3,18 +3,9 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Smartphone, ArrowUpRight, Code2, MessageSquare } from 'lucide-react';
+import { Smartphone, Code2, MessageSquare } from 'lucide-react';
 
 export function LandingFooter() {
-  const footerLinks = [
-    { label: 'Home', href: '#home' },
-    { label: 'Diferenciais', href: '#beneficios' },
-    { label: 'Soluções & Produtos', href: '#solucoes' },
-    { label: 'Suporte Corporativo', href: '#suporte' },
-    { label: 'Quem Somos', href: '#quem-somos' },
-    { label: 'FAQ', href: '#faq' },
-    { label: 'Contato', href: '#contato' },
-  ];
 
   return (
     <footer className="bg-[#02050c] border-t border-cyan-500/15 py-14 relative overflow-hidden">
@@ -44,24 +35,17 @@ export function LandingFooter() {
             </div>
           </div>
 
-          {/* Links de Navegação com Smooth Scroll */}
-          <div className="md:col-span-7 flex flex-wrap items-center justify-start md:justify-end gap-x-6 gap-y-2">
-            {footerLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                className="text-xs sm:text-sm font-tight text-slate-300 hover:text-cyan-400 transition-colors"
-              >
-                {link.label}
-              </a>
-            ))}
-            <Link
-              href="/login"
-              className="text-xs sm:text-sm font-tight text-cyan-300 hover:text-white transition-colors flex items-center gap-1"
+          {/* Telefone TI Informática */}
+          <div className="md:col-span-7 flex items-center justify-start md:justify-end">
+            <a
+              href="https://wa.me/5534993390722?text=Ol%C3%A1%2C%20gostaria%20de%20um%20atendimento%20da%20TI%20Inform%C3%A1tica."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-white text-xs sm:text-sm font-tight font-semibold shadow-lg shadow-emerald-950/40 hover:shadow-emerald-500/30 hover:scale-[1.02] active:scale-[0.98] transition-all"
             >
-              Login
-              <ArrowUpRight className="w-3 h-3" />
-            </Link>
+              <MessageSquare className="w-4 h-4" />
+              <span>(34) 99339-0722</span>
+            </a>
           </div>
         </div>
 

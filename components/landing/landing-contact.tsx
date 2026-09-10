@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { MessageCircle, Headphones, ShoppingCart, PhoneCall, Sparkles } from 'lucide-react';
+import { MessageCircle, Headphones, ShoppingCart, PhoneCall } from 'lucide-react';
 
 interface LandingContactProps {
   whatsappUrl: string;
@@ -94,15 +94,6 @@ export function LandingContact({ whatsappUrl }: LandingContactProps) {
               <span>Solicitar Orçamento (WhatsApp)</span>
             </a>
           </div>
-        </div>
-
-        {/* Telefone e Info Rápida */}
-        <div className="mt-12 text-center">
-          <p className="text-xs sm:text-sm font-mono text-slate-400">
-            Atendimento Telefônico & WhatsApp:{' '}
-            <strong className="text-cyan-400 text-sm sm:text-base">(34) 9339-0722</strong> •
-            Araguari e Região
-          </p>
         </div>
       </div>
     </section>

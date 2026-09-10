@@ -223,9 +223,26 @@ export async function getVendaByIdAction(id: string): Promise<{ success: boolean
         createdAt: vendas.createdAt,
         updatedAt: vendas.updatedAt,
         formaPagamentoNome: formasPagamento.nome,
+        // Dados completos do cliente
+        clienteCodigo: clientes.codigo,
+        clienteRazaoSocial: clientes.nomeRazaoSocial,
+        clienteNomeFantasia: clientes.nomeFantasia,
+        clienteCpfCnpj: clientes.cpfCnpj,
+        clienteRgIe: clientes.rgIe,
+        clienteCep: clientes.cep,
+        clienteEndereco: clientes.endereco,
+        clienteNumero: clientes.numero,
+        clienteComplemento: clientes.complemento,
+        clienteBairro: clientes.bairro,
+        clienteCidade: clientes.cidade,
+        clienteEstado: clientes.estado,
+        clienteTelefone: clientes.telefone,
+        clienteCelular: clientes.celular,
+        clienteEmail: clientes.email,
       })
       .from(vendas)
       .leftJoin(formasPagamento, eq(vendas.formaPagamentoId, formasPagamento.id))
+      .leftJoin(clientes, eq(vendas.clienteId, clientes.id))
       .where(eq(vendas.id, id))
       .limit(1);
 
@@ -234,8 +251,24 @@ export async function getVendaByIdAction(id: string): Promise<{ success: boolean
     }
 
     const itens = await db
-      .select()
+      .select({
+        id: vendaItens.id,
+        vendaId: vendaItens.vendaId,
+        produtoId: vendaItens.produtoId,
+        produtoDescricao: vendaItens.produtoDescricao,
+        produtoUnidade: vendaItens.produtoUnidade,
+        quantidade: vendaItens.quantidade,
+        precoUnitario: vendaItens.precoUnitario,
+        descontoItemPercentual: vendaItens.descontoItemPercentual,
+        descontoItemValor: vendaItens.descontoItemValor,
+        valorTotalItem: vendaItens.valorTotalItem,
+        observacoes: vendaItens.observacoes,
+        ordem: vendaItens.ordem,
+        createdAt: vendaItens.createdAt,
+        produtoCodigo: produtos.codigo,
+      })
       .from(vendaItens)
+      .leftJoin(produtos, eq(vendaItens.produtoId, produtos.id))
       .where(eq(vendaItens.vendaId, id))
       .orderBy(vendaItens.ordem);
 
@@ -342,14 +375,16 @@ export async function createVendaAction(
     });
 
     // Calcular totais gerais
-    const descPctGeral = parseFloat(normalizeNumeric(formData.descontoPercentual, 4));
+    let descPctGeral = parseFloat(normalizeNumeric(formData.descontoPercentual, 4));
     let descValorGeral = parseFloat(normalizeNumeric(formData.descontoValor));
-    if (descPctGeral > 0) {
+    if (descPctGeral > 0 && (descValorGeral === 0 || isNaN(descValorGeral)) && subtotal > 0) {
       descValorGeral = subtotal * (descPctGeral / 100);
+    } else if (descValorGeral > 0 && (descPctGeral === 0 || isNaN(descPctGeral)) && subtotal > 0) {
+      descPctGeral = (descValorGeral / subtotal) * 100;
     }
     const acrescimo = parseFloat(normalizeNumeric(formData.acrescimo));
     const frete = parseFloat(normalizeNumeric(formData.valorFrete));
-    const valorTotal = subtotal - descValorGeral + acrescimo + frete;
+    const valorTotal = Math.max(0, subtotal - descValorGeral + acrescimo + frete);
 
     let vendaResult: Venda;
 
@@ -472,14 +507,16 @@ export async function updateVendaAction(
       };
     });
 
-    const descPctGeral = parseFloat(normalizeNumeric(formData.descontoPercentual, 4));
+    let descPctGeral = parseFloat(normalizeNumeric(formData.descontoPercentual, 4));
     let descValorGeral = parseFloat(normalizeNumeric(formData.descontoValor));
-    if (descPctGeral > 0) {
+    if (descPctGeral > 0 && (descValorGeral === 0 || isNaN(descValorGeral)) && subtotal > 0) {
       descValorGeral = subtotal * (descPctGeral / 100);
+    } else if (descValorGeral > 0 && (descPctGeral === 0 || isNaN(descPctGeral)) && subtotal > 0) {
+      descPctGeral = (descValorGeral / subtotal) * 100;
     }
     const acrescimo = parseFloat(normalizeNumeric(formData.acrescimo));
     const frete = parseFloat(normalizeNumeric(formData.valorFrete));
-    const valorTotal = subtotal - descValorGeral + acrescimo + frete;
+    const valorTotal = Math.max(0, subtotal - descValorGeral + acrescimo + frete);
 
     await db.transaction(async (tx) => {
       // 1. Atualizar cabeçalho

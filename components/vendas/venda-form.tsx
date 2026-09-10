@@ -50,6 +50,11 @@ export function VendaForm({
   const [condicaoPagamento, setCondicaoPagamento] = React.useState(initialData?.condicaoPagamento || '');
   const [descontoPercentual, setDescontoPercentual] = React.useState(String(initialData?.descontoPercentual || '0'));
   const [descontoValor, setDescontoValor] = React.useState(String(initialData?.descontoValor || '0'));
+  const [lastEditedDiscount, setLastEditedDiscount] = React.useState<'PERCENT' | 'VALOR' | null>(() => {
+    if (initialData?.descontoValor && parseFloat(initialData.descontoValor) > 0) return 'VALOR';
+    if (initialData?.descontoPercentual && parseFloat(initialData.descontoPercentual) > 0) return 'PERCENT';
+    return null;
+  });
   const [acrescimo, setAcrescimo] = React.useState(String(initialData?.acrescimo || '0'));
   const [valorFrete, setValorFrete] = React.useState(String(initialData?.valorFrete || '0'));
   const [observacoes, setObservacoes] = React.useState(initialData?.observacoes || '');
@@ -164,13 +169,70 @@ export function VendaForm({
   };
 
   // Totals
-  const subtotal = itens.reduce((acc, item) => acc + calcItemTotal(item), 0);
+  const subtotal = React.useMemo(() => {
+    return itens.reduce((acc, item) => acc + calcItemTotal(item), 0);
+  }, [itens]);
+
+  // Sincronização de desconto ao digitar
+  const handleDescontoPercentualChange = (value: string) => {
+    setLastEditedDiscount('PERCENT');
+    setDescontoPercentual(value);
+    const pct = parseFloat(value) || 0;
+    if (subtotal > 0 && value.trim() !== '') {
+      const val = (subtotal * pct) / 100;
+      setDescontoValor(val === 0 && value === '0' ? '0' : (Math.round(val * 100) / 100).toString());
+    } else if (value.trim() === '') {
+      setDescontoValor('');
+    } else {
+      setDescontoValor('0');
+    }
+  };
+
+  const handleDescontoValorChange = (value: string) => {
+    setLastEditedDiscount('VALOR');
+    setDescontoValor(value);
+    const val = parseFloat(value) || 0;
+    if (subtotal > 0 && value.trim() !== '') {
+      const pct = (val / subtotal) * 100;
+      const roundedPct = Math.round(pct * 100) / 100;
+      setDescontoPercentual(val === 0 && value === '0' ? '0' : roundedPct.toString());
+    } else if (value.trim() === '') {
+      setDescontoPercentual('');
+    } else {
+      setDescontoPercentual('0');
+    }
+  };
+
+  // Recalcular quando o subtotal dos itens mudar
+  const prevSubtotalRef = React.useRef(subtotal);
+  React.useEffect(() => {
+    if (prevSubtotalRef.current !== subtotal) {
+      prevSubtotalRef.current = subtotal;
+      if (subtotal > 0) {
+        if (lastEditedDiscount === 'VALOR') {
+          const val = parseFloat(descontoValor) || 0;
+          if (val > 0) {
+            const pct = (val / subtotal) * 100;
+            const roundedPct = Math.round(pct * 100) / 100;
+            setDescontoPercentual(roundedPct.toString());
+          }
+        } else if (lastEditedDiscount === 'PERCENT') {
+          const pct = parseFloat(descontoPercentual) || 0;
+          if (pct > 0) {
+            const val = (subtotal * pct) / 100;
+            const roundedVal = Math.round(val * 100) / 100;
+            setDescontoValor(roundedVal.toString());
+          }
+        }
+      }
+    }
+  }, [subtotal, lastEditedDiscount, descontoPercentual, descontoValor]);
+
+  const descValGeral = parseFloat(descontoValor) || 0;
   const descPctGeral = parseFloat(descontoPercentual) || 0;
-  let descValGeral = parseFloat(descontoValor) || 0;
-  if (descPctGeral > 0) descValGeral = subtotal * (descPctGeral / 100);
   const acrescimoVal = parseFloat(acrescimo) || 0;
   const freteVal = parseFloat(valorFrete) || 0;
-  const valorTotal = subtotal - descValGeral + acrescimoVal + freteVal;
+  const valorTotal = Math.max(0, subtotal - descValGeral + acrescimoVal + freteVal);
 
   const formatCurrency = (val: number) => {
     return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -194,7 +256,7 @@ export function VendaForm({
         clienteNome: selectedCliente?.nomeRazaoSocial || undefined,
         formaPagamentoId: formaPagamentoId || undefined,
         condicaoPagamento: condicaoPagamento || undefined,
-        descontoPercentual,
+        descontoPercentual: descPctGeral > 0 ? descPctGeral.toString() : '0',
         descontoValor: descValGeral.toFixed(2),
         acrescimo,
         valorFrete,
@@ -446,13 +508,11 @@ export function VendaForm({
             <Input
               type="number"
               value={descontoPercentual}
-              onChange={(e) => {
-                setDescontoPercentual(e.target.value);
-                setDescontoValor('0');
-              }}
+              onChange={(e) => handleDescontoPercentualChange(e.target.value)}
               min="0"
               max="100"
               step="0.01"
+              placeholder="0,00"
               className="text-xs"
             />
           </div>
@@ -462,15 +522,12 @@ export function VendaForm({
             <label className="text-xs font-semibold text-fg-secondary">Desconto (R$)</label>
             <Input
               type="number"
-              value={descPctGeral > 0 ? descValGeral.toFixed(2) : descontoValor}
-              onChange={(e) => {
-                setDescontoValor(e.target.value);
-                setDescontoPercentual('0');
-              }}
+              value={descontoValor}
+              onChange={(e) => handleDescontoValorChange(e.target.value)}
               min="0"
               step="0.01"
+              placeholder="0,00"
               className="text-xs"
-              disabled={descPctGeral > 0}
             />
           </div>
 
