@@ -2,51 +2,66 @@ import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '@/db/schema';
 
+import { getCloudflareContext } from '@opennextjs/cloudflare';
+
 type DrizzleDB = PostgresJsDatabase<typeof schema>;
 
 /**
- * Detecta se estamos rodando no Cloudflare Workers (via OpenNext).
- * O OpenNext define o contexto via Symbol.for("__cloudflare-context__").
+ * Obtém a connection string do banco de dados dependendo do ambiente de execução:
+ * 1. Cloudflare Workers via Hyperdrive (`env.HYPERDRIVE.connectionString`)
+ * 2. Cloudflare Workers via variável/secret (`env.DATABASE_URL`)
+ * 3. Node.js local via `process.env.DATABASE_URL`
  */
-function getHyperdriveConnectionString(): string | null {
+function getConnectionString(): { url: string; isWorker: boolean } {
+  // 1. Tenta via getCloudflareContext (@opennextjs/cloudflare)
+  try {
+    const { env } = getCloudflareContext();
+    if (env?.HYPERDRIVE?.connectionString) {
+      return { url: env.HYPERDRIVE.connectionString, isWorker: true };
+    }
+    if ((env as any)?.DATABASE_URL) {
+      return { url: (env as any).DATABASE_URL, isWorker: true };
+    }
+  } catch {
+    // Fora do contexto Cloudflare (ex: Node.js / SSR estático / scripts)
+  }
+
+  // 2. Tenta via globalThis do OpenNext
   try {
     const cfCtx = (globalThis as any)[Symbol.for('__cloudflare-context__')];
     if (cfCtx?.env?.HYPERDRIVE?.connectionString) {
-      return cfCtx.env.HYPERDRIVE.connectionString;
+      return { url: cfCtx.env.HYPERDRIVE.connectionString, isWorker: true };
+    }
+    if (cfCtx?.env?.DATABASE_URL) {
+      return { url: cfCtx.env.DATABASE_URL, isWorker: true };
     }
   } catch {
-    // Não estamos no Cloudflare Workers
+    // Ignora
   }
-  return null;
+
+  // 3. Fallback: Node.js local
+  const localUrl = process.env.DATABASE_URL || 'postgres://postgres:postgres@localhost:5432/postgres';
+  return { url: localUrl, isWorker: false };
 }
 
-/**
- * Cria uma instância do Drizzle DB.
- *
- * - Cloudflare Workers: usa Hyperdrive connectionString (nova conexão por request,
- *   pois o Hyperdrive gerencia o pool internamente)
- * - Local/Node.js: usa process.env.DATABASE_URL com singleton para performance
- */
 // Singleton apenas para desenvolvimento local (Node.js)
 let _localDb: DrizzleDB | null = null;
 
 function getDb(): DrizzleDB {
-  // Tenta Hyperdrive primeiro (Cloudflare Workers)
-  const hyperdriveUrl = getHyperdriveConnectionString();
-  if (hyperdriveUrl) {
-    // No Workers, NÃO cachear — Hyperdrive gerencia o pool
-    // e a connectionString muda a cada request
-    const client = postgres(hyperdriveUrl, {
+  const { url, isWorker } = getConnectionString();
+
+  if (isWorker) {
+    // No Cloudflare Workers, cria o client por request (Hyperdrive gerencia o pooling)
+    const client = postgres(url, {
       prepare: false,
       max: 5,
     });
     return drizzle(client, { schema });
   }
 
-  // Fallback: Node.js local — cachear para performance do dev server
+  // No Node.js local, reutiliza a instância para máxima performance
   if (!_localDb) {
-    const envUrl = process.env.DATABASE_URL || 'postgres://postgres:postgres@localhost:5432/postgres';
-    const client = postgres(envUrl, { prepare: false });
+    const client = postgres(url, { prepare: false });
     _localDb = drizzle(client, { schema });
   }
   return _localDb;
