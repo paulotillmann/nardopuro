@@ -22,8 +22,12 @@ import {
   DashboardPreset,
   DashboardDataResult,
 } from '@/app/actions/dashboard';
+import { usePermissions } from '@/components/providers/permissions-provider';
+import { OperationalDashboard } from '@/components/dashboard/operational-dashboard';
 
 export default function DashboardPage() {
+  const { canAccessExecutiveDashboard, isLoading: isPermissionsLoading } = usePermissions();
+
   const now = new Date();
   const [selectedYear, setSelectedYear] = React.useState<number>(now.getFullYear());
   const [selectedMonth, setSelectedMonth] = React.useState<number | null>(now.getMonth());
@@ -33,6 +37,8 @@ export default function DashboardPage() {
   const [isRefreshing, setIsRefreshing] = React.useState(false);
 
   const fetchDashboardData = React.useCallback(async (isManualRefresh = false) => {
+    if (!canAccessExecutiveDashboard) return;
+
     if (isManualRefresh) {
       setIsRefreshing(true);
     } else {
@@ -52,11 +58,13 @@ export default function DashboardPage() {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [selectedPreset, selectedYear, selectedMonth]);
+  }, [selectedPreset, selectedYear, selectedMonth, canAccessExecutiveDashboard]);
 
   React.useEffect(() => {
-    fetchDashboardData();
-  }, [fetchDashboardData]);
+    if (!isPermissionsLoading && canAccessExecutiveDashboard) {
+      fetchDashboardData();
+    }
+  }, [fetchDashboardData, isPermissionsLoading, canAccessExecutiveDashboard]);
 
   const handleSelectPreset = (preset: DashboardPreset) => {
     setSelectedPreset(preset);
@@ -82,6 +90,10 @@ export default function DashboardPage() {
       setSelectedPreset(null);
     }
   };
+
+  if (!isPermissionsLoading && !canAccessExecutiveDashboard) {
+    return <OperationalDashboard />;
+  }
 
   const kpis = dashboardData?.kpis;
 

@@ -63,7 +63,7 @@ export function Sidebar() {
   };
 
   const allowedNavItems = React.useMemo(() => {
-    return NAV_ITEMS.filter((item) => canAccessRoute(item.href));
+    return NAV_ITEMS.filter((item) => item.href === '/dashboard' || canAccessRoute(item.href));
   }, [canAccessRoute]);
 
   return (

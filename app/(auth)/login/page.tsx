@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useState, Suspense, type FormEvent } from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth/client';
 import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
@@ -20,6 +21,8 @@ import {
   Crown,
   MessageSquare,
   Building2,
+  Clock,
+  AlertCircle,
 } from 'lucide-react';
 
 const MONTH_DATA = [
@@ -38,7 +41,18 @@ const MONTH_DATA = [
 ];
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#090705]" />}>
+      <LoginForm />
+    </Suspense>
+  );
+}
+
+function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const registered = searchParams.get('registered') === 'true';
+
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -60,7 +74,7 @@ export default function LoginPage() {
       });
 
       if (error) {
-        toast.error(error.message ?? 'Credenciais inválidas. Verifique seu e-mail e senha.');
+        toast.error(error.message || 'Credenciais inválidas. Verifique seu e-mail e senha.');
         setLoading(false);
         return;
       }
@@ -291,6 +305,21 @@ export default function LoginPage() {
             </p>
           </div>
 
+          {/* Alerta Informativo de Conta Pendente */}
+          {registered && (
+            <div className="flex items-start gap-3 rounded-xl border border-[#ECD49C] bg-[#FBF6EA] p-3.5 text-xs text-[#7C633D] animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C7A05D]/20 text-[#A3814C]">
+                <Clock className="h-3.5 w-3.5" />
+              </div>
+              <div className="space-y-0.5">
+                <p className="font-bold text-[#1B1916]">Cadastro realizado com sucesso!</p>
+                <p className="text-[11px] text-[#625E57] leading-relaxed">
+                  Sua conta foi criada e está <strong>aguardando liberação de acesso</strong> por um Administrador.
+                </p>
+              </div>
+            </div>
+          )}
+
           {/* Form */}
           <form onSubmit={onSubmit} className="space-y-5">
             {/* Campo E-mail */}
@@ -438,18 +467,15 @@ export default function LoginPage() {
             <span>Continuar com Google</span>
           </button>
 
-          {/* Link para criar conta / demonstração */}
+          {/* Link para criar conta */}
           <p className="text-center text-xs text-[#625E57]">
             Ainda não tem acesso?{' '}
-            <button
-              type="button"
-              onClick={() =>
-                toast.info('Solicitação de demonstração aberta. Fale com nosso time comercial.')
-              }
+            <Link
+              href="/registro"
               className="font-semibold text-[#A3814C] hover:text-[#7C633D] transition-colors hover:underline cursor-pointer"
             >
-              Solicitar demonstração executiva
-            </button>
+              Registrar novo usuário
+            </Link>
           </p>
         </div>
 

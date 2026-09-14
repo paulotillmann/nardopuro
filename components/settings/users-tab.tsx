@@ -87,6 +87,10 @@ export function UsersTab() {
     loadUsers();
   }, [loadUsers]);
 
+  const pendingUsersCount = React.useMemo(() => {
+    return users.filter((u) => !u.perfilId && !u.isAdmin).length;
+  }, [users]);
+
   const filteredUsers = React.useMemo(() => {
     const searchLower = searchTerm.toLowerCase().trim();
     return users.filter((u) => {
@@ -95,15 +99,19 @@ export function UsersTab() {
         u.name.toLowerCase().includes(searchLower) ||
         u.email.toLowerCase().includes(searchLower);
 
+      const isPending = !u.perfilId && !u.isAdmin;
+
       const matchesProfile =
         profileFilter === 'todos' ||
+        (profileFilter === 'pending' && isPending) ||
         u.perfilId === profileFilter ||
         (profileFilter === 'admin' && u.isAdmin);
 
       const matchesPrivilege =
         privilegeFilter === 'todos' ||
+        (privilegeFilter === 'pending' && isPending) ||
         (privilegeFilter === 'admin' && u.isAdmin) ||
-        (privilegeFilter === 'user' && !u.isAdmin);
+        (privilegeFilter === 'user' && !u.isAdmin && !isPending);
 
       return matchesSearch && matchesProfile && matchesPrivilege;
     });
@@ -220,13 +228,22 @@ export function UsersTab() {
   };
 
   const getRoleBadge = (perfilNome: string, isAdmin: boolean) => {
-    const upper = perfilNome.toUpperCase();
+    const upper = (perfilNome || '').toUpperCase();
 
     if (isAdmin || upper.includes('ADMIN')) {
       return (
         <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 border border-purple-500/20 px-2 py-0.5 text-[9pt] font-bold text-purple-600 dark:text-purple-400 uppercase">
           <ShieldCheck size={11} />
           {perfilNome || 'Administrador'}
+        </span>
+      );
+    }
+
+    if (!perfilNome || upper === 'SEM PERFIL' || upper === 'PENDENTE') {
+      return (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[9pt] font-bold text-amber-700 dark:text-amber-400 uppercase">
+          <AlertCircle size={11} className="text-amber-600 dark:text-amber-400" />
+          Pendente de Aprovação
         </span>
       );
     }
@@ -310,6 +327,12 @@ export function UsersTab() {
               <span className="inline-flex items-center gap-1 rounded-full bg-purple-500/10 px-2 py-0.5 text-[9pt] font-semibold text-purple-600 dark:text-purple-400 border border-purple-500/20">
                 {users.length} Contas Cadastradas
               </span>
+              {pendingUsersCount > 0 && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[9pt] font-bold text-amber-700 dark:text-amber-400 border border-amber-500/30 animate-pulse">
+                  <AlertCircle size={11} />
+                  {pendingUsersCount} {pendingUsersCount === 1 ? 'Pendente de Aprovação' : 'Pendentes de Aprovação'}
+                </span>
+              )}
             </div>
             <p className="text-tgph-1 text-fg-muted mt-0.5">
               Administração de contas de acesso, credenciais autenticadas e vinculação com a matriz de perfis de acesso.
@@ -365,6 +388,9 @@ export function UsersTab() {
             className="h-8.5 rounded-3 border border-border bg-surface px-2.5 text-[9pt] text-fg-primary focus:border-accent-9"
           >
             <option value="todos">Todos os Perfis ({availableProfiles.length})</option>
+            {pendingUsersCount > 0 && (
+              <option value="pending">⚠️ Pendentes de Aprovação ({pendingUsersCount})</option>
+            )}
             {availableProfiles.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.nome}
@@ -379,8 +405,11 @@ export function UsersTab() {
             className="h-8.5 rounded-3 border border-border bg-surface px-2.5 text-[9pt] text-fg-primary focus:border-accent-9"
           >
             <option value="todos">Todos os Privilégios</option>
+            {pendingUsersCount > 0 && (
+              <option value="pending">⚠️ Apenas Pendentes ({pendingUsersCount})</option>
+            )}
             <option value="admin">Apenas Administradores</option>
-            <option value="user">Usuários Padrão</option>
+            <option value="user">Usuários Aprovados (Operadores)</option>
           </select>
         </div>
       </div>
@@ -438,8 +467,16 @@ export function UsersTab() {
                   .join('')
                   .toUpperCase();
 
+                const isPending = !u.perfilId && !u.isAdmin;
+
                 return (
-                  <tr key={u.id} className="hover:bg-brand-50/80 transition-colors text-[9pt] group">
+                  <tr
+                    key={u.id}
+                    className={cn(
+                      'hover:bg-brand-50/80 transition-colors text-[9pt] group',
+                      isPending && 'bg-amber-50/40 dark:bg-amber-950/10',
+                    )}
+                  >
                     {/* User */}
                     <td className="py-2.5 px-3.5 whitespace-nowrap">
                       <div className="flex items-center gap-2.5">
@@ -474,6 +511,11 @@ export function UsersTab() {
                           <Lock size={10} />
                           Admin
                         </span>
+                      ) : isPending ? (
+                        <span className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[9pt] font-bold text-amber-700 dark:text-amber-400 bg-amber-500/10 border border-amber-500/30">
+                          <Clock size={10} />
+                          Pendente
+                        </span>
                       ) : (
                         <span className="text-[9pt] text-fg-muted font-medium">
                           Operador
@@ -500,15 +542,27 @@ export function UsersTab() {
                     {/* Actions */}
                     <td className="py-2.5 px-3.5 text-right whitespace-nowrap">
                       <div className="flex items-center justify-end gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => handleOpenEditModal(u)}
-                          className="inline-flex items-center gap-1 rounded-2 border border-purple-500/30 bg-purple-500/10 px-2.5 py-1 text-[9pt] font-bold text-purple-600 dark:text-purple-400 hover:bg-purple-500/20 transition-colors cursor-pointer"
-                          title="Alterar perfil e dados do usuário"
-                        >
-                          <Edit2 size={11} />
-                          <span>Alterar Perfil</span>
-                        </button>
+                        {isPending ? (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditModal(u)}
+                            className="inline-flex items-center gap-1 rounded-2 border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[9pt] font-bold text-amber-800 dark:text-amber-300 hover:bg-amber-500/25 transition-all shadow-xs cursor-pointer"
+                            title="Liberar e atribuir perfil a este usuário"
+                          >
+                            <UserCheck size={11} />
+                            <span>Liberar Perfil</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditModal(u)}
+                            className="inline-flex items-center gap-1 rounded-2 border border-purple-500/30 bg-purple-500/10 px-2.5 py-1 text-[9pt] font-bold text-purple-600 dark:text-purple-400 hover:bg-purple-500/20 transition-colors cursor-pointer"
+                            title="Alterar perfil e dados do usuário"
+                          >
+                            <Edit2 size={11} />
+                            <span>Alterar Perfil</span>
+                          </button>
+                        )}
 
                         <button
                           type="button"

@@ -5,6 +5,7 @@ import { getCurrentUserPermissionsAction } from '@/app/actions/permissions';
 
 interface PermissionsContextType {
   canAccessRoute: (route: string) => boolean;
+  canAccessExecutiveDashboard: boolean;
   allowedRoutes: string[];
   isAdmin: boolean;
   perfilNome: string;
@@ -14,7 +15,8 @@ interface PermissionsContextType {
 
 const PermissionsContext = React.createContext<PermissionsContextType>({
   canAccessRoute: () => true,
-  allowedRoutes: ['/dashboard'],
+  canAccessExecutiveDashboard: true,
+  allowedRoutes: [],
   isAdmin: false,
   perfilNome: '',
   isLoading: true,
@@ -22,8 +24,7 @@ const PermissionsContext = React.createContext<PermissionsContextType>({
 });
 
 export function PermissionsProvider({ children }: { children: React.ReactNode }) {
-  // Inicializamos com /dashboard para evitar flash de bloqueio na entrada
-  const [allowedRoutes, setAllowedRoutes] = React.useState<string[]>(['/dashboard']);
+  const [allowedRoutes, setAllowedRoutes] = React.useState<string[]>([]);
   const [isAdmin, setIsAdmin] = React.useState(false);
   const [perfilNome, setPerfilNome] = React.useState('');
   const [isLoading, setIsLoading] = React.useState(true);
@@ -35,11 +36,7 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
       if (res.success && res.permissions) {
         setIsAdmin(res.permissions.isAdmin);
         setPerfilNome(res.permissions.perfilNome);
-        setAllowedRoutes(
-          res.permissions.allowedRoutes.length > 0
-            ? res.permissions.allowedRoutes
-            : ['/dashboard']
-        );
+        setAllowedRoutes(res.permissions.allowedRoutes || []);
       }
     } catch (err) {
       console.error('[PermissionsProvider] Erro ao buscar permissões:', err);
@@ -52,6 +49,12 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
     fetchPermissions();
   }, [fetchPermissions]);
 
+  const canAccessExecutiveDashboard = React.useMemo(() => {
+    if (isLoading) return true; // evita flash antes do carregamento
+    if (isAdmin) return true;
+    return allowedRoutes.includes('/dashboard');
+  }, [isAdmin, allowedRoutes, isLoading]);
+
   const canAccessRoute = React.useCallback(
     (route: string): boolean => {
       // Durante o carregamento inicial, não bloqueia para evitar flash
@@ -60,9 +63,9 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
 
       const target = route.toLowerCase().trim();
 
-      // Dashboard é sempre liberado para usuários autenticados
+      // Caso especial: /dashboard
       if (target === '/dashboard' || target === '/') {
-        return true;
+        return allowedRoutes.includes('/dashboard');
       }
 
       // Caso especial: /configuracoes
@@ -88,6 +91,7 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
     <PermissionsContext.Provider
       value={{
         canAccessRoute,
+        canAccessExecutiveDashboard,
         allowedRoutes,
         isAdmin,
         perfilNome,

@@ -5,8 +5,11 @@
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
 
-// Carrega .env manualmente ANTES de qualquer import do projeto
-const envPath = resolve(import.meta.dirname ?? '.', '..', '.env');
+// Carrega .env.local ou .env manualmente ANTES de qualquer import do projeto
+import { existsSync } from 'fs';
+const envPath = existsSync(resolve(import.meta.dirname ?? '.', '..', '.env.local'))
+  ? resolve(import.meta.dirname ?? '.', '..', '.env.local')
+  : resolve(import.meta.dirname ?? '.', '..', '.env');
 const envContent = readFileSync(envPath, 'utf-8');
 for (const line of envContent.split('\n')) {
   const trimmed = line.trim();

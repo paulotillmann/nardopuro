@@ -1,6 +1,9 @@
 'use server';
 
 import { db } from '@/lib/db/client';
+import { auth } from '@/lib/auth/server';
+import { headers } from 'next/headers';
+import { userCanAccessRoute } from '@/lib/auth/permissions';
 import { vendas, vendaItens } from '@/db/schema/vendas';
 import { contasReceber } from '@/db/schema/contas-receber';
 import { contasPagar } from '@/db/schema/contas-pagar';
@@ -249,6 +252,20 @@ function calculateDateRanges(params: DashboardFilterParams) {
 }
 
 export async function getDashboardDataAction(params: DashboardFilterParams): Promise<DashboardDataResult> {
+  // ── 0. Validação de Autenticação e Permissão de Acesso ───────────────────────
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (!session?.user?.id) {
+    throw new Error('Não autenticado. Faça login para acessar o Dashboard Executivo.');
+  }
+
+  const hasAccess = await userCanAccessRoute(session.user.id, '/dashboard');
+  if (!hasAccess) {
+    throw new Error('Acesso restrito: seu perfil de usuário não possui permissão para visualizar os indicadores do Dashboard Executivo.');
+  }
+
   const { startDate, endDate, prevStartDate, prevEndDate, periodLabel, periodBadge } = calculateDateRanges(params);
   const now = new Date();
   const next7DaysEnd = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);

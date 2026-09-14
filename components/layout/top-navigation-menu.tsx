@@ -216,7 +216,7 @@ export function TopNavigationMenu() {
   // Permissões do perfil autenticado
   const { canAccessRoute, isAdmin } = usePermissions();
 
-  const showDashboard = canAccessRoute('/dashboard');
+  const showDashboard = true;
   const showClientes = canAccessRoute('/clientes');
   const showProdutos = canAccessRoute('/produtos');
   const showFornecedores = canAccessRoute('/fornecedores');
