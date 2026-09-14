@@ -7,6 +7,7 @@ import {
   perfisAcesso,
 } from '@/db/schema/perfil-acesso';
 import { users } from '@/db/schema/auth';
+import { vendedores } from '@/db/schema/vendedores';
 
 export interface UserPermissionsResult {
   isAdmin: boolean;
@@ -14,6 +15,14 @@ export interface UserPermissionsResult {
   perfilNome: string;
   allowedRoutes: string[]; // Rotas normalizadas em minúsculas (ex: ['/dashboard', '/contas-receber', '/contas-pagar'])
 }
+
+const MOBILE_ROUTES = [
+  '/mobile',
+  '/mobile/dashboard',
+  '/mobile/vendas',
+  '/mobile/vendas/nova',
+  '/mobile/perfil',
+];
 
 /**
  * Retorna as permissões completas do usuário: se é admin, nome do perfil e rotas autorizadas.
@@ -40,7 +49,7 @@ export async function getUserPermissions(userId: string): Promise<UserPermission
     };
   }
 
-  // Admin possui bypass total para todas as telas ativas
+  // Admin possui bypass total para todas as telas ativas (desktop e mobile)
   if (user.isAdmin) {
     const allTelas = await db
       .select({ rota: telasSistema.rota })
@@ -52,6 +61,7 @@ export async function getUserPermissions(userId: string): Promise<UserPermission
     routes.push('/admin/usuarios');
     routes.push('/admin/perfis');
     routes.push('/admin/logs');
+    routes.push(...MOBILE_ROUTES);
 
     return {
       isAdmin: true,
@@ -89,6 +99,21 @@ export async function getUserPermissions(userId: string): Promise<UserPermission
 
   const allowedRoutes = userPerfilList.map((r) => r.rota.toLowerCase().trim());
 
+  // 3. Verificar se é Vendedor (por perfil ou por cadastro na tabela vendedores)
+  const perfilNome = userPerfilList[0]?.perfilNome || 'Sem Perfil';
+  const isVendedorProfile = perfilNome.toUpperCase().includes('VENDEDOR');
+
+  const [vendedorVinculado] = await db
+    .select({ id: vendedores.id })
+    .from(vendedores)
+    .where(and(eq(vendedores.usuarioId, userId), eq(vendedores.ativo, true)))
+    .limit(1);
+
+  if (isVendedorProfile || vendedorVinculado) {
+    // Concede acesso a todas as rotas do ambiente mobile
+    allowedRoutes.push(...MOBILE_ROUTES);
+  }
+
   // Se tiver permissão para qualquer tela de admin, adiciona /configuracoes
   const hasAdminScreen = allowedRoutes.some(
     (r) => r.includes('/admin/usuarios') || r.includes('/admin/perfis') || r.includes('/admin/logs')
@@ -97,12 +122,10 @@ export async function getUserPermissions(userId: string): Promise<UserPermission
     allowedRoutes.push('/configuracoes');
   }
 
-  const perfilNome = userPerfilList[0]?.perfilNome || 'Sem Perfil';
-
   return {
     isAdmin: false,
     perfilId: userPerfilList[0]?.perfilId || null,
-    perfilNome,
+    perfilNome: isVendedorProfile ? 'VENDEDOR' : perfilNome,
     allowedRoutes: Array.from(new Set(allowedRoutes)),
   };
 }
@@ -118,6 +141,14 @@ export async function userCanAccessRoute(
   if (permissions.isAdmin) return true;
 
   const target = rota.toLowerCase().trim();
+
+  // Rotas Mobile: se for Vendedor ou tiver rota permitida
+  if (target.startsWith('/mobile')) {
+    if (permissions.perfilNome.toUpperCase().includes('VENDEDOR') || permissions.isAdmin) {
+      return true;
+    }
+  }
+
   return permissions.allowedRoutes.some(
     (r) => target === r || target.startsWith(`${r}/`) || (target === '/configuracoes' && r.startsWith('/admin/'))
   );

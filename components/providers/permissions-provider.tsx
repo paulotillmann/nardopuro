@@ -63,6 +63,16 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
 
       const target = route.toLowerCase().trim();
 
+      // Caso especial: rotas Mobile
+      if (target.startsWith('/mobile')) {
+        if (isAdmin || perfilNome.toUpperCase().includes('VENDEDOR')) {
+          return true;
+        }
+        return allowedRoutes.some(
+          (r) => target === r || target.startsWith(`${r}/`) || target.split('?')[0] === r
+        );
+      }
+
       // Caso especial: /dashboard
       if (target === '/dashboard' || target === '/') {
         return allowedRoutes.includes('/dashboard');
@@ -84,7 +94,7 @@ export function PermissionsProvider({ children }: { children: React.ReactNode })
         return target === cleanR || target.startsWith(`${cleanR}/`) || target.split('?')[0] === cleanR;
       });
     },
-    [isAdmin, allowedRoutes, isLoading]
+    [isAdmin, allowedRoutes, perfilNome, isLoading]
   );
 
   return (
