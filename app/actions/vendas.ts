@@ -744,6 +744,14 @@ export async function updateStatusVendaAction(
       return { success: false, error: 'Venda faturada só pode ser cancelada.' };
     }
 
+    // Validação obrigatória de Forma de Pagamento ao faturar
+    if (novoStatus === 'FATURADA' && !venda.formaPagamentoId) {
+      return {
+        success: false,
+        error: 'A venda precisa ter uma Forma de Pagamento definida para ser faturada. Edite a venda para informar a forma de pagamento.',
+      };
+    }
+
     const updateData: Record<string, unknown> = {
       status: novoStatus,
       updatedAt: new Date(),
@@ -751,6 +759,8 @@ export async function updateStatusVendaAction(
 
     if (novoStatus === 'APROVADA') {
       updateData.dataAprovacao = new Date();
+    } else if (novoStatus === 'FATURADA') {
+      updateData.dataFaturamento = new Date();
     } else if (novoStatus === 'CANCELADA') {
       updateData.dataCancelamento = new Date();
       updateData.motivoCancelamento = motivo || null;
@@ -807,15 +817,11 @@ export async function updateStatusVendaAction(
               .where(eq(produtos.id, item.produtoId));
           }
         }
-
-        // ── Gerar Contas a Receber (parcelas) ──
-        await gerarContasReceberVendaAction(id, tx);
       }
 
-      // 2. Se faturar diretamente a partir de status onde o estoque ainda não havia sido baixado
+      // 2. Se faturar
       if (novoStatus === 'FATURADA') {
-        updateData.dataFaturamento = new Date();
-
+        // Se a venda não passou por APROVADA, baixar o estoque agora
         if (venda.status !== 'APROVADA') {
           const itens = await tx
             .select()
@@ -864,63 +870,88 @@ export async function updateStatusVendaAction(
             }
           }
         }
+
+        // ── Gerar Contas a Receber (parcelas) no faturamento ──
+        const crRes = await gerarContasReceberVendaAction(id, tx);
+        if (!crRes.success) {
+          throw new Error(crRes.error || 'Erro ao gerar títulos no Contas a Receber.');
+        }
       }
 
-      // 3. Se cancelar e o estoque já tinha sido baixado (estava APROVADA ou FATURADA) → estornar estoque
-      if (novoStatus === 'CANCELADA' && (venda.status === 'APROVADA' || venda.status === 'FATURADA')) {
-        const itens = await tx
-          .select()
-          .from(vendaItens)
-          .where(eq(vendaItens.vendaId, id));
+      // 3. Se cancelar
+      if (novoStatus === 'CANCELADA') {
+        // Validar se há parcelas já liquidadas no Contas a Receber
+        const titulosLiquidados = await tx
+          .select({ id: contasReceber.id, documento: contasReceber.documento })
+          .from(contasReceber)
+          .where(and(
+            eq(contasReceber.vendaId, id),
+            eq(contasReceber.ativo, true),
+            eq(contasReceber.status, 'LIQUIDADO'),
+          ));
 
-        for (const item of itens) {
-          const [produto] = await tx
-            .select({
-              id: produtos.id,
-              estoqueAtual: produtos.estoqueAtual,
-              descricao: produtos.descricao,
-            })
-            .from(produtos)
-            .where(eq(produtos.id, item.produtoId))
-            .limit(1);
-
-          if (produto) {
-            const saldoAnterior = parseFloat(String(produto.estoqueAtual || '0'));
-            const qtdEstorno = parseFloat(String(item.quantidade || '0'));
-            const saldoPosterior = saldoAnterior + qtdEstorno;
-
-            // Inserir movimentação de entrada (estorno)
-            await tx.insert(movimentacoesEstoque).values({
-              produtoId: item.produtoId,
-              tipoMovimento: 'ENTRADA',
-              tipoEntrada: `Estorno #${venda.numero}`,
-              quantidade: item.quantidade,
-              custoUnitario: item.precoUnitario,
-              custoTotal: item.valorTotalItem,
-              saldoAnterior: saldoAnterior.toFixed(3),
-              saldoPosterior: saldoPosterior.toFixed(3),
-              motivo: `Estorno por cancelamento da ${tipoLabel} #${venda.numero} - ${venda.clienteNome || 'Cliente não informado'}`,
-              userId: actor.currentUserId,
-              userName: actor.currentUserName,
-            });
-
-            // Atualizar estoque do produto
-            await tx
-              .update(produtos)
-              .set({
-                estoqueAtual: saldoPosterior.toFixed(3),
-                updatedAt: new Date(),
-              })
-              .where(eq(produtos.id, item.produtoId));
-          }
+        if (titulosLiquidados.length > 0) {
+          throw new Error(
+            'Não é possível cancelar uma venda que possui parcela(s) já liquidada(s) no Contas a Receber. Estorne o recebimento financeiro antes de cancelar a venda.'
+          );
         }
 
-        // ── Cancelar títulos no Contas a Receber ──
-        await cancelarContasReceberVendaAction(
-          id,
-          `Cancelamento da ${tipoLabel} #${venda.numero} - ${motivo || 'Sem motivo informado'}`,
-          tx,
-        );
+        // Se o estoque já tinha sido baixado (estava APROVADA ou FATURADA) → estornar estoque
+        if (venda.status === 'APROVADA' || venda.status === 'FATURADA') {
+          const itens = await tx
+            .select()
+            .from(vendaItens)
+            .where(eq(vendaItens.vendaId, id));
+
+          for (const item of itens) {
+            const [produto] = await tx
+              .select({
+                id: produtos.id,
+                estoqueAtual: produtos.estoqueAtual,
+                descricao: produtos.descricao,
+              })
+              .from(produtos)
+              .where(eq(produtos.id, item.produtoId))
+              .limit(1);
+
+            if (produto) {
+              const saldoAnterior = parseFloat(String(produto.estoqueAtual || '0'));
+              const qtdEstorno = parseFloat(String(item.quantidade || '0'));
+              const saldoPosterior = saldoAnterior + qtdEstorno;
+
+              // Inserir movimentação de entrada (estorno)
+              await tx.insert(movimentacoesEstoque).values({
+                produtoId: item.produtoId,
+                tipoMovimento: 'ENTRADA',
+                tipoEntrada: `Estorno #${venda.numero}`,
+                quantidade: item.quantidade,
+                custoUnitario: item.precoUnitario,
+                custoTotal: item.valorTotalItem,
+                saldoAnterior: saldoAnterior.toFixed(3),
+                saldoPosterior: saldoPosterior.toFixed(3),
+                motivo: `Estorno por cancelamento da ${tipoLabel} #${venda.numero} - ${venda.clienteNome || 'Cliente não informado'}`,
+                userId: actor.currentUserId,
+                userName: actor.currentUserName,
+              });
+
+              // Atualizar estoque do produto
+              await tx
+                .update(produtos)
+                .set({
+                  estoqueAtual: saldoPosterior.toFixed(3),
+                  updatedAt: new Date(),
+                })
+                .where(eq(produtos.id, item.produtoId));
+            }
+          }
+
+          // ── Cancelar títulos em aberto no Contas a Receber ──
+          await cancelarContasReceberVendaAction(
+            id,
+            `Cancelamento da ${tipoLabel} #${venda.numero} - ${motivo || 'Sem motivo informado'}`,
+            tx,
+          );
+        }
       }
 
       // Atualizar status da venda

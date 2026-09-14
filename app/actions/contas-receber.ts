@@ -11,7 +11,7 @@ type TxOrDb = any; // Aceita tanto db quanto PgTransaction
 import { auditLogs } from '@/db/schema/audit-logs';
 import { auth } from '@/lib/auth/server';
 import { headers } from 'next/headers';
-import { eq, desc, sql, and } from 'drizzle-orm';
+import { eq, desc, sql, and, ne } from 'drizzle-orm';
 import type {
   ContaReceberFormData,
   ContasReceberResponse,
@@ -642,7 +642,21 @@ export async function gerarContasReceberVendaAction(
   const database = txOrDb || db;
 
   try {
-    // Buscar venda com forma de pagamento
+    // 1. Verificar se já existem títulos ativos não-cancelados para esta venda (idempotência)
+    const titulosExistentes = await database
+      .select({ id: contasReceber.id })
+      .from(contasReceber)
+      .where(and(
+        eq(contasReceber.vendaId, vendaId),
+        eq(contasReceber.ativo, true),
+        ne(contasReceber.status, 'CANCELADO'),
+      ));
+
+    if (titulosExistentes.length > 0) {
+      return { success: true, count: titulosExistentes.length };
+    }
+
+    // 2. Buscar venda com dados de faturamento e forma de pagamento
     const [venda] = await database
       .select({
         id: vendas.id,
@@ -653,6 +667,7 @@ export async function gerarContasReceberVendaAction(
         condicaoPagamento: vendas.condicaoPagamento,
         valorTotal: vendas.valorTotal,
         dataEmissao: vendas.dataEmissao,
+        dataFaturamento: vendas.dataFaturamento,
       })
       .from(vendas)
       .where(eq(vendas.id, vendaId))
@@ -667,7 +682,7 @@ export async function gerarContasReceberVendaAction(
       return { success: true, count: 0 }; // Sem valor, sem títulos
     }
 
-    // Buscar forma de pagamento
+    // 3. Buscar forma de pagamento vinculada
     let fpNome: string | null = null;
     let fpPrazo = 0;
     let fpParcelas = 1;
@@ -691,11 +706,11 @@ export async function gerarContasReceberVendaAction(
       }
     }
 
-    // Determinar parcelas e vencimentos
-    const dataBase = venda.dataEmissao || new Date();
+    // 4. Determinar parcelas e vencimentos
+    const dataBase = venda.dataFaturamento || venda.dataEmissao || new Date();
     let parcelasConfig: { parcela: number; dias: number }[] = [];
 
-    // 1. Tentar parse da condição de pagamento (ex: "30/60/90")
+    // Tentar parse da condição de pagamento informada (ex: "30/60/90")
     const diasParsed = parseCondicaoPagamento(venda.condicaoPagamento);
 
     if (diasParsed && diasParsed.length > 0) {
@@ -704,7 +719,7 @@ export async function gerarContasReceberVendaAction(
         dias,
       }));
     } else if (fpParcelas > 1) {
-      // 2. Usar parcelas e prazo da forma de pagamento
+      // Usar parcelas e prazo da forma de pagamento
       for (let i = 1; i <= fpParcelas; i++) {
         parcelasConfig.push({
           parcela: i,
@@ -712,7 +727,7 @@ export async function gerarContasReceberVendaAction(
         });
       }
     } else {
-      // 3. Parcela única
+      // Parcela única
       parcelasConfig = [{ parcela: 1, dias: fpPrazo }];
     }
 
@@ -750,6 +765,7 @@ export async function gerarContasReceberVendaAction(
           dataVencimento: dataVencStr,
           valorOriginal: valor.toFixed(2),
           saldoDevedor: valor.toFixed(2),
+          status: 'ABERTO',
           categoria: 'Venda',
           observacoes: `Gerado automaticamente - Venda #${venda.numero}${totalParcelas > 1 ? ` (Parcela ${pc.parcela}/${totalParcelas})` : ''}`,
         });

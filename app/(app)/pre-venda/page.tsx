@@ -172,7 +172,7 @@ export default function PreVendaPage() {
     if (res.success) {
       const statusLabels: Record<string, string> = {
         APROVADA: 'Pré-venda aprovada com sucesso! Saída de estoque gerada.',
-        FATURADA: 'Venda faturada com sucesso!',
+        FATURADA: 'Venda faturada com sucesso! Lançamentos gerados no Contas a Receber.',
         CANCELADA: 'Venda cancelada com sucesso.',
       };
       toast.success(statusLabels[novoStatus] || 'Status alterado com sucesso.');

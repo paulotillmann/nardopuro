@@ -7,12 +7,30 @@ import { getCloudflareContext } from '@opennextjs/cloudflare';
 type DrizzleDB = PostgresJsDatabase<typeof schema>;
 
 /**
+ * Indica se o código está de fato executando dentro do runtime do Cloudflare
+ * Workers. É diferente de "ter acesso aos bindings": no `next dev` o
+ * initOpenNextCloudflareForDev() faz o getCloudflareContext() funcionar, mas a
+ * aplicação continua rodando em Node.js — e ali o Hyperdrive devolve o
+ * `localConnectionString` do wrangler.jsonc, que aponta para um Postgres local
+ * inexistente. Usamos o marcador oficial do runtime (`navigator.userAgent`).
+ */
+function isCloudflareWorkersRuntime(): boolean {
+  return typeof navigator !== 'undefined' && navigator.userAgent === 'Cloudflare-Workers';
+}
+
+/**
  * Obtém a connection string do banco de dados dependendo do ambiente de execução:
  * 1. Cloudflare Workers via Hyperdrive (`env.HYPERDRIVE.connectionString`)
  * 2. Cloudflare Workers via variável/secret (`env.DATABASE_URL`)
  * 3. Node.js local via `process.env.DATABASE_URL`
  */
-function getConnectionString(): { url: string; isWorker: boolean } {
+export function getConnectionString(): { url: string; isWorker: boolean } {
+  // Fora do Workers (next dev, scripts, build) o .env.local manda — os bindings
+  // emulados do Hyperdrive não devem sequestrar a conexão.
+  if (!isCloudflareWorkersRuntime() && process.env.DATABASE_URL) {
+    return { url: process.env.DATABASE_URL, isWorker: false };
+  }
+
   // 1. Tenta via getCloudflareContext (@opennextjs/cloudflare)
   try {
     const { env } = getCloudflareContext();
