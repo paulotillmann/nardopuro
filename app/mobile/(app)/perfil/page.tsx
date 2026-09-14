@@ -30,7 +30,7 @@ export default function MobilePerfilPage() {
   const [loggingOut, setLoggingOut] = useState(false);
 
   const userName = session?.user?.name || 'Técnico';
-  const userEmail = session?.user?.email || 'usuario@tiinformatica.com.br';
+  const userEmail = session?.user?.email || 'usuario@nardopuro.com.br';
   const initial = (userName[0] || 'T').toUpperCase();
 
   async function handleSignOut() {

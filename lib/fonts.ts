@@ -1,4 +1,4 @@
-import { Inter, Poppins, JetBrains_Mono, Inter_Tight, Instrument_Serif } from 'next/font/google';
+import { Inter, Poppins, JetBrains_Mono, Inter_Tight, Instrument_Serif, Cormorant_Garamond } from 'next/font/google';
 
 export const fontSans = Inter({
   subsets: ['latin'],
@@ -34,5 +34,13 @@ export const fontInstrumentSerif = Instrument_Serif({
   display: 'swap',
 });
 
-export const fontVariables = `${fontSans.variable} ${fontDisplay.variable} ${fontMono.variable} ${fontInterTight.variable} ${fontInstrumentSerif.variable}`;
+export const fontCormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+  display: 'swap',
+});
+
+export const fontVariables = `${fontSans.variable} ${fontDisplay.variable} ${fontMono.variable} ${fontInterTight.variable} ${fontInstrumentSerif.variable} ${fontCormorant.variable}`;
 

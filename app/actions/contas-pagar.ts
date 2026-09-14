@@ -24,7 +24,7 @@ async function getAuditActor() {
   const reqHeaders = await headers();
   let currentUserId: string | null = null;
   let currentUserName: string = 'Sistema / Usuário';
-  let currentUserEmail: string = 'usuario@tiinformatica.com.br';
+  let currentUserEmail: string = 'usuario@nardopuro.com.br';
 
   try {
     const session = await auth.api.getSession({ headers: reqHeaders });

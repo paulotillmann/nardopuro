@@ -6,7 +6,11 @@ export interface ProdutoKPIs {
   ativos: number;
   inativos: number;
   valorEstoque: number;
-  abaixoMinimo: number;
+  valorEstoqueVenda: number;
+  qtdeTotalEstoque: number;
+  qtdeTotalComprados: number;
+  mediaMargemLucro: number;
+  abaixoMinimo?: number;
 }
 
 export interface ProdutosResponse {
@@ -51,6 +55,9 @@ export interface ProdutoFormData {
   // Estoque
   estoqueAtual?: string | number;
   estoqueMinimo?: string | number;
+  estoqueCompra?: string | number;
+  estoqueFarmacia?: string | number;
+  estoqueTester?: string | number;
   localizacao?: string;
 
   // Comercial

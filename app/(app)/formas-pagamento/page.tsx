@@ -11,12 +11,15 @@ import {
   Ban,
   UserCheck,
   RefreshCw,
+  Wallet,
+  Coins,
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { FormaPagamento } from '@/db/schema/formas-pagamento';
 import type { FormaPagamentoFormData, ViewMode } from '@/components/formas-pagamento/types';
+import { cn } from '@/lib/utils/cn';
 import {
   getFormasPagamentoAction,
   createFormaPagamentoAction,
@@ -164,7 +167,7 @@ export default function FormasPagamentoPage() {
   );
 
   return (
-    <div className="space-y-4 sm:space-y-4.5 animate-in fade-in duration-300">
+    <div className="space-y-5 animate-in fade-in duration-300">
       <PageHeader
         title={
           viewMode === 'create'
@@ -182,7 +185,7 @@ export default function FormasPagamentoPage() {
         }
         icon={CreditCard}
         badge={viewMode === 'list' ? 'Cadastro' : viewMode === 'create' ? 'Inclusão' : 'Edição'}
-        badgeVariant="accent"
+        badgeVariant="gold"
         breadcrumbs={
           viewMode === 'list'
             ? [
@@ -199,7 +202,7 @@ export default function FormasPagamentoPage() {
         }
         actions={
           viewMode === 'list' ? (
-            <Button onClick={handleOpenCreate} className="gap-2 cursor-pointer">
+            <Button variant="primary" onClick={handleOpenCreate} className="gap-2">
               <Plus size={16} />
               <span>Nova Forma de Pagamento</span>
             </Button>
@@ -211,7 +214,7 @@ export default function FormasPagamentoPage() {
                 setEditingForma(null);
                 resetForm();
               }}
-              className="gap-2 cursor-pointer text-fg-secondary"
+              className="gap-2"
             >
               <ArrowLeft size={16} />
               <span>Voltar à Lista</span>
@@ -222,26 +225,43 @@ export default function FormasPagamentoPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <span className="text-tgph-1 text-fg-muted font-medium">Total Cadastradas</span>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+        <div className="rounded-xl border border-border/80 bg-surface p-4.5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider">Total Cadastradas</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20">
+              <CreditCard size={15} />
+            </div>
+          </div>
+          <div className="flex items-baseline gap-2 mt-2">
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums">
               {isLoading ? '...' : formas.length}
             </span>
           </div>
         </div>
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <span className="text-tgph-1 text-fg-muted font-medium">Ativas</span>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-emerald-600">
+
+        <div className="rounded-xl border border-border/80 bg-surface p-4.5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider">Formas Ativas</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2E7D5B]/10 text-[#2E7D5B] border border-[#2E7D5B]/20">
+              <CheckCircle2 size={15} />
+            </div>
+          </div>
+          <div className="flex items-baseline gap-2 mt-2">
+            <span className="font-sans text-2xl font-bold text-[#2E7D5B] tabular-nums">
               {isLoading ? '...' : formas.filter((f) => f.ativo).length}
             </span>
           </div>
         </div>
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <span className="text-tgph-1 text-fg-muted font-medium">Inativas</span>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+
+        <div className="rounded-xl border border-border/80 bg-surface p-4.5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider">Formas Inativas</span>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#B44242]/10 text-[#B44242] border border-[#B44242]/20">
+              <Ban size={15} />
+            </div>
+          </div>
+          <div className="flex items-baseline gap-2 mt-2">
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums">
               {isLoading ? '...' : formas.filter((f) => !f.ativo).length}
             </span>
           </div>
@@ -250,14 +270,14 @@ export default function FormasPagamentoPage() {
 
       {/* Content Area */}
       {viewMode === 'list' ? (
-        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1">
+        <div className="rounded-xl border border-border/80 bg-surface p-5 sm:p-6 shadow-xs">
           {/* Search Bar */}
           <div className="flex flex-col sm:flex-row items-center gap-3 mb-5">
             <div className="relative w-full sm:w-80">
-              <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
-              <Input
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
+              <input
                 placeholder="Buscar por nome, tipo ou descrição..."
-                className="pl-9 h-9 text-xs"
+                className="h-9 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-xs text-fg-primary placeholder:text-fg-muted focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -265,18 +285,18 @@ export default function FormasPagamentoPage() {
             <Button
               variant="outline"
               size="sm"
-              className="gap-1.5 text-xs text-fg-secondary ml-auto cursor-pointer"
+              className="gap-1.5 ml-auto"
               onClick={() => loadFormas()}
             >
-              <RefreshCw size={14} />
+              <RefreshCw size={13} />
               <span>Atualizar</span>
             </Button>
           </div>
 
-          {/* Table */}
+          {/* Desktop Table */}
           {isLoading ? (
             <div className="flex items-center justify-center py-20">
-              <div className="animate-spin h-8 w-8 border-2 border-accent-9 border-t-transparent rounded-full" />
+              <div className="animate-spin h-8 w-8 border-2 border-[#C7A05D] border-t-transparent rounded-full" />
             </div>
           ) : filteredFormas.length === 0 ? (
             <div className="text-center py-16">
@@ -285,91 +305,161 @@ export default function FormasPagamentoPage() {
               <p className="text-xs text-fg-muted mt-1">Cadastre a primeira forma de pagamento clicando no botão acima.</p>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-[9pt] uppercase">
-                <thead className="bg-brand-100/60 border-b border-border text-fg-muted font-bold uppercase tracking-wider text-[9pt]">
-                  <tr>
-                    <th className="px-5 py-3">Cód.</th>
-                    <th className="px-4 py-3">Nome</th>
-                    <th className="px-4 py-3">Tipo</th>
-                    <th className="px-4 py-3 text-center">Prazo (dias)</th>
-                    <th className="px-4 py-3 text-center">Parcelas</th>
-                    <th className="px-4 py-3 text-center">Status</th>
-                    <th className="px-4 py-3 text-center">Ações</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border/60">
-                  {filteredFormas.map((fp) => (
-                    <tr key={fp.id} className="hover:bg-brand-100/40 transition-colors">
-                      <td className="px-5 py-3 font-bold font-mono text-fg-primary text-[9pt]">
-                        {String(fp.codigo).padStart(3, '0')}
-                      </td>
-                      <td className="px-4 py-3 font-bold text-fg-primary text-[9pt]">{fp.nome}</td>
-                      <td className="px-4 py-3 text-fg-secondary text-[9pt]">{fp.tipo || '—'}</td>
-                      <td className="px-4 py-3 text-center text-fg-secondary text-[9pt]">{fp.prazo ?? 0}</td>
-                      <td className="px-4 py-3 text-center text-fg-secondary text-[9pt]">{fp.parcelas ?? 1}x</td>
-                      <td className="px-4 py-3 text-center">
-                        {fp.ativo ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[9pt] font-bold text-emerald-600 dark:text-emerald-400">
-                            <CheckCircle2 size={11} />
-                            Ativa
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/10 px-2.5 py-0.5 text-[9pt] font-bold text-rose-600 dark:text-rose-400">
-                            <Ban size={11} />
-                            Inativa
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 text-center">
-                        <div className="flex items-center justify-center gap-1">
-                          <button
-                            onClick={() => handleOpenEdit(fp)}
-                            className="p-1.5 rounded-2 hover:bg-brand-200 text-fg-muted hover:text-fg-primary transition-colors cursor-pointer"
-                            title="Editar"
-                          >
-                            <Edit2 size={14} />
-                          </button>
-                          <button
-                            onClick={() => handleToggleStatus(fp)}
-                            className="p-1.5 rounded-2 hover:bg-brand-200 text-fg-muted hover:text-fg-primary transition-colors cursor-pointer"
-                            title={fp.ativo ? 'Inativar' : 'Reativar'}
-                          >
-                            {fp.ativo ? <Ban size={14} /> : <UserCheck size={14} />}
-                          </button>
-                        </div>
-                      </td>
+            <>
+              <div className="hidden md:block overflow-x-auto rounded-xl border border-border/80 bg-surface shadow-xs">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-border/80 bg-surface-subtle text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+                      <th className="px-4 py-3 w-16">Cód.</th>
+                      <th className="px-4 py-3">Nome</th>
+                      <th className="px-4 py-3">Tipo</th>
+                      <th className="px-4 py-3 text-center">Prazo (dias)</th>
+                      <th className="px-4 py-3 text-center">Parcelas</th>
+                      <th className="px-4 py-3 text-center">Status</th>
+                      <th className="px-4 py-3 text-right">Ações</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-border/40">
+                    {filteredFormas.map((fp) => (
+                      <tr key={fp.id} className="hover:bg-brand-50/80 transition-colors">
+                        <td className="px-4 py-3 font-bold font-mono text-fg-muted tabular-nums">
+                          #{String(fp.codigo).padStart(3, '0')}
+                        </td>
+                        <td className="px-4 py-3 font-bold text-fg-primary uppercase">{fp.nome}</td>
+                        <td className="px-4 py-3 text-fg-secondary">
+                          <span className="inline-flex items-center rounded-full bg-brand-100 px-2 py-0.5 text-[11px] font-semibold text-fg-secondary">
+                            {fp.tipo || '—'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-center text-fg-secondary tabular-nums">{fp.prazo ?? 0}</td>
+                        <td className="px-4 py-3 text-center text-fg-secondary tabular-nums">{fp.parcelas ?? 1}x</td>
+                        <td className="px-4 py-3 text-center">
+                          {fp.ativo ? (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#2E7D5B]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#2E7D5B] border border-[#2E7D5B]/20">
+                              <CheckCircle2 size={10} />
+                              Ativa
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#B44242]/10 px-2.5 py-0.5 text-[11px] font-bold text-[#B44242] border border-[#B44242]/20">
+                              <Ban size={10} />
+                              Inativa
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <button
+                              onClick={() => handleOpenEdit(fp)}
+                              className="p-1.5 rounded-lg hover:bg-brand-100 text-fg-secondary hover:text-[#C7A05D] transition-colors cursor-pointer"
+                              title="Editar"
+                            >
+                              <Edit2 size={13} />
+                            </button>
+                            <button
+                              onClick={() => handleToggleStatus(fp)}
+                              className={cn(
+                                'p-1.5 rounded-lg hover:bg-brand-100 transition-colors cursor-pointer',
+                                fp.ativo ? 'text-[#B44242]' : 'text-[#2E7D5B]',
+                              )}
+                              title={fp.ativo ? 'Inativar' : 'Reativar'}
+                            >
+                              {fp.ativo ? <Ban size={13} /> : <UserCheck size={13} />}
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Card List (< 768px) */}
+              <div className="md:hidden space-y-3">
+                {filteredFormas.map((fp) => (
+                  <div
+                    key={fp.id}
+                    className="p-4 rounded-xl border border-border/80 bg-surface shadow-xs space-y-2.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h4 className="font-bold text-xs text-fg-primary uppercase">{fp.nome}</h4>
+                        <div className="flex items-center gap-2 text-[11px] text-fg-muted mt-0.5">
+                          <span className="font-mono">#{String(fp.codigo).padStart(3, '0')}</span>
+                          {fp.tipo && <span>• {fp.tipo}</span>}
+                        </div>
+                      </div>
+                      {fp.ativo ? (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#2E7D5B]/10 px-2 py-0.5 text-[10px] font-bold text-[#2E7D5B] border border-[#2E7D5B]/20">
+                          <CheckCircle2 size={10} /> Ativa
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[#B44242]/10 px-2 py-0.5 text-[10px] font-bold text-[#B44242] border border-[#B44242]/20">
+                          <Ban size={10} /> Inativa
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2 text-[11px] pt-2 border-t border-border/40">
+                      <div>
+                        <span className="text-fg-muted block">Prazo:</span>
+                        <span className="text-fg-secondary">{fp.prazo ?? 0} dias</span>
+                      </div>
+                      <div>
+                        <span className="text-fg-muted block">Parcelas:</span>
+                        <span className="text-fg-secondary">{fp.parcelas ?? 1}x</span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end gap-2 pt-2 border-t border-border/40">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => handleOpenEdit(fp)}
+                      >
+                        <Edit2 size={12} />
+                        <span>Editar</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        variant={fp.ativo ? 'destructive' : 'outline'}
+                        size="sm"
+                        onClick={() => handleToggleStatus(fp)}
+                      >
+                        {fp.ativo ? <Ban size={12} /> : <UserCheck size={12} />}
+                        <span>{fp.ativo ? 'Inativar' : 'Reativar'}</span>
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </>
           )}
         </div>
       ) : (
         /* Form */
-        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1">
+        <div className="rounded-xl border border-border/80 bg-surface p-5 sm:p-6 shadow-xs">
           <form onSubmit={handleSave} className="space-y-6">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {/* Nome */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-fg-secondary">Nome *</label>
-                <Input
+                <label className="text-xs font-semibold text-fg-primary">Nome: *</label>
+                <input
                   value={formData.nome}
-                  onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
-                  placeholder="Ex: PIX, Cartão de Crédito..."
+                  onChange={(e) => setFormData({ ...formData, nome: e.target.value.toUpperCase() })}
+                  placeholder="Ex: PIX, CARTÃO DE CRÉDITO..."
                   required
-                  className="text-xs"
+                  className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-fg-primary uppercase focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
                 />
               </div>
 
               {/* Tipo */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-fg-secondary">Tipo</label>
+                <label className="text-xs font-semibold text-fg-primary">Tipo:</label>
                 <select
                   value={formData.tipo}
                   onChange={(e) => setFormData({ ...formData, tipo: e.target.value })}
-                  className="w-full h-9 rounded-3 border border-border bg-surface px-3 text-xs text-fg-primary focus:ring-2 focus:ring-accent-9/30 focus:border-accent-9 transition-colors"
+                  className="w-full h-9 rounded-lg border border-border bg-surface px-3 text-xs text-fg-primary focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all cursor-pointer"
                 >
                   <option value="">Selecione...</option>
                   {TIPOS_PAGAMENTO.map((t) => (
@@ -380,56 +470,56 @@ export default function FormasPagamentoPage() {
 
               {/* Descrição */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-fg-secondary">Descrição</label>
-                <Input
+                <label className="text-xs font-semibold text-fg-primary">Descrição:</label>
+                <input
                   value={formData.descricao}
                   onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
                   placeholder="Descrição opcional..."
-                  className="text-xs"
+                  className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-fg-primary focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
                 />
               </div>
 
               {/* Prazo */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-fg-secondary">Prazo (dias)</label>
-                <Input
+                <label className="text-xs font-semibold text-fg-primary">Prazo (dias):</label>
+                <input
                   type="number"
                   value={formData.prazo}
                   onChange={(e) => setFormData({ ...formData, prazo: parseInt(e.target.value) || 0 })}
                   min={0}
-                  className="text-xs"
+                  className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-fg-primary focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
                 />
               </div>
 
               {/* Parcelas */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-fg-secondary">Parcelas</label>
-                <Input
+                <label className="text-xs font-semibold text-fg-primary">Parcelas:</label>
+                <input
                   type="number"
                   value={formData.parcelas}
                   onChange={(e) => setFormData({ ...formData, parcelas: parseInt(e.target.value) || 1 })}
                   min={1}
-                  className="text-xs"
+                  className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-fg-primary focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
                 />
               </div>
 
               {/* Acréscimo % */}
               <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-fg-secondary">Acréscimo (%)</label>
-                <Input
+                <label className="text-xs font-semibold text-fg-primary">Acréscimo (%):</label>
+                <input
                   value={formData.acrescimoPercentual}
                   onChange={(e) => setFormData({ ...formData, acrescimoPercentual: e.target.value })}
                   placeholder="0"
-                  className="text-xs"
+                  className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-fg-primary focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
                 />
               </div>
             </div>
 
             {/* Actions */}
             <div className="flex items-center gap-3 pt-4 border-t border-border/60">
-              <Button type="submit" disabled={isSaving} className="gap-2 cursor-pointer">
+              <Button type="submit" variant="primary" disabled={isSaving} className="gap-2">
                 {isSaving ? (
-                  <div className="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full" />
+                  <div className="animate-spin h-4 w-4 border-2 border-black border-t-transparent rounded-full" />
                 ) : (
                   <CheckCircle2 size={16} />
                 )}
@@ -443,7 +533,6 @@ export default function FormasPagamentoPage() {
                   setEditingForma(null);
                   resetForm();
                 }}
-                className="cursor-pointer"
               >
                 Cancelar
               </Button>

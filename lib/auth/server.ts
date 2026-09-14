@@ -16,8 +16,8 @@ export const auth = betterAuth({
     },
   }),
   trustedOrigins: [
-    'https://tiinformatica.net',
-    'https://www.tiinformatica.net',
+    'https://nardopuro.com.br',
+    'https://www.nardopuro.com.br',
   ],
   emailAndPassword: {
     enabled: true,

@@ -26,127 +26,109 @@ interface AlertItem {
   actionHref: string;
 }
 
-const DEFAULT_ALERTS: AlertItem[] = [
-  {
-    id: '1',
-    type: 'stock',
-    severity: 'high',
-    title: 'Ruptura de Estoque: Dell Optiplex 3070',
-    description: 'Saldo: 0 un (Estoque Mínimo: 1 un) • 3 pedidos em espera',
-    actionLabel: 'Emitir Pedido de Compra',
-    actionHref: '/produtos',
-  },
-  {
-    id: '2',
-    type: 'finance',
-    severity: 'high',
-    title: 'Título Vencido: TGM Comércio e Serviços',
-    description: 'Valor: R$ 763,24 • Vencido em 25/08/2026 (1 dia em atraso)',
-    actionLabel: 'Enviar Cobrança WhatsApp',
-    actionHref: '/contas-receber',
-  },
-  {
-    id: '3',
-    type: 'finance',
-    severity: 'medium',
-    title: '5 Títulos Vencendo no Período (R$ 5.980,00)',
-    description: 'Clientes: Supermercado União, Loteamento Paraíso, etc.',
-    actionLabel: 'Ver Títulos do Dia',
-    actionHref: '/contas-receber',
-  },
-  {
-    id: '4',
-    type: 'fiscal',
-    severity: 'medium',
-    title: 'NFe #881 Aguardando Transmissão SEFAZ',
-    description: 'Lote de notas fiscais prontas para autorização',
-    actionLabel: 'Transmitir NFe',
-    actionHref: '/nfe',
-  },
-];
-
 export interface CriticalAlertsCardProps {
   alerts?: DashboardAlertItem[];
 }
 
-export function CriticalAlertsCard({ alerts = DEFAULT_ALERTS }: CriticalAlertsCardProps) {
-  const activeAlerts = alerts && alerts.length > 0 ? alerts : DEFAULT_ALERTS;
+export function CriticalAlertsCard({ alerts = [] }: CriticalAlertsCardProps) {
+  const activeAlerts = alerts || [];
+  const highAlertsCount = activeAlerts.filter((a) => a.severity === 'high').length;
+  const hasAlerts = activeAlerts.length > 0;
 
   return (
-    <div className="flex flex-col justify-between rounded-5 border border-border/80 bg-surface p-5 sm:p-6 shadow-1">
+    <div className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5 sm:p-6 shadow-xs h-full">
       {/* Header */}
       <div className="flex items-center justify-between pb-3 border-b border-border/50">
         <div className="flex items-center gap-2">
-          <div className="flex h-7 w-7 items-center justify-center rounded-3 bg-amber-500/10 text-amber-600 dark:text-amber-400">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20">
             <AlertTriangle size={16} />
           </div>
           <div>
-            <h2 className="font-display text-tgph-3 font-bold text-fg-primary">
-              Alertas & Ações Imediatas
+            <h2 className="font-sans text-sm sm:text-base font-bold text-fg-primary">
+              Alertas &amp; Ações Imediatas
             </h2>
-            <p className="text-[11px] text-fg-muted">
-              Pendências que requerem atenção operacional no dia
+            <p className="text-xs text-fg-muted">
+              Pendências que requerem atenção operacional
             </p>
           </div>
         </div>
 
-        <span className="rounded-full bg-rose-500/10 px-2 py-0.5 text-[11px] font-bold text-rose-600 dark:text-rose-400">
-          {activeAlerts.filter((a) => a.severity === 'high').length} Críticos
+        <span
+          className={cn(
+            'rounded-full px-2 py-0.5 text-xs font-bold border',
+            !hasAlerts
+              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
+              : highAlertsCount > 0
+              ? 'bg-danger-bg text-danger border-danger/20'
+              : 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20',
+          )}
+        >
+          {!hasAlerts ? 'Tudo em dia' : highAlertsCount > 0 ? `${highAlertsCount} Críticos` : `${activeAlerts.length} Avisos`}
         </span>
       </div>
 
-      {/* Alerts List */}
-      <div className="my-3 divide-y divide-border/40">
-        {activeAlerts.map((alert) => (
-          <div
-            key={alert.id}
-            className={cn(
-              'group rounded-4 p-3 border transition-all duration-150',
-              alert.severity === 'high'
-                ? 'bg-rose-500/5 border-rose-500/20 hover:border-rose-500/40'
-                : 'bg-brand-100/60 border-border/60 hover:border-border',
-            )}
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={cn(
-                      'h-2 w-2 rounded-full shrink-0',
-                      alert.severity === 'high' ? 'bg-rose-500' : 'bg-amber-500',
-                    )}
-                  />
-                  <h3 className="text-tgph-1 font-bold text-fg-primary truncate">
-                    {alert.title}
-                  </h3>
+      {!hasAlerts ? (
+        <div className="my-auto flex flex-col items-center justify-center py-10 text-center p-4 text-fg-muted">
+          <div className="rounded-full bg-emerald-500/10 p-3 mb-2 text-emerald-600 dark:text-emerald-400">
+            <Check size={24} />
+          </div>
+          <p className="text-sm font-semibold text-fg-primary">Nenhum alerta pendente</p>
+          <p className="text-xs text-fg-muted mt-1">Estoque e compromissos financeiros em dia</p>
+        </div>
+      ) : (
+        /* Alerts List */
+        <div className="my-3 space-y-2.5">
+          {activeAlerts.map((alert) => (
+            <div
+              key={alert.id}
+              className={cn(
+                'group rounded-lg p-3 border transition-all duration-150',
+                alert.severity === 'high'
+                  ? 'bg-danger-bg/50 border-danger/20 hover:border-danger/40'
+                  : 'bg-brand-50 border-border hover:border-border-strong',
+              )}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={cn(
+                        'h-2 w-2 rounded-full shrink-0',
+                        alert.severity === 'high' ? 'bg-danger' : 'bg-warning',
+                      )}
+                    />
+                    <h3 className="text-xs font-bold text-fg-primary truncate">
+                      {alert.title}
+                    </h3>
+                  </div>
+                  <p className="text-[11px] text-fg-muted pl-4">
+                    {alert.description}
+                  </p>
                 </div>
-                <p className="text-[11px] text-fg-muted pl-4">
-                  {alert.description}
-                </p>
+              </div>
+
+              <div className="mt-2 pl-4 flex items-center justify-between">
+                <Link
+                  href={alert.actionHref}
+                  className={cn(
+                    'inline-flex items-center gap-1 text-xs font-semibold transition-colors',
+                    alert.severity === 'high'
+                      ? 'text-danger hover:underline'
+                      : 'text-brand-primary hover:text-brand-primary-dark',
+                  )}
+                >
+                  <span>{alert.actionLabel}</span>
+                  <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
+                </Link>
               </div>
             </div>
-
-            <div className="mt-2.5 pl-4 flex items-center justify-between">
-              <Link
-                href={alert.actionHref}
-                className={cn(
-                  'inline-flex items-center gap-1 text-[11px] font-bold transition-colors',
-                  alert.severity === 'high'
-                    ? 'text-rose-600 hover:text-rose-700 dark:text-rose-400'
-                    : 'text-accent-9 hover:text-accent-10',
-                )}
-              >
-                <span>{alert.actionLabel}</span>
-                <ArrowRight size={12} className="transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       <div className="pt-2 border-t border-border/50 text-center">
         <p className="text-[11px] text-fg-muted">
-          Sistema com monitoramento contínuo via Supabase Triggers
+          Monitoramento contínuo de estoque e vencimentos
         </p>
       </div>
     </div>

@@ -31,94 +31,19 @@ interface SaleItem {
   itemsCount?: number;
 }
 
-const DEFAULT_RECENT_SALES: SaleItem[] = [
-  {
-    id: '1',
-    code: '0000000138',
-    clientName: 'CLAYDSON CAMPOS ALMEIDA',
-    clientDoc: '22.252.112/0001-89',
-    date: '2026-08-22',
-    time: '14:32',
-    amount: 26150.0,
-    status: 'Aberto',
-    seller: 'OTÁVIO',
-    itemsCount: 8,
-  },
-  {
-    id: '2',
-    code: '0000000144',
-    clientName: 'CELMINAS LTDA',
-    clientDoc: '04.892.100/0001-44',
-    date: '2026-08-22',
-    time: '15:10',
-    amount: 90.0,
-    status: 'Fechado',
-    seller: 'OTÁVIO',
-    itemsCount: 1,
-  },
-  {
-    id: '3',
-    code: '0000000145',
-    clientName: 'ESTANCIA DO CUPIM CHOPERIA RESTAURANTE LTDA',
-    clientDoc: '15.071.427/0001-32',
-    date: '2026-08-23',
-    time: '10:15',
-    amount: 5480.0,
-    status: 'Faturado',
-    seller: 'MARIANA',
-    itemsCount: 3,
-  },
-  {
-    id: '4',
-    code: '0000000146',
-    clientName: 'UNIMED ARAGUARI COOPERATIVA DE TRABALHO',
-    clientDoc: '00.640.115/0001-01',
-    date: '2026-08-24',
-    time: '11:45',
-    amount: 14000.0,
-    status: 'Faturado',
-    seller: 'OTÁVIO',
-    itemsCount: 5,
-  },
-  {
-    id: '5',
-    code: '0000000147',
-    clientName: 'TGM COMERCIO E SERVICOS LTDA',
-    clientDoc: '00.450.071/0001-11',
-    date: '2026-08-25',
-    time: '16:20',
-    amount: 1550.0,
-    status: 'Fechado',
-    seller: 'CARLOS',
-    itemsCount: 2,
-  },
-  {
-    id: '6',
-    code: '0000000148',
-    clientName: 'SANTA CASA DE MISERICORDIA DE ARAGUARI',
-    clientDoc: '00.680.119/0001-91',
-    date: '2026-08-26',
-    time: '09:05',
-    amount: 5280.0,
-    status: 'Aberto',
-    seller: 'OTÁVIO',
-    itemsCount: 4,
-  },
-];
-
 export interface RecentSalesTableProps {
   sales?: DashboardRecentSale[];
   periodBadge?: string;
 }
 
 export function RecentSalesTable({
-  sales = DEFAULT_RECENT_SALES,
+  sales = [],
   periodBadge,
 }: RecentSalesTableProps) {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<string>('todos');
 
-  const activeSales = sales && sales.length > 0 ? sales : DEFAULT_RECENT_SALES;
+  const activeSales = sales || [];
 
   const filteredSales = activeSales.filter((sale) => {
     const matchesSearch =
@@ -136,28 +61,28 @@ export function RecentSalesTable({
     switch (status) {
       case 'Aberto':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-sky-600 dark:text-sky-400">
+          <span className="inline-flex items-center gap-1 rounded-full bg-brand-gold-50 text-brand-gold-800 border border-brand-gold-300 dark:bg-brand-gold-900/40 dark:text-brand-gold-200 dark:border-brand-gold-700 px-2.5 py-0.5 text-xs font-semibold">
             <Clock size={11} />
             Aberto
           </span>
         );
       case 'Fechado':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-amber-600 dark:text-amber-400">
+          <span className="inline-flex items-center gap-1 rounded-full bg-info-bg text-info border border-info/20 px-2.5 py-0.5 text-xs font-semibold">
             <Clock size={11} />
             Fechado
           </span>
         );
       case 'Faturado':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold">
             <CheckCircle2 size={11} />
             Faturado
           </span>
         );
       case 'Cancelado':
         return (
-          <span className="inline-flex items-center gap-1 rounded-full bg-brand-200 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-fg-muted">
+          <span className="inline-flex items-center gap-1 rounded-full bg-danger-bg text-danger border border-danger/20 px-2.5 py-0.5 text-xs font-semibold">
             <Ban size={11} />
             Cancelado
           </span>
@@ -166,17 +91,17 @@ export function RecentSalesTable({
   };
 
   return (
-    <div className="flex flex-col justify-between rounded-5 border border-border/80 bg-surface p-5 sm:p-6 shadow-1">
+    <div className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5 sm:p-6 shadow-xs">
       {/* Header with Search & Filter */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-border/50">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="font-display text-tgph-4 font-bold text-fg-primary">
-              Últimas Pré-vendas & Vendas
+            <h2 className="font-sans text-base sm:text-lg font-bold text-fg-primary">
+              Últimas Vendas &amp; Orçamentos
             </h2>
           </div>
-          <p className="text-tgph-1 text-fg-muted mt-0.5">
-            Documentos auxiliares e pedidos recentes emitidos no caixa
+          <p className="text-xs text-fg-muted mt-0.5">
+            Documentos comerciais e movimentações recentes emitidos no sistema
           </p>
         </div>
 
@@ -190,20 +115,20 @@ export function RecentSalesTable({
               placeholder="Buscar cliente, cód..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-8 w-44 sm:w-56 rounded-3 border border-border bg-surface-subtle pl-8 pr-3 text-xs text-fg-primary placeholder:text-fg-muted focus:border-accent-9"
+              className="h-8.5 w-44 sm:w-56 rounded-md border border-border bg-surface pl-8 pr-3 text-xs text-fg-primary placeholder:text-fg-muted focus:border-brand-primary focus:ring-1 focus:ring-brand-primary/20"
             />
           </div>
 
           {/* Status Tabs */}
-          <div className="flex items-center rounded-3 bg-brand-100 p-0.5 border border-border/40 text-xs">
+          <div className="flex items-center rounded-lg bg-brand-100 p-0.5 border border-border text-xs">
             {['todos', 'Aberto', 'Fechado', 'Faturado'].map((status) => (
               <button
                 key={status}
                 onClick={() => setStatusFilter(status)}
                 className={cn(
-                  'rounded-2 px-2.5 py-1 font-semibold transition-all capitalize',
+                  'rounded-md px-2.5 py-1 text-xs font-semibold transition-all capitalize cursor-pointer',
                   statusFilter === status
-                    ? 'bg-surface text-fg-primary shadow-xs font-bold'
+                    ? 'bg-surface text-fg-primary shadow-xs font-bold border border-border-strong/60'
                     : 'text-fg-muted hover:text-fg-primary',
                 )}
               >
@@ -214,7 +139,7 @@ export function RecentSalesTable({
 
           <Link
             href="/pre-venda"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-accent-9 hover:underline ml-1"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-primary hover:text-brand-primary-dark transition-colors ml-1"
           >
             Ver todas <ChevronRight size={13} />
           </Link>
@@ -223,9 +148,9 @@ export function RecentSalesTable({
 
       {/* Table */}
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-[9pt] uppercase">
+        <table className="w-full text-left text-xs">
           <thead>
-            <tr className="border-b border-border/50 text-fg-muted text-[9pt] font-bold uppercase tracking-wider">
+            <tr className="border-b border-border/70 bg-surface-subtle text-fg-muted text-[11px] font-semibold uppercase tracking-wider">
               <th className="py-2.5 px-3">Venda / Data</th>
               <th className="py-2.5 px-3">Cliente</th>
               <th className="py-2.5 px-3">Vendedor</th>
@@ -237,35 +162,35 @@ export function RecentSalesTable({
             {filteredSales.map((sale) => (
               <tr
                 key={sale.id}
-                className="group hover:bg-brand-100/60 transition-colors"
+                className="group hover:bg-brand-50 transition-colors"
               >
                 {/* Code & Date */}
                 <td className="py-2.5 px-3 whitespace-nowrap">
-                  <span className="font-mono text-[9pt] font-bold text-accent-9 block uppercase">
+                  <span className="font-mono text-xs font-bold text-brand-primary block">
                     #{sale.code}
                   </span>
-                  <span className="text-[9pt] text-fg-muted uppercase">
+                  <span className="text-[11px] text-fg-muted">
                     {dateBR(sale.date)} • {sale.time}
                   </span>
                 </td>
 
                 {/* Client */}
                 <td className="py-2.5 px-3">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <div className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full bg-brand-200 text-[9pt] font-bold text-fg-secondary">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-fg-secondary">
                       {sale.clientName.charAt(0)}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[9pt] font-bold text-fg-primary truncate uppercase" title={sale.clientName}>
+                      <p className="text-xs font-semibold text-fg-primary truncate uppercase" title={sale.clientName}>
                         {sale.clientName}
                       </p>
-                      <p className="text-[9pt] text-fg-muted font-mono uppercase">{sale.clientDoc}</p>
+                      <p className="text-[11px] text-fg-muted font-mono">{sale.clientDoc}</p>
                     </div>
                   </div>
                 </td>
 
                 {/* Seller */}
-                <td className="py-2.5 px-3 text-[9pt] font-bold text-fg-secondary whitespace-nowrap uppercase">
+                <td className="py-2.5 px-3 text-xs font-medium text-fg-secondary whitespace-nowrap uppercase">
                   {sale.seller}
                 </td>
 
@@ -277,12 +202,12 @@ export function RecentSalesTable({
                 {/* Amount & Quick Action */}
                 <td className="py-2.5 px-3 text-right whitespace-nowrap">
                   <div className="flex items-center justify-end gap-1.5">
-                    <span className="font-display text-[9pt] font-extrabold text-fg-primary tabular-nums uppercase">
+                    <span className="font-sans text-xs sm:text-sm font-bold text-fg-primary tabular-nums">
                       {brl(sale.amount, false)}
                     </span>
                     <Link
                       href={`/pre-venda?id=${sale.code}`}
-                      className="inline-flex h-6 w-6 items-center justify-center rounded-2 text-fg-muted hover:bg-brand-200 hover:text-accent-9 transition-colors"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-md text-fg-muted hover:bg-brand-100 hover:text-brand-primary transition-colors"
                       title="Visualizar pedido"
                     >
                       <ArrowUpRight size={13} />
@@ -296,17 +221,32 @@ export function RecentSalesTable({
       </div>
 
       {filteredSales.length === 0 && (
-        <div className="py-8 text-center text-fg-muted text-xs">
-          Nenhuma venda encontrada com os filtros selecionados.
+        <div className="py-12 text-center text-fg-muted text-xs">
+          <div className="flex flex-col items-center justify-center">
+            <div className="rounded-full bg-brand-100 p-3 mb-2 text-fg-muted/60">
+              <FileText size={24} />
+            </div>
+            <p className="text-sm font-semibold text-fg-primary">Nenhuma venda encontrada</p>
+            <p className="text-xs text-fg-muted mt-1">
+              {searchTerm || statusFilter !== 'todos'
+                ? 'Nenhum resultado para os filtros aplicados'
+                : 'Nenhuma venda ou orçamento registrado no período'}
+            </p>
+          </div>
         </div>
       )}
 
       {/* Footer */}
-      <div className="pt-3 border-t border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-fg-muted">
-        <span>Exibindo {filteredSales.length} de 142 vendas registradas no mês</span>
-        <div className="flex items-center gap-3">
+      <div className="pt-3 border-t border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-fg-muted">
+        <span>
+          Exibindo {filteredSales.length} {filteredSales.length === 1 ? 'venda' : 'vendas'}{' '}
+          {activeSales.length !== filteredSales.length
+            ? `(de ${activeSales.length} no período)`
+            : 'no período'}
+        </span>
+        <div className="flex items-center gap-2">
           <span>Total Selecionado:</span>
-          <strong className="text-tgph-2 font-bold text-fg-primary">
+          <strong className="text-sm font-bold text-fg-primary tabular-nums">
             {brl(filteredSales.reduce((acc, s) => acc + s.amount, 0), false)}
           </strong>
         </div>

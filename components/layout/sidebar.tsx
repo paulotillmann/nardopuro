@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils/cn';
 
 const NAV_ITEMS = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { label: 'Pré-venda', href: '/pre-venda', icon: FileText },
+  { label: 'Vendas', href: '/pre-venda', icon: FileText },
   { label: 'Clientes', href: '/clientes', icon: Users },
   { label: 'Produtos', href: '/produtos', icon: Package },
   { label: 'Estoque', href: '/estoque', icon: Boxes },
@@ -70,15 +70,15 @@ export function Sidebar() {
     <aside className="flex h-screen w-72 flex-col border-r border-border bg-surface">
       <div className="flex h-16 items-center gap-3 px-6 border-b border-border/60">
         <Image
-          src="/img/logo_tiinformatica.png"
-          alt="Logo TIinformatica"
+          src="/img/logomarcar_oficial.png"
+          alt="Logo Nardo Puro"
           width={48}
           height={48}
           priority
           className="h-11 w-11 object-contain drop-shadow-[0_0_14px_rgba(0,229,255,0.6)]"
         />
         <span className="font-display text-tgph-4 font-bold text-fg-primary">
-          TIinformática
+          Nardo Puro
         </span>
       </div>
 

@@ -7,17 +7,6 @@ import { cn } from '@/lib/utils/cn';
 
 import { DashboardFlowItem } from '@/app/actions/dashboard';
 
-const DEFAULT_FLOW_DATA: DashboardFlowItem[] = [
-  { period: 'Jan/26', inflow: 305000, outflow: 198000 },
-  { period: 'Fev/26', inflow: 290000, outflow: 185000 },
-  { period: 'Mar/26', inflow: 340000, outflow: 215000 },
-  { period: 'Abr/26', inflow: 365000, outflow: 230000 },
-  { period: 'Mai/26', inflow: 388000, outflow: 242000 },
-  { period: 'Jun/26', inflow: 395000, outflow: 251000 },
-  { period: 'Jul/26', inflow: 402000, outflow: 248000 },
-  { period: 'Ago/26', inflow: 412455, outflow: 258900 },
-];
-
 export interface FinancialFlowChartProps {
   flowData?: DashboardFlowItem[];
   totalInflow?: number;
@@ -26,52 +15,55 @@ export interface FinancialFlowChartProps {
 }
 
 export function FinancialFlowChart({
-  flowData = DEFAULT_FLOW_DATA,
-  totalInflow: propTotalInflow,
-  totalOutflow: propTotalOutflow,
-  netBalance: propNetBalance,
+  flowData = [],
+  totalInflow: propTotalInflow = 0,
+  totalOutflow: propTotalOutflow = 0,
+  netBalance: propNetBalance = 0,
 }: FinancialFlowChartProps) {
-  const activeFlowData = flowData && flowData.length > 0 ? flowData : DEFAULT_FLOW_DATA;
+  const activeFlowData = flowData || [];
 
   const totalInflow = propTotalInflow ?? activeFlowData.reduce((acc, d) => acc + d.inflow, 0);
   const totalOutflow = propTotalOutflow ?? activeFlowData.reduce((acc, d) => acc + d.outflow, 0);
   const netBalance = propNetBalance ?? totalInflow - totalOutflow;
 
   const maxVal = Math.max(...activeFlowData.map((d) => Math.max(d.inflow, d.outflow)), 1000) * 1.12;
+  const hasMovements = totalInflow > 0 || totalOutflow > 0;
   const isSuperavit = netBalance >= 0;
 
   return (
-    <div className="flex flex-col justify-between rounded-5 border border-border/80 bg-surface p-5 sm:p-6 shadow-1 h-full">
+    <div className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5 sm:p-6 shadow-xs h-full">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-border/50">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="font-display text-tgph-4 font-bold text-fg-primary">
+            <h2 className="font-sans text-base sm:text-lg font-bold text-fg-primary">
               Fluxo Financeiro Mensal
             </h2>
             <span
               className={cn(
-                'rounded-full px-2 py-0.5 text-[11px] font-bold',
-                isSuperavit
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
+                'rounded-full px-2.5 py-0.5 text-xs font-semibold border',
+                !hasMovements
+                  ? 'bg-brand-100 text-fg-muted border-border'
+                  : isSuperavit
+                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/20'
+                  : 'bg-danger-bg text-danger border-danger/20',
               )}
             >
-              {isSuperavit ? 'Superavitário' : 'Déficit no Período'}
+              {!hasMovements ? 'Sem Movimentação' : isSuperavit ? 'Superavitário' : 'Déficit no Período'}
             </span>
           </div>
-          <p className="text-tgph-1 text-fg-muted mt-0.5">
+          <p className="text-xs text-fg-muted mt-0.5">
             Entradas (Contas a Receber) vs Saídas (Contas a Pagar)
           </p>
         </div>
 
         <div className="flex items-center gap-4 text-xs font-semibold">
-          <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
-            <span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />
+          <div className="flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#2E7D5B]" />
             <span>Entradas</span>
           </div>
-          <div className="flex items-center gap-1.5 text-rose-600 dark:text-rose-400">
-            <span className="h-2.5 w-2.5 rounded-sm bg-rose-500" />
+          <div className="flex items-center gap-1.5 text-danger">
+            <span className="h-2.5 w-2.5 rounded-sm bg-[#B44242]" />
             <span>Saídas</span>
           </div>
         </div>
@@ -92,7 +84,7 @@ export function FinancialFlowChart({
           return (
             <div key={idx} className="group flex flex-col items-center h-full justify-end">
               {/* Tooltip on group hover */}
-              <div className="opacity-0 group-hover:opacity-100 transition-opacity mb-2 text-center text-[10px] font-bold text-fg-muted whitespace-nowrap">
+              <div className="opacity-0 group-hover:opacity-100 transition-opacity mb-2 text-center text-[10px] font-bold text-fg-muted whitespace-nowrap tabular-nums">
                 Saldo: {monthBalance >= 0 ? `+${brl(monthBalance, false)}` : `-${brl(Math.abs(monthBalance), false)}`}
               </div>
 
@@ -100,13 +92,13 @@ export function FinancialFlowChart({
               <div className="flex items-end gap-1 sm:gap-1.5 w-full max-w-[38px] sm:max-w-[44px] h-38">
                 {/* Inflow Bar */}
                 <div
-                  className="flex-1 rounded-t-2 bg-emerald-500/90 transition-all duration-300 group-hover:brightness-110 group-hover:scale-y-[1.02] origin-bottom shadow-xs relative cursor-pointer"
+                  className="flex-1 rounded-t-sm bg-[#2E7D5B] transition-all duration-300 group-hover:brightness-110 group-hover:scale-y-[1.02] origin-bottom shadow-xs relative cursor-pointer"
                   style={{ height: `${inPercent}%` }}
                   title={`Entradas: ${brl(item.inflow, false)}`}
                 />
                 {/* Outflow Bar */}
                 <div
-                  className="flex-1 rounded-t-2 bg-rose-500/80 transition-all duration-300 group-hover:brightness-110 group-hover:scale-y-[1.02] origin-bottom shadow-xs cursor-pointer"
+                  className="flex-1 rounded-t-sm bg-[#B44242] transition-all duration-300 group-hover:brightness-110 group-hover:scale-y-[1.02] origin-bottom shadow-xs cursor-pointer"
                   style={{ height: `${outPercent}%` }}
                   title={`Saídas: ${brl(item.outflow, false)}`}
                 />

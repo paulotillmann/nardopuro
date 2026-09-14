@@ -59,6 +59,9 @@ export const produtos = pgTable('produtos', {
   // Estoque
   estoqueAtual: numeric('estoque_atual', { precision: 15, scale: 3 }).default('0'),
   estoqueMinimo: numeric('estoque_minimo', { precision: 15, scale: 3 }).default('0'),
+  estoqueCompra: numeric('estoque_compra', { precision: 15, scale: 3 }).default('0'),
+  estoqueFarmacia: numeric('estoque_farmacia', { precision: 15, scale: 3 }).default('0'),
+  estoqueTester: numeric('estoque_tester', { precision: 15, scale: 3 }).default('0'),
   localizacao: text('localizacao'),
 
   // Comercial

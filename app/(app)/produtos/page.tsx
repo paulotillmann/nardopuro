@@ -5,8 +5,11 @@ import {
   Package,
   Plus,
   ArrowLeft,
-  AlertTriangle,
   DollarSign,
+  Coins,
+  Boxes,
+  TrendingUp,
+  ShoppingCart,
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
@@ -34,7 +37,14 @@ export default function ProdutosPage() {
   const [categories, setCategories] = React.useState<CategoriaProduto[]>([]);
   const [fornecedores, setFornecedores] = React.useState<Fornecedor[]>([]);
   const [kpis, setKpis] = React.useState<ProdutoKPIs>({
-    total: 0, ativos: 0, inativos: 0, valorEstoque: 0, abaixoMinimo: 0,
+    total: 0,
+    ativos: 0,
+    inativos: 0,
+    valorEstoque: 0,
+    valorEstoqueVenda: 0,
+    qtdeTotalEstoque: 0,
+    qtdeTotalComprados: 0,
+    mediaMargemLucro: 0,
   });
   const [isLoading, setIsLoading] = React.useState(true);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
@@ -126,23 +136,22 @@ export default function ProdutosPage() {
   };
 
   return (
-    <div className="space-y-4 sm:space-y-4.5 animate-in fade-in duration-300">
-
+    <div className="space-y-5 animate-in fade-in duration-300">
       {/* Page Header */}
       <PageHeader
         title={
           viewMode === 'create' ? 'Novo Produto'
           : viewMode === 'edit' ? 'Editar Produto'
-          : 'Produtos & Serviços'
+          : 'Produtos'
         }
         subtitle={
-          viewMode === 'create' ? 'Cadastramento completo de novo produto ou serviço'
+          viewMode === 'create' ? 'Cadastramento completo de novo produto'
           : viewMode === 'edit' ? `Edição de ${editingProduct?.descricao}`
-          : 'Catálogo de peças, periféricos, serviços e tabela de precificação'
+          : 'Catálogo de peças, periféricos e tabela de precificação'
         }
         icon={Package}
         badge={viewMode === 'create' ? 'Inclusão' : viewMode === 'edit' ? 'Edição' : 'Catálogo'}
-        badgeVariant="accent"
+        badgeVariant="gold"
         breadcrumbs={
           viewMode === 'list'
             ? [{ label: 'Início', href: '/dashboard' }, { label: 'Cadastros' }, { label: 'Produtos' }]
@@ -150,12 +159,11 @@ export default function ProdutosPage() {
         }
         actions={
           viewMode === 'list' ? (
-            <Button onClick={handleOpenCreate} className="gap-2 cursor-pointer">
+            <Button variant="primary" onClick={handleOpenCreate} className="gap-2">
               <Plus size={16} /><span>Cadastrar Produto</span>
             </Button>
           ) : (
-            <Button variant="outline" onClick={() => { setViewMode('list'); setEditingProduct(null); }}
-              className="gap-2 cursor-pointer text-fg-secondary">
+            <Button variant="outline" onClick={() => { setViewMode('list'); setEditingProduct(null); }} className="gap-2">
               <ArrowLeft size={16} /><span>Voltar à Lista</span>
             </Button>
           )
@@ -163,56 +171,97 @@ export default function ProdutosPage() {
       />
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {/* Card 1: Quantidade Total de Produtos Comprados */}
+        <div className="rounded-xl border border-border/80 bg-surface py-3 px-4 sm:py-3.5 sm:px-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Itens Cadastrados</span>
-            <Package size={16} className="text-fg-muted" />
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider leading-none">Qtd. Total Comprada</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20">
+              <ShoppingCart size={14} />
+            </div>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">
-              {isLoading ? '...' : kpis.total}
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
+              {isLoading ? '...' : Number((kpis.qtdeTotalComprados ?? 0).toFixed(0)).toLocaleString('pt-BR')}
             </span>
-            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-              {kpis.ativos} ativos
+            <span className="text-[11px] font-medium text-fg-muted leading-none">
+              unidades compradas
             </span>
           </div>
         </div>
 
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+        {/* Card 2: Quantidade Total Atual em Estoque */}
+        <div className="rounded-xl border border-border/80 bg-surface py-3 px-4 sm:py-3.5 sm:px-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Valor Total em Estoque</span>
-            <DollarSign size={16} className="text-fg-muted" />
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider leading-none">Qtd. Estoque Atual</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20">
+              <Boxes size={14} />
+            </div>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
+              {isLoading ? '...' : Number(kpis.qtdeTotalEstoque.toFixed(0)).toLocaleString('pt-BR')}
+            </span>
+            <span className="text-[11px] font-medium text-fg-muted leading-none">
+              unidades em estoque
+            </span>
+          </div>
+        </div>
+
+        {/* Card 3: Valor Total em Estoque (Preço de Custo) */}
+        <div className="rounded-xl border border-border/80 bg-surface py-3 px-4 sm:py-3.5 sm:px-4 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider leading-none">Valor Estoque (Custo)</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20">
+              <Coins size={14} />
+            </div>
+          </div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
               {isLoading ? '...' : formatCurrencyBRL(kpis.valorEstoque)}
             </span>
-            <span className="text-[11px] font-semibold text-fg-muted">custo de reposição</span>
+            <span className="text-[11px] font-medium text-fg-muted leading-none">preço de custo</span>
           </div>
         </div>
 
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+        {/* Card 4: Valor Total em Estoque (Preço de Venda) */}
+        <div className="rounded-xl border border-border/80 bg-surface py-3 px-4 sm:py-3.5 sm:px-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Itens Abaixo do Mínimo</span>
-            <AlertTriangle size={16} className="text-fg-muted" />
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider leading-none">Valor Estoque (Venda)</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20">
+              <DollarSign size={14} />
+            </div>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className={`font-display text-tgph-6 font-bold ${kpis.abaixoMinimo > 0 ? 'text-amber-600' : 'text-fg-primary'}`}>
-              {isLoading ? '...' : `${kpis.abaixoMinimo} ${kpis.abaixoMinimo === 1 ? 'item' : 'itens'}`}
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
+              {isLoading ? '...' : formatCurrencyBRL(kpis.valorEstoqueVenda)}
             </span>
-            {kpis.abaixoMinimo > 0 && (
-              <span className="text-[11px] font-semibold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full">
-                Reposição urgente
-              </span>
-            )}
+            <span className="text-[11px] font-medium text-fg-muted leading-none">preço de venda</span>
+          </div>
+        </div>
+
+        {/* Card 5: Média de Margem de Lucro (%) */}
+        <div className="rounded-xl border border-border/80 bg-surface py-3 px-4 sm:py-3.5 sm:px-4 shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider leading-none">Média Margem de Lucro</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20">
+              <TrendingUp size={14} />
+            </div>
+          </div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
+              {isLoading ? '...' : `${kpis.mediaMargemLucro.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}%`}
+            </span>
+            <span className="text-[11px] font-semibold text-[#2E7D5B] bg-[#2E7D5B]/10 px-2 py-0.5 rounded-full border border-[#2E7D5B]/20 leading-none">
+              lucratividade média
+            </span>
           </div>
         </div>
       </div>
 
       {/* Main Content Area */}
       {viewMode === 'list' ? (
-        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1 min-h-[500px]">
+        <div className="rounded-xl border border-border/80 bg-surface p-5 sm:p-6 shadow-xs min-h-[500px]">
           <ProductTable
             products={products}
             categories={categories}
@@ -225,7 +274,7 @@ export default function ProdutosPage() {
           />
         </div>
       ) : (
-        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1">
+        <div className="rounded-xl border border-border/80 bg-surface p-5 sm:p-6 shadow-xs">
           <ProductForm
             initialData={editingProduct}
             categories={categories}

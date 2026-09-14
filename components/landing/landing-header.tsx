@@ -25,15 +25,15 @@ export function LandingHeader({ whatsappUrl }: LandingHeaderProps) {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-[#030712]/80 backdrop-blur-xl border-b border-cyan-500/10 transition-all">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-        {/* Logo oficial + TI INFORMÁTICA */}
+        {/* Logo oficial + NARDO PURO */}
         <Link
           href="#home"
           className="flex items-center gap-3.5 group cursor-pointer focus:outline-none"
         >
           <div className="relative w-[50px] h-[50px]">
             <Image
-              src="/img/logo_tiinformatica.png"
-              alt="TI Informática Logo"
+              src="/img/logomarcar_oficial.png"
+              alt="Nardo Puro Logo"
               width={50}
               height={50}
               className="object-contain w-full h-full"
@@ -42,7 +42,7 @@ export function LandingHeader({ whatsappUrl }: LandingHeaderProps) {
           </div>
           <div className="flex flex-col">
             <span className="font-tight font-extrabold text-lg sm:text-xl tracking-wider text-white group-hover:text-cyan-300 transition-colors">
-              TI INFORMÁTICA
+              NARDO PURO
             </span>
           </div>
         </Link>

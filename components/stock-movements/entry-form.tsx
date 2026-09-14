@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { formatCurrencyBRL, maskCurrency, parseCurrencyInput } from '@/lib/utils/masks-and-validators';
+import { Button } from '@/components/ui/button';
 import type { Produto } from '@/db/schema/produtos';
 import type { Fornecedor } from '@/db/schema/fornecedores';
 import type { EntradaEstoqueFormData, TipoEntrada } from './types';
@@ -137,15 +138,24 @@ export function EntryForm({ products, fornecedores, onSave, onCancel }: EntryFor
           </div>
         </div>
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <button type="button" onClick={onCancel} disabled={isSubmitting}
-            className="inline-flex items-center gap-1.5 rounded-3 border border-border bg-surface px-4 py-2 text-xs font-semibold text-fg-secondary hover:bg-brand-100 transition-colors cursor-pointer">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onCancel}
+            disabled={isSubmitting}
+          >
             <ArrowLeft size={14} /><span>Cancelar</span>
-          </button>
-          <button type="submit" disabled={isSubmitting}
-            className="relative group inline-flex items-center gap-1.5 rounded-3 bg-gradient-to-r from-[#0a0f1d] via-[#111827] to-[#0a0f1d] py-2 px-5 text-xs font-bold text-white border border-slate-800 shadow-md shadow-slate-950/20 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.2)] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50">
+          </Button>
+          <Button
+            type="submit"
+            variant="primary"
+            size="sm"
+            disabled={isSubmitting}
+          >
             <Save size={14} />
             <span>{isSubmitting ? 'Gravando...' : 'Registrar Entrada'}</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -289,15 +299,22 @@ export function EntryForm({ products, fornecedores, onSave, onCancel }: EntryFor
 
       {/* Bottom Actions */}
       <div className="flex items-center justify-end gap-2.5 pt-2">
-        <button type="button" onClick={onCancel} disabled={isSubmitting}
-          className="rounded-3 border border-border bg-surface px-5 py-2 text-xs font-semibold text-fg-secondary hover:bg-brand-100 transition-colors cursor-pointer">
+        <Button
+          type="button"
+          variant="outline"
+          onClick={onCancel}
+          disabled={isSubmitting}
+        >
           Cancelar
-        </button>
-        <button type="submit" disabled={isSubmitting}
-          className="relative group inline-flex items-center gap-1.5 rounded-3 bg-gradient-to-r from-[#0a0f1d] via-[#111827] to-[#0a0f1d] py-2 px-6 text-xs font-bold text-white border border-slate-800 shadow-md shadow-slate-950/20 hover:border-emerald-500/50 hover:shadow-[0_0_20px_rgba(16,185,129,0.2)] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50">
+        </Button>
+        <Button
+          type="submit"
+          variant="primary"
+          disabled={isSubmitting}
+        >
           <Save size={14} />
           <span>{isSubmitting ? 'Gravando Entrada...' : 'Confirmar Entrada no Estoque'}</span>
-        </button>
+        </Button>
       </div>
     </form>
   );

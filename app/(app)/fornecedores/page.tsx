@@ -129,8 +129,7 @@ export default function FornecedoresPage() {
   const activePercent = kpis.total > 0 ? ((kpis.ativos / kpis.total) * 100).toFixed(1) : '100.0';
 
   return (
-    <div className="space-y-4 sm:space-y-4.5 animate-in fade-in duration-300">
-      
+    <div className="space-y-5 animate-in fade-in duration-300">
       {/* 1. Page Header com adaptação dinâmica */}
       <PageHeader
         title={
@@ -150,12 +149,12 @@ export default function FornecedoresPage() {
         icon={Truck}
         badge={
           viewMode === 'create'
-            ? 'Inclusão Cadastral'
+            ? 'Inclusão'
             : viewMode === 'edit'
-            ? 'Edição Cadastral'
-            : 'Base de Fornecedores'
+            ? 'Edição'
+            : 'Parceiros'
         }
-        badgeVariant="accent"
+        badgeVariant="gold"
         breadcrumbs={
           viewMode === 'list'
             ? [
@@ -172,7 +171,7 @@ export default function FornecedoresPage() {
         }
         actions={
           viewMode === 'list' ? (
-            <Button onClick={handleOpenCreate} className="gap-2 cursor-pointer">
+            <Button variant="primary" onClick={handleOpenCreate} className="gap-2">
               <Plus size={16} />
               <span>Novo Fornecedor</span>
             </Button>
@@ -183,7 +182,7 @@ export default function FornecedoresPage() {
                 setViewMode('list');
                 setEditingSupplier(null);
               }}
-              className="gap-2 cursor-pointer text-fg-secondary"
+              className="gap-2"
             >
               <ArrowLeft size={16} />
               <span>Voltar à Lista</span>
@@ -192,60 +191,66 @@ export default function FornecedoresPage() {
         }
       />
 
-      {/* 2. Summary KPI Cards (Exibidos em todos os modos) */}
+      {/* 2. Summary KPI Cards */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         {/* Total de Fornecedores */}
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+        <div className="rounded-xl border border-border/80 bg-surface py-3 px-4 sm:py-3.5 sm:px-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Total de Fornecedores</span>
-            <Truck size={16} className="text-fg-muted" />
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider leading-none">Total de Fornecedores</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20">
+              <Truck size={14} />
+            </div>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
               {isLoading ? '...' : kpis.total}
             </span>
-            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-semibold text-[#2E7D5B] bg-[#2E7D5B]/10 px-2 py-0.5 rounded-full border border-[#2E7D5B]/20 leading-none">
               {kpis.ativos} ativos
             </span>
           </div>
         </div>
 
         {/* Limite Global Concedido */}
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+        <div className="rounded-xl border border-border/80 bg-surface py-3 px-4 sm:py-3.5 sm:px-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Limite de Crédito Total</span>
-            <CreditCard size={16} className="text-fg-muted" />
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider leading-none">Limite de Crédito Total</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20">
+              <CreditCard size={14} />
+            </div>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
               {isLoading ? '...' : formatCurrencyBRL(kpis.limiteTotal)}
             </span>
-            <span className="text-[11px] font-semibold text-fg-muted">
+            <span className="text-[11px] font-medium text-fg-muted leading-none">
               em crédito ativo
             </span>
           </div>
         </div>
 
         {/* Fornecedores Ativos */}
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+        <div className="rounded-xl border border-border/80 bg-surface py-3 px-4 sm:py-3.5 sm:px-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Fornecedores Ativos</span>
-            <ShieldCheck size={16} className="text-fg-muted" />
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider leading-none">Fornecedores Ativos</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2E7D5B]/10 text-[#2E7D5B] border border-[#2E7D5B]/20">
+              <ShieldCheck size={14} />
+            </div>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
               {isLoading ? '...' : `${activePercent}%`}
             </span>
-            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-              {kpis.inativos === 0 ? '100% Saudável' : `${kpis.inativos} inativo(s)`}
+            <span className="text-[11px] font-semibold text-[#2E7D5B] bg-[#2E7D5B]/10 px-2 py-0.5 rounded-full border border-[#2E7D5B]/20 leading-none">
+              {kpis.inativos === 0 ? '100% Ativo' : `${kpis.inativos} inativo(s)`}
             </span>
           </div>
         </div>
       </div>
 
-      {/* 3. Área Principal de Conteúdo: Grid ou Formulário */}
+      {/* 3. Main Content Area */}
       {viewMode === 'list' ? (
-        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1 min-h-[500px]">
+        <div className="rounded-xl border border-border/80 bg-surface p-5 sm:p-6 shadow-xs min-h-[500px]">
           <SupplierTable
             suppliers={suppliers}
             isLoading={isLoading}
@@ -257,7 +262,7 @@ export default function FornecedoresPage() {
           />
         </div>
       ) : (
-        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1">
+        <div className="rounded-xl border border-border/80 bg-surface p-5 sm:p-6 shadow-xs">
           <SupplierForm
             initialData={editingSupplier}
             onSave={handleSaveSupplier}
@@ -269,7 +274,7 @@ export default function FornecedoresPage() {
         </div>
       )}
 
-      {/* 4. Modal de Confirmação de Inativação / Reativação */}
+      {/* 4. Modal de Inativação / Reativação */}
       <InactivateSupplierModal
         isOpen={isInactivateModalOpen}
         fornecedor={inactivatingSupplier}
@@ -279,7 +284,6 @@ export default function FornecedoresPage() {
         }}
         onConfirm={handleConfirmInactivate}
       />
-
     </div>
   );
 }

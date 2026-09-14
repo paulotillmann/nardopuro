@@ -51,7 +51,7 @@ const NavigationMenuItem = React.forwardRef<
 NavigationMenuItem.displayName = NavigationMenuPrimitive.Item.displayName;
 
 const navigationMenuTriggerStyle = cva(
-  'group inline-flex h-9 w-max items-center justify-center rounded-3 px-3 py-1.5 text-tgph-2 font-medium transition-all duration-150 outline-none hover:bg-brand-100 hover:text-fg-primary focus:bg-brand-100 focus:text-fg-primary disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-[#dfdfdf] data-[state=open]:text-[#0f172a] dark:data-[state=open]:bg-[#0f172a] dark:data-[state=open]:text-[#f8fafc] data-[active]:bg-[#dfdfdf] data-[active]:text-[#0f172a] dark:data-[active]:bg-[#0f172a] dark:data-[active]:text-[#f8fafc]',
+  'group inline-flex h-9 w-max items-center justify-center rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all duration-150 outline-none text-[#D3CEC3] hover:bg-[#1A1612] hover:text-[#F8F5EE] focus:bg-[#1A1612] focus:text-[#F8F5EE] disabled:pointer-events-none disabled:opacity-50 data-[state=open]:bg-[#1A1612] data-[state=open]:text-brand-gold-300 data-[active]:bg-brand-gold-500/15 data-[active]:text-brand-gold-300',
 );
 
 const NavigationMenuTrigger = React.forwardRef<
@@ -65,7 +65,7 @@ const NavigationMenuTrigger = React.forwardRef<
   >
     {children}
     <ChevronDown
-      className="relative top-[1px] h-3.5 w-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180 text-fg-muted group-data-[state=open]:text-[#0f172a] dark:group-data-[state=open]:text-[#f8fafc]"
+      className="relative top-[1px] h-3.5 w-3.5 transition-transform duration-200 group-data-[state=open]:rotate-180 text-brand-gold-400/80 group-data-[state=open]:text-brand-gold-300 group-hover:text-brand-gold-300"
       aria-hidden="true"
     />
   </NavigationMenuPrimitive.Trigger>
@@ -79,7 +79,7 @@ const NavigationMenuContent = React.forwardRef<
   <NavigationMenuPrimitive.Content
     ref={ref}
     className={cn(
-      'absolute top-full left-0 mt-2 w-auto overflow-hidden rounded-5 border border-border bg-surface text-fg-primary shadow-3 duration-200 z-50 animate-in fade-in zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=closed]:zoom-out-95',
+      'absolute top-full left-0 mt-2 w-auto overflow-hidden rounded-xl border border-[#2A2723] bg-[#0D0C0A] text-[#F8F5EE] shadow-2xl backdrop-blur-xl duration-200 z-50 animate-in fade-in zoom-in-95 data-[state=closed]:animate-out data-[state=closed]:fade-out data-[state=closed]:zoom-out-95',
       className,
     )}
     {...props}
@@ -96,7 +96,7 @@ const NavigationMenuViewport = React.forwardRef<
   <div className={cn('absolute left-0 top-full flex justify-center')}>
     <NavigationMenuPrimitive.Viewport
       className={cn(
-        'origin-top-center relative mt-2.5 h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-5 border border-border bg-surface text-fg-primary shadow-3 duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-90 md:w-[var(--radix-navigation-menu-viewport-width)]',
+        'origin-top-center relative mt-2.5 h-[var(--radix-navigation-menu-viewport-height)] w-full overflow-hidden rounded-xl border border-[#2A2723] bg-[#0D0C0A] text-[#F8F5EE] shadow-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-90 md:w-[var(--radix-navigation-menu-viewport-width)]',
         className,
       )}
       ref={ref}
@@ -119,7 +119,7 @@ const NavigationMenuIndicator = React.forwardRef<
     )}
     {...props}
   >
-    <div className="relative top-[60%] h-2 w-2 rotate-45 rounded-tl-sm bg-border shadow-md" />
+    <div className="relative top-[60%] h-2 w-2 rotate-45 rounded-tl-sm bg-[#2A2723] shadow-md" />
   </NavigationMenuPrimitive.Indicator>
 ));
 NavigationMenuIndicator.displayName =

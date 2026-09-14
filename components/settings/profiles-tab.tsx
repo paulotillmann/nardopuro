@@ -186,7 +186,7 @@ export function ProfilesTab() {
       if (res.success) {
         setFeedback({
           type: 'success',
-          message: `Permissões do perfil "${activeProfile.nome}" salvas no Supabase com sucesso.`,
+          message: `Permissões do perfil "${activeProfile.nome}" salvas com sucesso.`,
         });
         // Atualiza a contagem no estado de profiles
         setProfiles((prev) =>
@@ -372,7 +372,7 @@ export function ProfilesTab() {
               </span>
             </div>
             <p className="text-tgph-1 text-fg-muted mt-0.5">
-              Gerencie permissões de acesso por perfil, vinculadas diretamente às tabelas do Supabase (<code>perfis_acesso</code>, <code>modulos_sistema</code>, <code>telas_sistema</code>, <code>perfil_permissoes</code>).
+              Gerencie perfis de acesso, permissões e concessão de módulos e telas do sistema.
             </p>
           </div>
         </div>
@@ -542,7 +542,7 @@ export function ProfilesTab() {
                 className="relative group inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0a0f1d] via-[#111827] to-[#0a0f1d] py-2 px-4 text-xs font-semibold text-white border border-slate-800 shadow-md shadow-slate-950/20 hover:border-sky-500/50 hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50"
               >
                 <Save size={14} className={cn(isSaving && 'animate-spin')} />
-                <span>{isSaving ? 'Gravando no Supabase...' : 'Salvar Alterações'}</span>
+                <span>{isSaving ? 'Salvando...' : 'Salvar Alterações'}</span>
               </button>
             </div>
           </div>
@@ -629,7 +629,6 @@ export function ProfilesTab() {
                                 checked={isChecked}
                                 disabled={isDisabled}
                                 onChange={() => handleToggleTela(tela.id)}
-                                className="h-3.5 w-3.5 rounded border-border text-accent-9 focus:ring-accent-9 shrink-0 cursor-pointer disabled:cursor-not-allowed"
                               />
                               <div className="min-w-0">
                                 <span className="font-semibold text-[9pt] text-fg-primary block truncate">
@@ -736,7 +735,7 @@ export function ProfilesTab() {
                   disabled={isSubmittingModal || !newProfileName.trim()}
                   className="rounded-3 bg-accent-9 px-4 py-1.5 text-xs font-bold text-white shadow hover:bg-accent-10 transition-colors disabled:opacity-50"
                 >
-                  {isSubmittingModal ? 'Criando no Supabase...' : 'Criar Perfil'}
+                  {isSubmittingModal ? 'Criando...' : 'Criar Perfil'}
                 </button>
               </div>
             </form>
@@ -796,7 +795,6 @@ export function ProfilesTab() {
                   id="profile-ativo-toggle"
                   checked={editProfileAtivo}
                   onChange={(e) => setEditProfileAtivo(e.target.checked)}
-                  className="h-4 w-4 rounded border-border text-accent-9 focus:ring-accent-9 cursor-pointer"
                 />
                 <label htmlFor="profile-ativo-toggle" className="text-xs font-semibold text-fg-primary cursor-pointer select-none">
                   Perfil Ativo no Sistema

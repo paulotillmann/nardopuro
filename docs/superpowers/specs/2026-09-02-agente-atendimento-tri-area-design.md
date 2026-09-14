@@ -1,7 +1,7 @@
 # Agente de Atendimento — ampliacao para Vendas, Financeiro e Suporte Tecnico
 
 **Data:** 2026-09-02
-**Workflow n8n:** `wRWRoRYab82Y9464` — *TIinformatica - Agente de Atendimento OS* (n8n.technocode.site)
+**Workflow n8n:** `wRWRoRYab82Y9464` — *Nardo Puro - Agente de Atendimento OS* (n8n.technocode.site)
 **Branch:** `feat/notificacao-whatsapp-nova-os`
 
 ## Objetivo
@@ -23,7 +23,7 @@ precisa com as proprias palavras e o agente classifica.
 | Notificacao WhatsApp | Todos, como hoje | Edge Function so ganha rotulos novos |
 | Deduplicacao de OS | So no tecnico | Vendas e financeiro sempre abrem registro novo |
 | Escopo do financeiro | So registra e encaminha | Agente nao consulta valores nem envia documentos |
-| Nome da empresa | "TI Centro Tecnologico" | Substitui "TI Informatica" em todas as falas |
+| Nome da empresa | "TI Centro Tecnologico" | Substitui "Nardo Puro" em todas as falas |
 | Tom | Formal **so na abertura** | Da segunda mensagem em diante o estilo informal atual permanece |
 
 Fora de escopo: o modulo CRM em `app/(app)/crm/` nao e tocado.
@@ -279,7 +279,7 @@ O restante do texto (numero da OS, assunto, prioridade) permanece.
 rodar `publish_workflow` e conferir que `versionId == activeVersionId` — sem
 isso o webhook de producao continua servindo a versao antiga.
 
-Todos os nos `evolutionApi` usam e continuam usando `instanceName: "ti informatica"`.
+Todos os nos `evolutionApi` usam e continuam usando `instanceName: "nardo puro"`.
 
 ## Ordem de execucao
 
@@ -304,7 +304,7 @@ Tres conversas reais pelo WhatsApp, uma por frente:
 | "a internet caiu de novo" | OS tecnica; se ja houver uma OS tecnica aberta com o mesmo sintoma, o agente avisa em vez de duplicar |
 
 Em cada caso, conferir: (a) a linha gravada em `ordens_servico`; (b) o aviso
-chegando pela instancia `ti informatica`; (c) a saudacao correta para o horario;
+chegando pela instancia `nardo puro`; (c) a saudacao correta para o horario;
 (d) o card renderizando o rotulo novo no Kanban.
 
 Regressao a garantir: um segundo chamado tecnico identico continua sendo

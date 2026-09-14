@@ -5,7 +5,7 @@ import type { VendaComItens } from '@/components/vendas/types';
  */
 export function generateVendaPdf(venda: VendaComItens) {
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
-  const logoUrl = `${origin}/img/logo_tiinformatica.png`;
+  const logoUrl = `${origin}/img/logomarcar_oficial.png`;
 
   const formatCurrency = (val: string | number | null | undefined) => {
     const num = parseFloat(String(val || '0'));
@@ -119,7 +119,7 @@ export function generateVendaPdf(venda: VendaComItens) {
     <html lang="pt-BR">
     <head>
       <meta charset="UTF-8">
-      <title>Pedido #${numeroPadded} — T.I INFORMÁTICA</title>
+      <title>Pedido #${numeroPadded} — NARDO PURO</title>
       <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -473,10 +473,10 @@ export function generateVendaPdf(venda: VendaComItens) {
           <td class="empresa-td">
             <div class="empresa-flex">
               <div class="logo-box">
-                <img src="${logoUrl}" alt="TI Informática" />
+                <img src="${logoUrl}" alt="Nardo Puro" />
               </div>
               <div class="empresa-text">
-                <div class="empresa-nome">T.I INFORMATICA</div>
+                <div class="empresa-nome">NARDO PURO</div>
                 <div class="empresa-doc">CNPJ: 14.133.397/0001-02 - INSC.ESTADUAL: 001.823347-0090</div>
                 <div class="empresa-end">RUA PAULINO ABDALA115 - BOSQUE</div>
                 <div class="empresa-end">ARAGUARI-MG - Cep 38440-000</div>
@@ -631,7 +631,7 @@ export function generateVendaPdf(venda: VendaComItens) {
         </div>
         <div class="ass-block">
           <div class="ass-line"></div>
-          <div class="ass-lbl">T.I INFORMÁTICA</div>
+          <div class="ass-lbl">NARDO PURO</div>
         </div>
       </div>
 

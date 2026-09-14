@@ -6,8 +6,9 @@ import { contasReceber } from '@/db/schema/contas-receber';
 import { contasPagar } from '@/db/schema/contas-pagar';
 import { produtos, categoriasProduto } from '@/db/schema/produtos';
 import { users } from '@/db/schema/auth';
+import { vendedores } from '@/db/schema/vendedores';
 import { eq, and, ne, gte, lte, sql, desc, inArray } from 'drizzle-orm';
-import { MONTH_NAMES_SHORT, MONTH_NAMES_FULL } from '@/lib/dashboard-mock-data';
+import { MONTH_NAMES_SHORT, MONTH_NAMES_FULL } from '@/lib/constants/date';
 
 export type DashboardPreset = 'today' | '7d' | 'current_month' | 'year' | null;
 
@@ -79,6 +80,8 @@ export interface DashboardSellerRank {
   initials: string;
   salesTotal: number;
   salesCount: number;
+  /** Percentual vindo do cadastro do vendedor; 0 quando não há vendedor vinculado. */
+  comissaoPercentual: number;
   commission: number;
   avatarColor: string;
 }
@@ -132,6 +135,7 @@ export interface DashboardDataResult {
     netBalance: number;
   };
   topProducts: DashboardProductRank[];
+  totalRegisteredProducts: number;
   recentSales: DashboardRecentSale[];
   criticalAlerts: DashboardAlertItem[];
   salesTeam: DashboardSellerRank[];
@@ -340,7 +344,9 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
       contasPagarGeral,
       contasPagarProx7Dias,
       produtosEstoqueCritico,
+      produtosTotalCount,
       usersList,
+      vendedoresList,
     ] = await Promise.all([
       // Contas a Receber do período (vencimento no período)
       db
@@ -444,6 +450,12 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
         )
         .limit(5),
 
+      // Contagem total de produtos cadastrados ativos
+      db
+        .select({ count: sql<number>`count(*)` })
+        .from(produtos)
+        .where(eq(produtos.ativo, true)),
+
       // Lista de usuários para mapeamento de vendedores
       db
         .select({
@@ -453,7 +465,18 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
         })
         .from(users)
         .limit(20),
+
+      // Cadastro de vendedores — fonte do percentual de comissão de cada um
+      db
+        .select({
+          id: vendedores.id,
+          nome: vendedores.nome,
+          comissaoPercentual: vendedores.comissaoPercentual,
+        })
+        .from(vendedores),
     ]);
+
+    const totalRegisteredProducts = Number(produtosTotalCount[0]?.count || 0);
 
     // ── 3. Cálculos de KPIs de Faturamento e Vendas ─────────────────────────────
     const currentRevenue = currentSales.reduce((acc, v) => acc + parseFloat(v.valorTotal || '0'), 0);
@@ -622,14 +645,10 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
         },
       ];
     } else {
-      categoryItems = [
-        { id: 'cat-0', name: 'Desktops & Servidores', value: 0, color: CATEGORY_COLORS[0], percentage: 0 },
-        { id: 'cat-1', name: 'Peças & Upgrades', value: 0, color: CATEGORY_COLORS[1], percentage: 0 },
-        { id: 'cat-2', name: 'Nobreaks & Energia', value: 0, color: CATEGORY_COLORS[2], percentage: 0 },
-      ];
+      categoryItems = [];
     }
 
-    const leadingCategory = categoryItems[0]?.name || 'Diversos';
+    const leadingCategory = categoryItems[0]?.name || '-';
 
     // ── 7. Gráfico de Fluxo Financeiro (Contas a Receber vs Contas a Pagar) ──────
     const currentYearNum = params.year || now.getFullYear();
@@ -767,6 +786,14 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
     });
 
     // ── 10. Desempenho dos Vendedores (Equipe Comercial) ────────────────────────
+
+    // Percentual de comissão de cada vendedor, vindo do cadastro (/vendedores).
+    // Venda sem vendedor vinculado não tem cadastro e portanto não gera comissão.
+    const comissaoPorVendedor = new Map<string, number>();
+    for (const v of vendedoresList) {
+      comissaoPorVendedor.set(v.id, parseFloat(v.comissaoPercentual || '0'));
+    }
+
     const sellerMap = new Map<
       string,
       {
@@ -802,6 +829,8 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
           .map((n) => n[0].toUpperCase())
           .join('');
 
+        const comissaoPercentual = comissaoPorVendedor.get(s.id) ?? 0;
+
         return {
           id: s.id,
           name: s.name,
@@ -809,7 +838,8 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
           initials: initials || 'VD',
           salesTotal: Math.round(s.salesTotal),
           salesCount: s.salesCount,
-          commission: Math.round(s.salesTotal * 0.03), // 3% padrão
+          comissaoPercentual,
+          commission: Math.round(s.salesTotal * (comissaoPercentual / 100)),
           avatarColor: SELLER_COLORS[idx % SELLER_COLORS.length],
         };
       });
@@ -874,13 +904,13 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
           value: Math.round(receivableTotal),
           trend: 0,
           next7Days: Math.round(receivableNext7Days),
-          sparkline: [receivableTotal * 0.7, receivableTotal * 0.85, receivableTotal],
+          sparkline: receivableTotal > 0 ? [receivableTotal * 0.7, receivableTotal * 0.85, receivableTotal] : [0, 0, 0, 0],
         },
         payable: {
           value: Math.round(payableTotal),
           trend: 0,
           next7Days: Math.round(payableNext7Days),
-          sparkline: [payableTotal * 0.6, payableTotal * 0.8, payableTotal],
+          sparkline: payableTotal > 0 ? [payableTotal * 0.6, payableTotal * 0.8, payableTotal] : [0, 0, 0, 0],
         },
       },
       salesEvolution: {
@@ -904,6 +934,7 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
         netBalance: Math.round(netBalance),
       },
       topProducts,
+      totalRegisteredProducts,
       recentSales,
       criticalAlerts,
       salesTeam,
@@ -921,7 +952,7 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
         payable: { value: 0, trend: 0, next7Days: 0, sparkline: [0, 0, 0, 0] },
       },
       salesEvolution: {
-        points: [{ date: 'Período', revenue: 0, orders: 0 }],
+        points: [],
         totalRevenue: 0,
         totalOrders: 0,
         avgTicket: 0,
@@ -932,7 +963,7 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
       categoryDistribution: {
         categories: [],
         total: 0,
-        leadingCategory: 'Sem dados',
+        leadingCategory: '-',
       },
       financialFlow: {
         points: [],
@@ -941,6 +972,7 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
         netBalance: 0,
       },
       topProducts: [],
+      totalRegisteredProducts: 0,
       recentSales: [],
       criticalAlerts: [],
       salesTeam: [],

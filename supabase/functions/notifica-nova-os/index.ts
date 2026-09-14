@@ -119,7 +119,7 @@ function montaMensagem(os: OsPayload): string {
 
   l.push(REGUA);
   l.push(`🕒 _Registrada em ${formataData(os.created_at)}_`);
-  l.push('🤖 _TIinformatica — aviso automático_');
+  l.push('🤖 _Nardo Puro — aviso automático_');
 
   return l.join('\n');
 }

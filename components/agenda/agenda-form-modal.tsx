@@ -367,7 +367,6 @@ export function AgendaFormModal({
               type="checkbox"
               checked={concluido}
               onChange={(e) => setConcluido(e.target.checked)}
-              className="h-3.5 w-3.5 cursor-pointer accent-accent-9"
             />
             Marcar como concluído
           </label>

@@ -112,8 +112,8 @@ function MobileLoginContent() {
             <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#00e5ff] to-[#0284c7] opacity-20 dark:opacity-30 blur-md group-hover:opacity-40 transition duration-500" />
             <div className="relative flex h-20 w-20 items-center justify-center rounded-2xl bg-white dark:bg-[#0a0f1d] border border-slate-200 dark:border-sky-500/30 shadow-lg p-2.5">
               <Image
-                src="/img/logo_tiinformatica.png"
-                alt="Logo TIinformatica"
+                src="/img/logomarcar_oficial.png"
+                alt="Logo Nardo Puro"
                 width={64}
                 height={64}
                 priority
@@ -123,7 +123,7 @@ function MobileLoginContent() {
           </div>
 
           <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-1">
-            TI<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00e5ff] via-[#38bdf8] to-[#0284c7]">informatica</span>
+            Nardo <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00e5ff] via-[#38bdf8] to-[#0284c7]">Puro</span>
           </h1>
           <p className="text-xs text-slate-600 dark:text-sky-200/70 font-medium mt-0.5 flex items-center gap-1">
             <Cpu className="h-3 w-3 text-sky-600 dark:text-[#00e5ff]" />
@@ -203,9 +203,8 @@ function MobileLoginContent() {
                   id="rememberMe"
                   checked={rememberMe}
                   onCheckedChange={(c) => setRememberMe(!!c)}
-                  className="border-slate-300 dark:border-zinc-700 data-[state=checked]:bg-[#0284c7] dark:data-[state=checked]:bg-[#00e5ff] data-[state=checked]:border-[#0284c7] dark:data-[state=checked]:border-[#00e5ff] data-[state=checked]:text-white dark:data-[state=checked]:text-black"
                 />
-                <span className="text-xs text-slate-600 dark:text-zinc-400">Lembrar meu acesso</span>
+                <span className="text-xs text-fg-secondary">Lembrar meu acesso</span>
               </label>
             </div>
 
@@ -258,7 +257,7 @@ function MobileLoginContent() {
         </a>
 
         <p className="text-[10px] text-slate-400 dark:text-zinc-500">
-          TIinformatica ERP &copy; {new Date().getFullYear()} • Versão Mobile
+          Nardo Puro ERP &copy; {new Date().getFullYear()} • Versão Mobile
         </p>
       </footer>
     </div>

@@ -13,7 +13,7 @@ hora se aproxima.
 
 Duas peças, ligadas apenas pela tabela `agenda_eventos`:
 
-1. Um ramo novo no workflow n8n `TIinformatica - Agente de Atendimento OS` que
+1. Um ramo novo no workflow n8n `Nardo Puro - Agente de Atendimento OS` que
    reconhece um funcionário pelo telefone e grava o compromisso que ele ditar
    por texto ou áudio.
 2. Uma Edge Function `lembrete-agenda`, acionada por `pg_cron`, que manda um
@@ -115,7 +115,7 @@ pg_cron (* * * * *)
                             │    data_inicio > now()
                             │    data_inicio <= now() + 30 min
                             ├─ join users → whatsapp
-                            ├─ envia pelo Evolution (instância `ti informatica`)
+                            ├─ envia pelo Evolution (instância `nardo puro`)
                             ├─ UPDATE lembrete_enviado_em = now()
                             └─ INSERT agenda_notificacoes
 ```

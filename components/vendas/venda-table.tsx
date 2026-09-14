@@ -15,12 +15,15 @@ import {
   Printer,
   ChevronDown,
   Ban,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import PremiumRibbon from '@/components/shadcn-space/pagination/pagination-02';
-import type { VendaRow, StatusVenda, TipoVenda } from '@/components/vendas/types';
+import type { VendaRow, StatusVenda } from '@/components/vendas/types';
 
 export interface VendaTableProps {
   vendas: VendaRow[];
@@ -33,18 +36,14 @@ export interface VendaTableProps {
   onPrintPdf: (venda: VendaRow) => void;
 }
 
-const STATUS_BADGES: Record<string, { label: string; icon: React.ElementType; className: string }> = {
-  RASCUNHO: { label: 'Rascunho', icon: Clock, className: 'bg-gray-500/10 text-gray-600 dark:text-gray-400' },
-  AGUARDANDO_APROVACAO: { label: 'Aguardando', icon: Clock, className: 'bg-amber-500/10 text-amber-600 dark:text-amber-400' },
-  APROVADA: { label: 'Aprovada', icon: CheckCircle2, className: 'bg-sky-500/10 text-sky-600 dark:text-sky-400' },
-  FATURADA: { label: 'Faturada', icon: FileCheck, className: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' },
-  CANCELADA: { label: 'Cancelada', icon: XCircle, className: 'bg-rose-500/10 text-rose-600 dark:text-rose-400' },
-};
+type SortField = 'numero' | 'data' | 'cliente' | 'descricao' | 'valorTotal';
+type SortDirection = 'asc' | 'desc';
 
-const TIPO_BADGES: Record<string, { label: string; className: string }> = {
-  ORCAMENTO: { label: 'Orçamento', className: 'bg-purple-500/10 text-purple-600 dark:text-purple-400' },
-  PRE_VENDA: { label: 'Pré-venda', className: 'bg-sky-500/10 text-sky-600 dark:text-sky-400' },
-  VENDA: { label: 'Venda', className: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400' },
+const STATUS_PAGAMENTO_BADGES: Record<string, { label: string; icon: React.ElementType; className: string }> = {
+  PAGO: { label: 'Pago', icon: CheckCircle2, className: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' },
+  A_RECEBER: { label: 'A Receber', icon: Clock, className: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20' },
+  PARCIAL: { label: 'Parcial', icon: Clock, className: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20' },
+  CANCELADA: { label: 'Cancelada', icon: XCircle, className: 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20' },
 };
 
 export function VendaTable({
@@ -60,14 +59,37 @@ export function VendaTable({
   const [searchTerm, setSearchTerm] = React.useState('');
   const [tipoFilter, setTipoFilter] = React.useState<string>('todos');
   const [statusFilter, setStatusFilter] = React.useState<string>('todos');
+  const [vendedorFilter, setVendedorFilter] = React.useState<string>('todos');
   const [currentPage, setCurrentPage] = React.useState(1);
+  const [sortField, setSortField] = React.useState<SortField | null>('data');
+  const [sortDirection, setSortDirection] = React.useState<SortDirection>('desc');
   const [openActionId, setOpenActionId] = React.useState<string | null>(null);
   const [dropdownPos, setDropdownPos] = React.useState<{ top: number; left: number } | null>(null);
   const PAGE_SIZE = 15;
 
+  // Lista única e ordenada de vendedores presentes nas vendas
+  const vendedoresDisponiveis = React.useMemo(() => {
+    const sellersMap = new Map<string, string>();
+    for (const v of vendas) {
+      if (v.vendedorNome && v.vendedorNome.trim()) {
+        sellersMap.set(v.vendedorNome.trim(), v.vendedorNome.trim());
+      }
+    }
+    return Array.from(sellersMap.values()).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [vendas]);
+
   React.useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, tipoFilter, statusFilter]);
+  }, [searchTerm, tipoFilter, statusFilter, vendedorFilter, sortField, sortDirection]);
+
+  const handleSort = (field: SortField) => {
+    if (sortField === field) {
+      setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
+    } else {
+      setSortField(field);
+      setSortDirection(field === 'data' || field === 'numero' || field === 'valorTotal' ? 'desc' : 'asc');
+    }
+  };
 
   // Close action menu on outside click (mousedown para não conflitar com o click do botão)
   const dropdownRef = React.useRef<HTMLDivElement>(null);
@@ -89,22 +111,56 @@ export function VendaTable({
         !searchLower ||
         (v.clienteNome && v.clienteNome.toLowerCase().includes(searchLower)) ||
         (v.vendedorNome && v.vendedorNome.toLowerCase().includes(searchLower)) ||
+        (v.produtosDescricao && v.produtosDescricao.toLowerCase().includes(searchLower)) ||
         String(v.numero).includes(searchLower);
 
       const matchesTipo = tipoFilter === 'todos' || v.tipo === tipoFilter;
-      const matchesStatus = statusFilter === 'todos' || v.status === statusFilter;
+      const matchesStatus = statusFilter === 'todos' || v.statusPagamento === statusFilter;
+      const matchesVendedor =
+        vendedorFilter === 'todos' ||
+        (v.vendedorNome && v.vendedorNome.trim().toLowerCase() === vendedorFilter.toLowerCase());
 
-      return matchesSearch && matchesTipo && matchesStatus;
+      return matchesSearch && matchesTipo && matchesStatus && matchesVendedor;
     });
-  }, [vendas, searchTerm, tipoFilter, statusFilter]);
+  }, [vendas, searchTerm, tipoFilter, statusFilter, vendedorFilter]);
 
-  const totalPages = Math.ceil(filteredVendas.length / PAGE_SIZE);
-  const paginatedVendas = filteredVendas.slice(
+  const sortedVendas = React.useMemo(() => {
+    if (!sortField) return filteredVendas;
+
+    return [...filteredVendas].sort((a, b) => {
+      let comparison = 0;
+
+      if (sortField === 'data') {
+        const dateA = a.dataEmissao ? new Date(a.dataEmissao).getTime() : (a.createdAt ? new Date(a.createdAt).getTime() : 0);
+        const dateB = b.dataEmissao ? new Date(b.dataEmissao).getTime() : (b.createdAt ? new Date(b.createdAt).getTime() : 0);
+        comparison = dateA - dateB;
+      } else if (sortField === 'cliente') {
+        const nomeA = (a.clienteNome || '').trim();
+        const nomeB = (b.clienteNome || '').trim();
+        comparison = nomeA.localeCompare(nomeB, 'pt-BR', { sensitivity: 'base' });
+      } else if (sortField === 'descricao') {
+        const descA = (a.produtosDescricao || '').trim();
+        const descB = (b.produtosDescricao || '').trim();
+        comparison = descA.localeCompare(descB, 'pt-BR', { sensitivity: 'base' });
+      } else if (sortField === 'numero') {
+        comparison = (a.numero || 0) - (b.numero || 0);
+      } else if (sortField === 'valorTotal') {
+        const valA = parseFloat(String(a.valorTotal || '0'));
+        const valB = parseFloat(String(b.valorTotal || '0'));
+        comparison = valA - valB;
+      }
+
+      return sortDirection === 'asc' ? comparison : -comparison;
+    });
+  }, [filteredVendas, sortField, sortDirection]);
+
+  const totalPages = Math.ceil(sortedVendas.length / PAGE_SIZE);
+  const paginatedVendas = sortedVendas.slice(
     (currentPage - 1) * PAGE_SIZE,
     currentPage * PAGE_SIZE,
   );
 
-  const formatCurrency = (val: string | number | null) => {
+  const formatCurrency = (val: string | number | null | undefined) => {
     const num = parseFloat(String(val || '0'));
     return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   };
@@ -112,7 +168,11 @@ export function VendaTable({
   const formatDate = (date: Date | string | null) => {
     if (!date) return '—';
     const d = new Date(date);
-    return d.toLocaleDateString('pt-BR') + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    if (isNaN(d.getTime())) return '—';
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}/${month}/${year}`;
   };
 
   const isVencido = (v: VendaRow) => {
@@ -134,12 +194,12 @@ export function VendaTable({
       )}
 
       {/* Search & Filters */}
-      <div className="flex flex-col sm:flex-row items-center gap-3 mb-5">
-        <div className="relative w-full sm:w-72">
+      <div className="flex flex-col sm:flex-row items-center gap-3 mb-5 flex-wrap">
+        <div className="relative w-full sm:w-64">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
           <Input
-            placeholder="Buscar número, cliente, vendedor..."
-            className="pl-9 h-9 text-xs"
+            placeholder="Buscar número, cliente, produto..."
+            className="pl-9 h-9 text-sm"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
@@ -149,7 +209,7 @@ export function VendaTable({
         <select
           value={tipoFilter}
           onChange={(e) => setTipoFilter(e.target.value)}
-          className="h-9 rounded-3 border border-border bg-surface px-3 text-xs text-fg-primary focus:ring-2 focus:ring-accent-9/30 cursor-pointer"
+          className="h-9 rounded-lg border border-border bg-surface px-3 text-sm text-fg-primary focus:ring-2 focus:ring-[#C7A05D]/20 focus:border-[#C7A05D] outline-none cursor-pointer"
         >
           <option value="todos">Todos os Tipos</option>
           <option value="ORCAMENTO">Orçamento</option>
@@ -157,18 +217,31 @@ export function VendaTable({
           <option value="VENDA">Venda</option>
         </select>
 
-        {/* Status filter */}
+        {/* Status Pagamento filter */}
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-3 border border-border bg-surface px-3 text-xs text-fg-primary focus:ring-2 focus:ring-accent-9/30 cursor-pointer"
+          className="h-9 rounded-lg border border-border bg-surface px-3 text-sm text-fg-primary focus:ring-2 focus:ring-[#C7A05D]/20 focus:border-[#C7A05D] outline-none cursor-pointer"
         >
-          <option value="todos">Todos os Status</option>
-          <option value="RASCUNHO">Rascunho</option>
-          <option value="AGUARDANDO_APROVACAO">Aguardando Aprovação</option>
-          <option value="APROVADA">Aprovada</option>
-          <option value="FATURADA">Faturada</option>
+          <option value="todos">Status: Todos</option>
+          <option value="PAGO">Pago</option>
+          <option value="A_RECEBER">A Receber</option>
+          <option value="PARCIAL">Parcial</option>
           <option value="CANCELADA">Cancelada</option>
+        </select>
+
+        {/* Vendedor filter */}
+        <select
+          value={vendedorFilter}
+          onChange={(e) => setVendedorFilter(e.target.value)}
+          className="h-9 rounded-lg border border-border bg-surface px-3 text-sm text-fg-primary focus:ring-2 focus:ring-[#C7A05D]/20 focus:border-[#C7A05D] outline-none cursor-pointer"
+        >
+          <option value="todos">Vendedor: Todos</option>
+          {vendedoresDisponiveis.map((nome) => (
+            <option key={nome} value={nome}>
+              {nome}
+            </option>
+          ))}
         </select>
 
         <Button
@@ -178,7 +251,7 @@ export function VendaTable({
           onClick={onRefresh}
           disabled={isRefreshing}
         >
-          <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
+          <RefreshCw size={14} className={isRefreshing ? 'animate-spin text-[#C7A05D]' : ''} />
           <span>Atualizar</span>
         </Button>
       </div>
@@ -186,13 +259,13 @@ export function VendaTable({
       {/* Table */}
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
-          <div className="animate-spin h-8 w-8 border-2 border-accent-9 border-t-transparent rounded-full" />
+          <div className="animate-spin h-8 w-8 border-2 border-[#C7A05D] border-t-transparent rounded-full" />
         </div>
       ) : paginatedVendas.length === 0 ? (
         <div className="text-center py-16">
           <ShoppingBag size={40} className="mx-auto text-fg-muted/40 mb-3" />
-          <p className="text-sm font-semibold text-fg-muted">Nenhuma venda encontrada</p>
-          <p className="text-xs text-fg-muted mt-1">
+          <p className="text-base font-semibold text-fg-primary">Nenhuma venda encontrada</p>
+          <p className="text-sm text-fg-secondary mt-1">
             {searchTerm || tipoFilter !== 'todos' || statusFilter !== 'todos'
               ? 'Ajuste os filtros para encontrar resultados.'
               : 'Crie a primeira venda ou orçamento clicando no botão acima.'}
@@ -200,74 +273,195 @@ export function VendaTable({
         </div>
       ) : (
         <>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[9pt] uppercase">
-              <thead className="bg-brand-100/60 border-b border-border text-fg-muted font-bold uppercase tracking-wider text-[9pt]">
+          <div className="overflow-x-auto rounded-xl border border-border/80 bg-surface shadow-xs">
+            <table className="w-full text-left text-[13px]">
+              <thead className="bg-surface-subtle border-b border-border/80 text-fg-secondary font-bold uppercase tracking-wider text-xs">
                 <tr>
-                  <th className="px-4 py-3">Nº</th>
-                  <th className="px-4 py-3">Tipo</th>
-                  <th className="px-4 py-3">Cliente</th>
-                  <th className="px-4 py-3">Data</th>
-                  <th className="px-4 py-3">Vendedor</th>
-                  <th className="px-4 py-3 text-center">Itens</th>
-                  <th className="px-4 py-3 text-right">Valor Total</th>
-                  <th className="px-4 py-3 text-center">Status</th>
-                  <th className="px-4 py-3 text-center">Ações</th>
+                  <th
+                    onClick={() => handleSort('numero')}
+                    className="px-3 py-2.5 cursor-pointer select-none transition-colors hover:text-fg-primary group"
+                    title="Ordenar por Nº"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className={sortField === 'numero' ? 'text-[#C7A05D] font-bold' : ''}>Nº</span>
+                      {sortField === 'numero' ? (
+                        sortDirection === 'asc' ? <ArrowUp size={13} className="text-[#C7A05D]" /> : <ArrowDown size={13} className="text-[#C7A05D]" />
+                      ) : (
+                        <ArrowUpDown size={12} className="opacity-0 group-hover:opacity-60 transition-opacity text-fg-muted" />
+                      )}
+                    </div>
+                  </th>
+
+                  <th
+                    onClick={() => handleSort('data')}
+                    className="px-3 py-2.5 cursor-pointer select-none transition-colors hover:text-fg-primary group"
+                    title="Ordenar por Data (Crescente / Decrescente)"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className={sortField === 'data' ? 'text-[#C7A05D] font-bold' : ''}>Data</span>
+                      {sortField === 'data' ? (
+                        sortDirection === 'asc' ? <ArrowUp size={13} className="text-[#C7A05D]" /> : <ArrowDown size={13} className="text-[#C7A05D]" />
+                      ) : (
+                        <ArrowUpDown size={12} className="opacity-40 group-hover:opacity-80 transition-opacity text-fg-muted" />
+                      )}
+                    </div>
+                  </th>
+
+                  <th
+                    onClick={() => handleSort('cliente')}
+                    className="px-3 py-2.5 cursor-pointer select-none transition-colors hover:text-fg-primary group"
+                    title="Ordenar por Cliente (A-Z / Z-A)"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className={sortField === 'cliente' ? 'text-[#C7A05D] font-bold' : ''}>Cliente</span>
+                      {sortField === 'cliente' ? (
+                        sortDirection === 'asc' ? <ArrowUp size={13} className="text-[#C7A05D]" /> : <ArrowDown size={13} className="text-[#C7A05D]" />
+                      ) : (
+                        <ArrowUpDown size={12} className="opacity-40 group-hover:opacity-80 transition-opacity text-fg-muted" />
+                      )}
+                    </div>
+                  </th>
+
+                  <th
+                    onClick={() => handleSort('descricao')}
+                    className="px-3 py-2.5 cursor-pointer select-none transition-colors hover:text-fg-primary group"
+                    title="Ordenar por Descrição do Produto (A-Z / Z-A)"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className={sortField === 'descricao' ? 'text-[#C7A05D] font-bold' : ''}>Descrição do Produto</span>
+                      {sortField === 'descricao' ? (
+                        sortDirection === 'asc' ? <ArrowUp size={13} className="text-[#C7A05D]" /> : <ArrowDown size={13} className="text-[#C7A05D]" />
+                      ) : (
+                        <ArrowUpDown size={12} className="opacity-40 group-hover:opacity-80 transition-opacity text-fg-muted" />
+                      )}
+                    </div>
+                  </th>
+
+                  <th
+                    onClick={() => handleSort('valorTotal')}
+                    className="px-3 py-2.5 text-right cursor-pointer select-none transition-colors hover:text-fg-primary group"
+                    title="Ordenar por Valor Total"
+                  >
+                    <div className="flex items-center justify-end gap-1.5">
+                      <span className={sortField === 'valorTotal' ? 'text-[#C7A05D] font-bold' : ''}>Valor Total</span>
+                      {sortField === 'valorTotal' ? (
+                        sortDirection === 'asc' ? <ArrowUp size={13} className="text-[#C7A05D]" /> : <ArrowDown size={13} className="text-[#C7A05D]" />
+                      ) : (
+                        <ArrowUpDown size={12} className="opacity-0 group-hover:opacity-60 transition-opacity text-fg-muted" />
+                      )}
+                    </div>
+                  </th>
+
+                  <th className="px-3 py-2.5 text-right">Pago / A Pagar</th>
+                  <th className="px-3 py-2.5 text-right">Custo / Lucro</th>
+                  <th className="px-3 py-2.5 text-center">Status Pagamento</th>
+                  <th className="px-3 py-2.5 text-center">Ações</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className="divide-y divide-border/40 text-[13px]">
                 {paginatedVendas.map((v) => {
-                  const tipoBadge = TIPO_BADGES[v.tipo] || TIPO_BADGES.ORCAMENTO;
-                  const statusBadge = STATUS_BADGES[v.status] || STATUS_BADGES.RASCUNHO;
-                  const StatusIcon = statusBadge.icon;
+                  const statusPagBadge = STATUS_PAGAMENTO_BADGES[v.statusPagamento || 'A_RECEBER'] || STATUS_PAGAMENTO_BADGES.A_RECEBER;
+                  const StatusPagIcon = statusPagBadge.icon;
                   const vencido = isVencido(v);
+
+                  const valorPago = v.valorPago ?? 0;
+                  const valorAPagar = v.valorAPagar ?? (v.status === 'CANCELADA' ? 0 : parseFloat(String(v.valorTotal || '0')));
+                  const custoTotal = v.custoTotal ?? 0;
+                  const lucroTotal = v.lucroTotal ?? (parseFloat(String(v.valorTotal || '0')) - custoTotal);
 
                   return (
                     <tr
                       key={v.id}
                       className={cn(
-                        'hover:bg-brand-100/40 transition-colors',
+                        'hover:bg-brand-50/80 transition-colors',
                         vencido && 'bg-amber-500/5',
                       )}
                     >
-                      <td className="px-4 py-3 font-bold font-mono text-fg-primary text-[9pt]">
-                        <div className="flex items-center gap-2">
-                          <div className="flex h-6.5 w-6.5 items-center justify-center rounded-2 bg-brand-200 text-fg-secondary shrink-0">
+                      {/* Nº */}
+                      <td className="px-3 py-2.5 font-bold font-mono text-fg-primary text-[13px] whitespace-nowrap">
+                        <div className="flex items-center gap-1.5">
+                          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20 shrink-0">
                             <FileText size={13} />
                           </div>
-                          #{String(v.numero).padStart(4, '0')}
+                          <span>#{String(v.numero).padStart(4, '0')}</span>
                           {vencido && (
-                            <AlertTriangle size={12} className="text-amber-500" />
+                            <span title="Orçamento vencido">
+                              <AlertTriangle size={13} className="text-amber-500" />
+                            </span>
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3">
-                        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[8pt] font-bold ${tipoBadge.className}`}>
-                          {tipoBadge.label}
-                        </span>
-                      </td>
-                      <td className="px-4 py-3 font-bold text-fg-primary text-[9pt] max-w-[180px] truncate">
-                        {v.clienteNome || '—'}
-                      </td>
-                      <td className="px-4 py-3 text-fg-muted text-[9pt]">
+
+                      {/* Data (00/00/0000) */}
+                      <td className="px-3 py-2.5 text-fg-secondary text-[12.5px] font-mono whitespace-nowrap">
                         {formatDate(v.dataEmissao)}
                       </td>
-                      <td className="px-4 py-3 text-fg-secondary text-[9pt]">
-                        {v.vendedorNome || '—'}
+
+                      {/* Cliente */}
+                      <td className="px-3 py-2.5 text-fg-primary text-[13px] max-w-[170px]" title={v.clienteNome || '—'}>
+                        <div className="font-bold truncate uppercase">{v.clienteNome || '—'}</div>
+                        {v.vendedorNome && (
+                          <div className="text-[11px] text-fg-muted font-normal truncate mt-0.5" title={`Vendedor: ${v.vendedorNome}`}>
+                            Vend: {v.vendedorNome}
+                          </div>
+                        )}
                       </td>
-                      <td className="px-4 py-3 text-center text-fg-secondary font-medium text-[9pt]">
-                        {v.itensCount ?? 0}
+
+                      {/* Descrição do Produto */}
+                      <td className="px-3 py-2.5 text-[12.5px] text-fg-primary max-w-[200px]">
+                        <div className="font-medium truncate text-fg-primary" title={v.produtosDescricao || (v.itensCount ? `${v.itensCount} item(ns)` : '—')}>
+                          {v.produtosDescricao || (v.itensCount ? `${v.itensCount} item(ns)` : '—')}
+                        </div>
+                        {v.itensCount && v.itensCount > 1 ? (
+                          <span className="text-[10.5px] text-fg-muted font-normal block">
+                            {v.itensCount} itens
+                          </span>
+                        ) : null}
                       </td>
-                      <td className="px-4 py-3 text-right font-bold text-fg-primary text-[9pt]">
+
+                      {/* Valor Total */}
+                      <td className="px-3 py-2.5 text-right font-bold font-mono text-fg-primary text-[13px] whitespace-nowrap">
                         {formatCurrency(v.valorTotal)}
                       </td>
-                      <td className="px-4 py-3 text-center">
-                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[8pt] font-bold lowercase ${statusBadge.className}`}>
-                          <StatusIcon size={11} />
-                          {statusBadge.label}
+
+                      {/* Valor Pago e Valor a Pagar (na mesma coluna) */}
+                      <td className="px-3 py-2.5 text-right font-mono whitespace-nowrap">
+                        <div className="flex flex-col items-end leading-tight">
+                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-[12px]">
+                            <span className="text-[9.5px] text-fg-muted uppercase font-sans font-normal mr-1">Pago:</span>
+                            {formatCurrency(valorPago)}
+                          </span>
+                          <span className={cn('text-[11.5px] mt-0.5', valorAPagar > 0 ? 'text-amber-600 dark:text-amber-400 font-medium' : 'text-fg-muted')}>
+                            <span className="text-[9.5px] text-fg-muted uppercase font-sans font-normal mr-1">A Pagar:</span>
+                            {formatCurrency(valorAPagar)}
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* Custo do Item e Lucro do Item (na mesma coluna) */}
+                      <td className="px-3 py-2.5 text-right font-mono whitespace-nowrap">
+                        <div className="flex flex-col items-end leading-tight">
+                          <span className="text-fg-secondary text-[11.5px]">
+                            <span className="text-[9.5px] text-fg-muted uppercase font-sans font-normal mr-1">Custo:</span>
+                            {formatCurrency(custoTotal)}
+                          </span>
+                          <span className={cn('text-[12px] font-bold mt-0.5', lucroTotal >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400')}>
+                            <span className="text-[9.5px] text-fg-muted uppercase font-sans font-normal mr-1">Lucro:</span>
+                            {formatCurrency(lucroTotal)}
+                          </span>
+                        </div>
+                      </td>
+
+                      {/* Status Pagamento */}
+                      <td className="px-3 py-2.5 text-center whitespace-nowrap">
+                        <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${statusPagBadge.className}`}>
+                          <StatusPagIcon size={11} />
+                          {statusPagBadge.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-center">
+
+                      {/* Ações */}
+                      <td className="px-3 py-2.5 text-center">
                         <div className="flex items-center justify-center gap-1">
                           {/* Editar — direto */}
                           {v.status !== 'FATURADA' && v.status !== 'CANCELADA' && (
@@ -280,7 +474,7 @@ export function VendaTable({
                             </button>
                           )}
 
-                          {/* Cancelar — direto (somente para vendas não faturadas e não canceladas) */}
+                          {/* Cancelar — direto */}
                           {(v.status === 'RASCUNHO' || v.status === 'AGUARDANDO_APROVACAO' || v.status === 'APROVADA') && (
                             <button
                               onClick={() => onChangeStatus(v, 'CANCELADA')}

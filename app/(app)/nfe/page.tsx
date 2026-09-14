@@ -114,67 +114,67 @@ export default function NfePage() {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-4 bg-surface p-3 border border-border/80 shadow-xs">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl bg-surface p-4 border border-border/80 shadow-xs">
         <div className="relative w-full sm:w-80">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
           <Input
             placeholder="Buscar por número da nota, cliente ou protocolo..."
-            className="pl-9 h-9 text-xs"
+            className="pl-9 h-9 text-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs text-fg-secondary">
-            <Filter size={14} />
+          <Button variant="outline" size="sm" className="gap-1.5">
+            <Filter size={13} />
             <span>Série / Período</span>
           </Button>
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs text-fg-secondary">
-            <Download size={14} />
+          <Button variant="outline" size="sm" className="gap-1.5">
+            <Download size={13} />
             <span>Baixar XMLs em Lote</span>
           </Button>
         </div>
       </div>
 
       {/* Invoices Table */}
-      <div className="rounded-5 border border-border/80 bg-surface shadow-1 overflow-hidden">
+      <div className="rounded-xl border border-border/80 bg-surface shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[9pt] uppercase">
-            <thead className="bg-brand-100/60 border-b border-border text-fg-muted font-bold uppercase tracking-wider text-[9pt]">
+          <table className="w-full text-left text-[13.5px]">
+            <thead className="bg-surface-subtle border-b border-border/80 text-fg-secondary font-bold uppercase tracking-wider text-xs">
               <tr>
-                <th className="px-5 py-3">Número / Série</th>
-                <th className="px-4 py-3">Destinatário</th>
-                <th className="px-4 py-3">Data / Hora Emissão</th>
-                <th className="px-4 py-3 text-right">Valor Total</th>
-                <th className="px-4 py-3">Protocolo de Autorização</th>
-                <th className="px-4 py-3 text-center">Status SEFAZ</th>
-                <th className="px-4 py-3 text-center">Ações</th>
+                <th className="px-3.5 py-2.5">Número / Série</th>
+                <th className="px-3.5 py-2.5">Destinatário</th>
+                <th className="px-3.5 py-2.5">Data / Hora Emissão</th>
+                <th className="px-3.5 py-2.5 text-right">Valor Total</th>
+                <th className="px-3.5 py-2.5">Protocolo de Autorização</th>
+                <th className="px-3.5 py-2.5 text-center">Status SEFAZ</th>
+                <th className="px-3.5 py-2.5 text-center">Ações</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60">
+            <tbody className="divide-y divide-border/40 text-[13.5px]">
               {filteredInvoices.map((inv) => (
-                <tr key={inv.id} className="hover:bg-brand-100/40 transition-colors">
-                  <td className="px-5 py-3 font-bold font-mono text-fg-primary text-[9pt] uppercase">
+                <tr key={inv.id} className="hover:bg-brand-50/80 transition-colors">
+                  <td className="px-3.5 py-2.5 font-bold font-mono text-fg-primary text-[13.5px] uppercase">
                     <div className="flex items-center gap-2">
-                      <div className="flex h-6.5 w-6.5 items-center justify-center rounded-2 bg-emerald-500/10 text-emerald-600 shrink-0">
-                        <FileCheck2 size={13} />
+                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 shrink-0 border border-emerald-500/20">
+                        <FileCheck2 size={14} />
                       </div>
                       <span>{inv.number}</span>
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-bold text-fg-primary text-[9pt] uppercase">{inv.customer}</td>
-                  <td className="px-4 py-3 text-fg-muted text-[9pt] uppercase">{inv.issuedAt}</td>
-                  <td className="px-4 py-3 text-right font-bold text-fg-primary text-[9pt] uppercase">{inv.total}</td>
-                  <td className="px-4 py-3 font-mono text-fg-secondary text-[9pt] uppercase">{inv.protocol}</td>
-                  <td className="px-4 py-3 text-center">
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-emerald-600 dark:text-emerald-400">
+                  <td className="px-3.5 py-2.5 font-bold text-fg-primary text-[13.5px] uppercase">{inv.customer}</td>
+                  <td className="px-3.5 py-2.5 text-fg-secondary text-[13.5px] uppercase">{inv.issuedAt}</td>
+                  <td className="px-3.5 py-2.5 text-right font-bold font-mono text-fg-primary text-[13.5px]">{inv.total}</td>
+                  <td className="px-3.5 py-2.5 font-mono text-fg-secondary text-[13.5px]">{inv.protocol}</td>
+                  <td className="px-3.5 py-2.5 text-center">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
                       <CheckCircle2 size={11} />
                       {inv.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-center">
-                    <Button variant="ghost" size="sm" className="h-7 px-2 text-[9pt] font-bold uppercase text-accent-9 gap-1 hover:underline">
-                      <Download size={12} />
+                  <td className="px-3.5 py-2.5 text-center">
+                    <Button variant="ghost" size="sm" className="h-7 px-2.5 text-xs font-bold text-[#C7A05D] gap-1 hover:underline">
+                      <Download size={13} />
                       <span>DANFE</span>
                     </Button>
                   </td>

@@ -43,7 +43,7 @@ export function LandingContact({ whatsappUrl }: LandingContactProps) {
               </div>
 
               <h3 className="font-tight font-extrabold text-2xl text-white mb-3">
-                Suporte Técnico em Informática para Empresas
+                Suporte Técnico Corporativo
               </h3>
 
               <p className="text-sm font-sans text-slate-300 leading-relaxed mb-8">

@@ -2,10 +2,11 @@
 
 import { db } from '@/lib/db/client';
 import { produtos, categoriasProduto, type Produto, type NewProduto, type CategoriaProduto } from '@/db/schema/produtos';
+import { movimentacoesEstoque } from '@/db/schema/movimentacoes-estoque';
 import { auditLogs } from '@/db/schema/audit-logs';
 import { auth } from '@/lib/auth/server';
 import { headers } from 'next/headers';
-import { eq, desc } from 'drizzle-orm';
+import { eq, desc, or, sql } from 'drizzle-orm';
 import type { ProdutoFormData, ProdutosResponse } from '@/components/products/types';
 
 /**
@@ -15,7 +16,7 @@ async function getAuditActor() {
   const reqHeaders = await headers();
   let currentUserId: string | null = null;
   let currentUserName: string = 'Sistema / Usuário';
-  let currentUserEmail: string = 'usuario@tiinformatica.com.br';
+  let currentUserEmail: string = 'usuario@nardopuro.com.br';
 
   try {
     const session = await auth.api.getSession({ headers: reqHeaders });
@@ -91,6 +92,11 @@ export async function getProdutosAction(): Promise<ProdutosResponse> {
     let ativos = 0;
     let inativos = 0;
     let valorEstoque = 0;
+    let valorEstoqueVenda = 0;
+    let qtdeTotalEstoque = 0;
+    let qtdeTotalComprados = 0;
+    let somaMargemLucro = 0;
+    let countMargem = 0;
     let abaixoMinimo = 0;
 
     for (const p of data) {
@@ -98,18 +104,76 @@ export async function getProdutosAction(): Promise<ProdutosResponse> {
       else inativos++;
 
       const custo = parseFloat(String(p.precoCusto || '0'));
+      const venda = parseFloat(String(p.precoVenda || '0'));
       const qtd = parseFloat(String(p.estoqueAtual || '0'));
-      if (!isNaN(custo) && !isNaN(qtd)) valorEstoque += custo * qtd;
+      const qtdCompra = parseFloat(String(p.estoqueCompra || '0'));
+
+      if (!isNaN(qtd)) {
+        qtdeTotalEstoque += qtd;
+        if (!isNaN(custo)) valorEstoque += custo * qtd;
+        if (!isNaN(venda)) valorEstoqueVenda += venda * qtd;
+      }
+
+      if (!isNaN(qtdCompra) && qtdCompra > 0) {
+        qtdeTotalComprados += qtdCompra;
+      }
+
+      const margemStored = parseFloat(String(p.margemLucro || '0'));
+      let margem = 0;
+      if (!isNaN(margemStored) && margemStored !== 0) {
+        margem = margemStored;
+        somaMargemLucro += margem;
+        countMargem++;
+      } else if (!isNaN(custo) && custo > 0 && !isNaN(venda) && venda > 0) {
+        margem = ((venda - custo) / custo) * 100;
+        somaMargemLucro += margem;
+        countMargem++;
+      }
 
       const estoqueAtual = parseFloat(String(p.estoqueAtual || '0'));
       const estoqueMin = parseFloat(String(p.estoqueMinimo || '0'));
       if (estoqueMin > 0 && estoqueAtual < estoqueMin && p.ativo) abaixoMinimo++;
     }
 
+    // Se qtdeTotalComprados for 0, busca total de entradas em movimentacoes_estoque
+    if (qtdeTotalComprados === 0) {
+      try {
+        const [movEntradas] = await db
+          .select({
+            total: sql<string>`COALESCE(SUM(${movimentacoesEstoque.quantidade}), 0)`,
+          })
+          .from(movimentacoesEstoque)
+          .where(
+            or(
+              eq(movimentacoesEstoque.tipoMovimento, 'ENTRADA'),
+              eq(movimentacoesEstoque.tipoMovimento, 'AJUSTE_POSITIVO')
+            )
+          );
+        const movTotal = parseFloat(movEntradas?.total || '0');
+        if (!isNaN(movTotal) && movTotal > 0) {
+          qtdeTotalComprados = movTotal;
+        }
+      } catch {
+        // Fallback gracioso
+      }
+    }
+
+    const mediaMargemLucro = countMargem > 0 ? somaMargemLucro / countMargem : 0;
+
     return {
       success: true,
       data,
-      kpis: { total, ativos, inativos, valorEstoque, abaixoMinimo },
+      kpis: {
+        total,
+        ativos,
+        inativos,
+        valorEstoque,
+        valorEstoqueVenda,
+        qtdeTotalEstoque,
+        qtdeTotalComprados,
+        mediaMargemLucro,
+        abaixoMinimo,
+      },
     };
   } catch (err: unknown) {
     console.error('[getProdutosAction] Erro ao buscar produtos:', err);
@@ -117,7 +181,17 @@ export async function getProdutosAction(): Promise<ProdutosResponse> {
     return {
       success: false,
       data: [],
-      kpis: { total: 0, ativos: 0, inativos: 0, valorEstoque: 0, abaixoMinimo: 0 },
+      kpis: {
+        total: 0,
+        ativos: 0,
+        inativos: 0,
+        valorEstoque: 0,
+        valorEstoqueVenda: 0,
+        qtdeTotalEstoque: 0,
+        qtdeTotalComprados: 0,
+        mediaMargemLucro: 0,
+        abaixoMinimo: 0,
+      },
       error: errorMsg,
     };
   }
@@ -161,6 +235,9 @@ export async function createProdutoAction(
       valorCofins: normalizeNumeric(formData.valorCofins, 4),
       estoqueAtual: normalizeNumeric(formData.estoqueAtual, 3),
       estoqueMinimo: normalizeNumeric(formData.estoqueMinimo, 3),
+      estoqueCompra: normalizeNumeric(formData.estoqueCompra, 3),
+      estoqueFarmacia: normalizeNumeric(formData.estoqueFarmacia, 3),
+      estoqueTester: normalizeNumeric(formData.estoqueTester, 3),
       localizacao: formData.localizacao?.trim()?.toUpperCase() || null,
       precoPromocional: formData.precoPromocional ? normalizeNumeric(formData.precoPromocional) : null,
       comissao: normalizeNumeric(formData.comissao, 4),
@@ -250,6 +327,9 @@ export async function updateProdutoAction(
       valorCofins: normalizeNumeric(formData.valorCofins, 4),
       estoqueAtual: normalizeNumeric(formData.estoqueAtual, 3),
       estoqueMinimo: normalizeNumeric(formData.estoqueMinimo, 3),
+      estoqueCompra: normalizeNumeric(formData.estoqueCompra, 3),
+      estoqueFarmacia: normalizeNumeric(formData.estoqueFarmacia, 3),
+      estoqueTester: normalizeNumeric(formData.estoqueTester, 3),
       localizacao: formData.localizacao?.trim()?.toUpperCase() || null,
       precoPromocional: formData.precoPromocional ? normalizeNumeric(formData.precoPromocional) : null,
       comissao: normalizeNumeric(formData.comissao, 4),

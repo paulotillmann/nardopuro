@@ -10,7 +10,7 @@ export interface BreadcrumbItem {
   href?: string;
 }
 
-export type BadgeVariant = 'accent' | 'purple' | 'emerald' | 'amber' | 'info' | 'default';
+export type BadgeVariant = 'gold' | 'accent' | 'purple' | 'emerald' | 'amber' | 'info' | 'default';
 
 export interface PageHeaderProps {
   title: string;
@@ -33,7 +33,7 @@ export function PageHeader({
   icon: Icon,
   badge,
   badgeIcon: BadgeIcon,
-  badgeVariant = 'accent',
+  badgeVariant = 'gold',
   breadcrumbs,
   backHref = '/dashboard',
   backLabel = 'Voltar ao Dashboard',
@@ -58,7 +58,7 @@ export function PageHeader({
     >
       <div>
         {/* Breadcrumbs */}
-        <div className="flex items-center gap-2 text-xs text-fg-muted mb-1.5">
+        <div className="flex items-center gap-2 text-[13px] text-fg-secondary font-medium mb-1.5">
           {crumbs.map((crumb, idx) => {
             const isLast = idx === crumbs.length - 1;
             return (
@@ -76,7 +76,7 @@ export function PageHeader({
                     className={cn(
                       isLast
                         ? 'text-fg-primary font-semibold'
-                        : 'text-fg-muted hover:text-fg-primary transition-colors',
+                        : 'text-fg-secondary hover:text-fg-primary transition-colors',
                     )}
                   >
                     {crumb.label}
@@ -88,15 +88,15 @@ export function PageHeader({
         </div>
 
         {/* Title, Icon & Badge */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-2.5 sm:gap-3.5">
           {Icon && (
-            <div className="flex h-7 w-7 sm:h-8 sm:w-8 md:h-10 md:w-10 items-center justify-center rounded-3 bg-accent-9/10 text-accent-9 shrink-0">
-              <Icon className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5" size={20} />
+            <div className="flex h-9.5 w-9.5 sm:h-10.5 sm:w-10.5 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20 shrink-0 shadow-xs">
+              <Icon className="h-4.5 w-4.5 sm:h-5 sm:w-5" size={20} />
             </div>
           )}
           <div>
             <div className="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-              <h1 className="font-display text-tgph-3 sm:text-tgph-4 md:text-tgph-4 lg:text-tgph-6 xl:text-tgph-7 2xl:text-tgph-8 font-extrabold tracking-tight text-fg-primary">
+              <h1 className="font-sans text-xl sm:text-2xl md:text-[26px] font-bold tracking-tight text-fg-primary leading-tight">
                 {title}
               </h1>
 
@@ -104,12 +104,13 @@ export function PageHeader({
                 typeof badge === 'string' ? (
                   <span
                     className={cn(
-                      'inline-flex items-center gap-1 rounded-full px-2 py-0.5 sm:px-2.5 text-[10px] sm:text-xs font-bold',
-                      badgeVariant === 'purple' && 'bg-purple-500/10 text-purple-600 dark:text-purple-400',
-                      badgeVariant === 'emerald' && 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
-                      badgeVariant === 'amber' && 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
-                      badgeVariant === 'info' && 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
-                      (badgeVariant === 'accent' || badgeVariant === 'default') && 'bg-accent-9/10 text-accent-9',
+                      'inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold border',
+                      badgeVariant === 'purple' && 'bg-purple-500/10 text-purple-700 dark:text-purple-400 border-purple-500/20',
+                      badgeVariant === 'emerald' && 'bg-[#2E7D5B]/10 text-[#2E7D5B] border-[#2E7D5B]/20',
+                      badgeVariant === 'amber' && 'bg-[#A86F18]/10 text-[#A86F18] border-[#A86F18]/20',
+                      badgeVariant === 'info' && 'bg-[#3E6E8C]/10 text-[#3E6E8C] border-[#3E6E8C]/20',
+                      (badgeVariant === 'gold' || badgeVariant === 'accent' || badgeVariant === 'default') &&
+                        'bg-[#C7A05D]/10 text-[#C7A05D] border-[#C7A05D]/20',
                     )}
                   >
                     {BadgeIcon && <BadgeIcon size={12} />}
@@ -122,7 +123,7 @@ export function PageHeader({
             </div>
 
             {subtitle && (
-              <p className="text-[11px] sm:text-tgph-1 md:text-tgph-2 text-fg-muted mt-0.5 leading-snug">
+              <p className="text-sm text-fg-secondary mt-0.5 leading-snug font-normal">
                 {subtitle}
               </p>
             )}
@@ -137,7 +138,7 @@ export function PageHeader({
         {showBackButton && (
           <Link
             href={backHref}
-            className="inline-flex items-center gap-2 rounded-3 border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-fg-secondary hover:bg-brand-100 hover:text-fg-primary transition-colors self-start sm:self-auto shadow-xs shrink-0"
+            className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-fg-secondary hover:bg-brand-100 hover:text-fg-primary transition-colors self-start sm:self-auto shadow-xs shrink-0"
           >
             <ArrowLeft size={14} />
             <span>{backLabel}</span>
@@ -147,4 +148,3 @@ export function PageHeader({
     </div>
   );
 }
-

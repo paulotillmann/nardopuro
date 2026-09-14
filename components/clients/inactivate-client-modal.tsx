@@ -4,6 +4,7 @@ import * as React from 'react';
 import { AlertTriangle, CheckCircle2, X, ShieldAlert, Ban } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import type { Cliente } from '@/db/schema/clientes';
+import { Button } from '@/components/ui/button';
 
 export interface InactivateClientModalProps {
   isOpen: boolean;
@@ -46,17 +47,16 @@ export function InactivateClientModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
-      <div className="w-full max-w-md rounded-5 border border-border bg-surface shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-        
+      <div className="w-full max-w-md rounded-2xl border border-border bg-surface shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         {/* Header */}
         <div className="flex items-center justify-between p-4 border-b border-border bg-surface-subtle">
           <div className="flex items-center gap-2.5">
             <div
               className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-2.5',
+                'flex h-9 w-9 items-center justify-center rounded-lg',
                 isCurrentlyActive
-                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
-                  : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+                  ? 'bg-[#B44242]/15 text-[#B44242]'
+                  : 'bg-[#2E7D5B]/15 text-[#2E7D5B]',
               )}
             >
               {isCurrentlyActive ? <Ban size={18} /> : <CheckCircle2 size={18} />}
@@ -65,7 +65,7 @@ export function InactivateClientModal({
               <h4 className="text-xs font-bold text-fg-primary">
                 {isCurrentlyActive ? 'Inativar Cadastro de Cliente' : 'Reativar Cadastro de Cliente'}
               </h4>
-              <p className="text-[9pt] text-fg-muted font-mono">
+              <p className="text-[11px] text-fg-muted font-mono">
                 Cód #{cliente.codigo} • {cliente.tipoPessoa}
               </p>
             </div>
@@ -74,7 +74,7 @@ export function InactivateClientModal({
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="rounded-2 p-1.5 text-fg-muted hover:text-fg-primary hover:bg-brand-100 transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-fg-muted hover:text-fg-primary hover:bg-brand-100 transition-colors cursor-pointer"
           >
             <X size={16} />
           </button>
@@ -85,14 +85,14 @@ export function InactivateClientModal({
           {/* Main Warning Box */}
           <div
             className={cn(
-              'p-3.5 rounded-3 border flex items-start gap-3',
+              'p-3.5 rounded-xl border flex items-start gap-3',
               isCurrentlyActive
-                ? 'bg-rose-500/10 border-rose-500/30 text-rose-700 dark:text-rose-300'
-                : 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300',
+                ? 'bg-[#B44242]/10 border-[#B44242]/30 text-[#B44242]'
+                : 'bg-[#2E7D5B]/10 border-[#2E7D5B]/30 text-[#2E7D5B]',
             )}
           >
             <ShieldAlert size={20} className="shrink-0 mt-0.5" />
-            <div className="space-y-1 text-[9pt] leading-relaxed">
+            <div className="space-y-1 text-xs leading-relaxed">
               {isCurrentlyActive ? (
                 <>
                   <p className="font-bold text-fg-primary">
@@ -116,10 +116,10 @@ export function InactivateClientModal({
           </div>
 
           {/* Client Details Summary */}
-          <div className="p-2.5 rounded-3 bg-brand-50 border border-border/80 text-[9pt] space-y-1">
+          <div className="p-3 rounded-xl bg-brand-50 border border-border/80 text-xs space-y-1.5">
             <div className="flex justify-between">
               <span className="text-fg-muted">Razão Social:</span>
-              <span className="font-semibold text-fg-primary uppercase truncate max-w-[240px]">
+              <span className="font-semibold text-fg-primary uppercase truncate max-w-[220px]">
                 {cliente.nomeRazaoSocial}
               </span>
             </div>
@@ -141,7 +141,7 @@ export function InactivateClientModal({
 
           {/* Motivo (Opcional) */}
           <div>
-            <label className="block text-[9pt] font-semibold text-fg-primary mb-1">
+            <label className="block text-xs font-semibold text-fg-primary mb-1">
               Motivo ou Justificativa (Opcional):
             </label>
             <input
@@ -149,36 +149,33 @@ export function InactivateClientModal({
               placeholder={isCurrentlyActive ? 'Ex: Empresa encerrou atividades / Inadimplência' : 'Ex: Regularização cadastral'}
               value={motivo}
               onChange={(e) => setMotivo(e.target.value)}
-              className="h-8.5 w-full rounded-3 border border-border bg-surface px-3 text-xs text-fg-primary placeholder:text-fg-muted focus:border-accent-9"
+              className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-fg-primary placeholder:text-fg-muted focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
             />
           </div>
 
           {/* Action Buttons */}
           <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
               onClick={onClose}
               disabled={isLoading}
-              className="rounded-3 border border-border bg-surface px-4 py-1.5 text-xs font-semibold text-fg-secondary hover:bg-brand-100 transition-colors cursor-pointer"
             >
               Cancelar
-            </button>
-            <button
+            </Button>
+            <Button
               type="submit"
+              variant={isCurrentlyActive ? 'destructive' : 'primary'}
+              size="sm"
               disabled={isLoading}
-              className={cn(
-                'rounded-3 px-4 py-1.5 text-xs font-bold text-white shadow-1 transition-colors cursor-pointer disabled:opacity-50',
-                isCurrentlyActive
-                  ? 'bg-rose-600 hover:bg-rose-700'
-                  : 'bg-emerald-600 hover:bg-emerald-700',
-              )}
             >
               {isLoading
                 ? 'Processando...'
                 : isCurrentlyActive
                 ? 'Sim, Inativar Cliente'
                 : 'Confirmar Reativação'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>

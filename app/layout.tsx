@@ -7,8 +7,8 @@ import { Toaster } from 'sonner';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'TIinformatica',
-  description: 'ERP web da TIinformatica',
+  title: 'Nardo Puro',
+  description: 'ERP web Nardo Puro',
 };
 
 export const viewport: Viewport = {
@@ -40,13 +40,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             `,
           }}
         />
-        {process.env.NODE_ENV === 'development' && (
-          <Script
-            src="//unpkg.com/react-grab/dist/index.global.js"
-            crossOrigin="anonymous"
-            strategy="beforeInteractive"
-          />
-        )}
       </head>
       <body>
         <ThemeProvider>
@@ -61,6 +54,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             />
           </QueryProvider>
         </ThemeProvider>
+        {process.env.NODE_ENV === 'development' && (
+          <Script
+            src="//unpkg.com/react-grab/dist/index.global.js"
+            crossOrigin="anonymous"
+            strategy="afterInteractive"
+          />
+        )}
       </body>
     </html>
   );

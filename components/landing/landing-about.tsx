@@ -24,8 +24,8 @@ export function LandingAbout() {
               {/* Logo com brilho de chip */}
               <div className="w-24 h-24 sm:w-28 sm:h-28 mx-auto mb-6 rounded-2xl overflow-hidden border-2 border-cyan-400/40 p-1 bg-[#050d22] shadow-[0_0_25px_rgba(0,240,255,0.4)]">
                 <Image
-                  src="/img/logo_tiinformatica.png"
-                  alt="TI Informática"
+                  src="/img/logomarcar_oficial.png"
+                  alt="Nardo Puro"
                   width={112}
                   height={112}
                   className="object-contain w-full h-full"
@@ -33,7 +33,7 @@ export function LandingAbout() {
               </div>
 
               <div className="text-center mb-8">
-                <h3 className="font-tight font-extrabold text-2xl text-white">TI INFORMÁTICA</h3>
+                <h3 className="font-tight font-extrabold text-2xl text-white">NARDO PURO</h3>
                 <p className="text-xs font-mono text-cyan-400 mt-1 uppercase tracking-wider">
                   Centro Tecnológico Empresarial
                 </p>
@@ -68,8 +68,8 @@ export function LandingAbout() {
             </h2>
 
             <p className="mt-6 text-base sm:text-lg text-slate-300 font-sans leading-relaxed">
-              A <strong className="text-white">TI INFORMÁTICA</strong> é especializada em
-              soluções completas de informática para empresas. Atuamos com a venda e locação de
+              A <strong className="text-white">NARDO PURO</strong> é especializada em
+              soluções completas para empresas. Atuamos com a venda e locação de
               equipamentos novos e seminovos, além do fornecimento contínuo de insumos e serviços de
               suporte técnico de alta precisão.
             </p>

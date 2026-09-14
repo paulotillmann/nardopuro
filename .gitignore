@@ -38,6 +38,8 @@ pnpm-debug.log*
 # system
 .DS_Store
 Thumbs.db
+~$*
+*.zip
 
 # drizzle
 drizzle/

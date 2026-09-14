@@ -65,22 +65,22 @@ export function DashboardHeader({
           <span className="text-fg-muted">Dashboard</span>
         </div>
         <div className="flex items-center gap-3">
-          <h1 className="font-display text-tgph-3 sm:text-tgph-4 md:text-tgph-5 lg:text-tgph-6 xl:text-tgph-7 2xl:text-tgph-8 font-extrabold tracking-tight text-fg-primary">
-            Dashboard
+          <h1 className="font-sans text-xl sm:text-2xl font-bold tracking-tight text-fg-primary">
+            Dashboard Executivo
           </h1>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
             Live Sync
           </span>
         </div>
-        <p className="text-tgph-2 text-fg-muted mt-1">
-          Visão consolidada de vendas, estoques e movimentações financeiras
+        <p className="text-xs sm:text-sm text-fg-muted mt-0.5">
+          Visão consolidada de vendas, faturamento e fluxo financeiro da NARDO PURO
         </p>
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
         {/* Quick Filter Presets: Hoje, 7 Dias, Mês Atual, Ano */}
-        <div className="flex items-center rounded-4 bg-brand-100 p-1 border border-border/50">
+        <div className="flex items-center rounded-lg bg-brand-100 p-1 border border-border">
           {PRESETS.map((item) => {
             const isSelected = preset === item.id;
             return (
@@ -89,9 +89,9 @@ export function DashboardHeader({
                 type="button"
                 onClick={() => onSelectPreset(item.id)}
                 className={cn(
-                  'rounded-3 px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer',
+                  'rounded-md px-3 py-1.5 text-xs font-semibold transition-all duration-150 cursor-pointer',
                   isSelected
-                    ? 'bg-surface text-fg-primary shadow-1 font-bold'
+                    ? 'bg-surface text-fg-primary shadow-xs font-bold border border-border-strong/60'
                     : 'text-fg-muted hover:text-fg-primary',
                 )}
               >
@@ -115,17 +115,17 @@ export function DashboardHeader({
           variant="outline"
           size="sm"
           onClick={handleRefresh}
-          className="h-9 px-2.5 text-fg-muted hover:text-fg-primary cursor-pointer"
+          className="h-9 px-2.5 text-fg-secondary hover:text-fg-primary cursor-pointer"
           title="Atualizar dados"
         >
-          <RefreshCw size={14} className={cn(refreshing && 'animate-spin text-accent-9')} />
+          <RefreshCw size={14} className={cn(refreshing && 'animate-spin text-brand-primary')} />
         </Button>
 
         {/* Action Button: Nova Pré-Venda */}
         <Link href="/pre-venda">
           <Button size="sm" variant="primary" className="h-9 gap-1.5">
             <Plus size={16} strokeWidth={2.5} />
-            <span>Nova Pré-venda</span>
+            <span>Nova Venda / Orçamento</span>
           </Button>
         </Link>
       </div>

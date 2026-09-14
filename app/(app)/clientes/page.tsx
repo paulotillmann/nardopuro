@@ -197,48 +197,54 @@ export default function ClientesPage() {
       {/* 2. Summary KPI Cards (Exibidos em todos os modos) */}
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
         {/* Total de Clientes */}
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+        <div className="rounded-xl border border-border bg-surface py-3 px-4 sm:py-3.5 sm:px-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Total de Clientes</span>
-            <Users size={16} className="text-fg-muted" />
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider leading-none">Total de Clientes</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20">
+              <Users size={14} />
+            </div>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
               {isLoading ? '...' : kpis.total}
             </span>
-            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-semibold text-[#2E7D5B] bg-[#2E7D5B]/10 border border-[#2E7D5B]/20 px-2 py-0.5 rounded-full leading-none">
               {kpis.ativos} ativos
             </span>
           </div>
         </div>
 
         {/* Limite Global Concedido */}
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+        <div className="rounded-xl border border-border bg-surface py-3 px-4 sm:py-3.5 sm:px-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Limite Global Concedido</span>
-            <CreditCard size={16} className="text-fg-muted" />
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider leading-none">Limite Global Concedido</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7A05D]/10 text-[#C7A05D] border border-[#C7A05D]/20">
+              <CreditCard size={14} />
+            </div>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
               {isLoading ? '...' : formatCurrencyBRL(kpis.limiteTotal)}
             </span>
-            <span className="text-[11px] font-semibold text-fg-muted">
-              em crédito ativo
+            <span className="text-[11px] font-medium text-fg-muted leading-none">
+              crédito ativo
             </span>
           </div>
         </div>
 
         {/* Clientes Ativos / Faturando */}
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+        <div className="rounded-xl border border-border bg-surface py-3 px-4 sm:py-3.5 sm:px-4 shadow-xs">
           <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Clientes Ativos</span>
-            <ShieldCheck size={16} className="text-fg-muted" />
+            <span className="text-xs font-semibold text-fg-muted uppercase tracking-wider leading-none">Taxa de Atividade</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2E7D5B]/10 text-[#2E7D5B] border border-[#2E7D5B]/20">
+              <ShieldCheck size={14} />
+            </div>
           </div>
           <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+            <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
               {isLoading ? '...' : `${activePercent}%`}
             </span>
-            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+            <span className="text-[11px] font-semibold text-[#2E7D5B] bg-[#2E7D5B]/10 border border-[#2E7D5B]/20 px-2 py-0.5 rounded-full leading-none">
               {kpis.inativos === 0 ? '100% Saudável' : `${kpis.inativos} inativo(s)`}
             </span>
           </div>
@@ -247,7 +253,7 @@ export default function ClientesPage() {
 
       {/* 3. Área Principal de Conteúdo: Grid ou Formulário */}
       {viewMode === 'list' ? (
-        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1 min-h-[500px]">
+        <div className="rounded-xl border border-border bg-surface p-4 sm:p-6 shadow-xs min-h-[500px]">
           <ClientTable
             clients={clients}
             isLoading={isLoading}
@@ -259,7 +265,7 @@ export default function ClientesPage() {
           />
         </div>
       ) : (
-        <div className="rounded-5 border border-border/80 bg-surface p-5 sm:p-7 shadow-1">
+        <div className="rounded-xl border border-border bg-surface p-4 sm:p-6 shadow-xs">
           <ClientForm
             initialData={editingClient}
             onSave={handleSaveClient}

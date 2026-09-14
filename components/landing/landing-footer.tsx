@@ -14,12 +14,12 @@ export function LandingFooter() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-10">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center justify-between pb-10 border-b border-white/10">
-          {/* Logo + Título TI Informática */}
+          {/* Logo + Título Nardo Puro */}
           <div className="md:col-span-5 flex items-center gap-3.5">
             <div className="relative w-12 h-12">
               <Image
-                src="/img/logo_tiinformatica.png"
-                alt="TI Informática"
+                src="/img/logomarcar_oficial.png"
+                alt="Nardo Puro"
                 width={48}
                 height={48}
                 className="object-contain w-full h-full"
@@ -27,7 +27,7 @@ export function LandingFooter() {
             </div>
             <div>
               <span className="font-tight font-extrabold text-xl text-white tracking-wider block">
-                TI INFORMÁTICA
+                NARDO PURO
               </span>
               <span className="text-xs font-mono text-cyan-400">
                 Soluções Corporativas
@@ -35,7 +35,7 @@ export function LandingFooter() {
             </div>
           </div>
 
-          {/* Telefone TI Informática */}
+          {/* Telefone Nardo Puro */}
           <div className="md:col-span-7 flex items-center justify-start md:justify-end">
             <a
               href="https://wa.me/5534993390722?text=Ol%C3%A1%2C%20gostaria%20de%20um%20atendimento%20da%20TI%20Inform%C3%A1tica."
@@ -90,7 +90,7 @@ export function LandingFooter() {
 
         {/* Linha Inferior: Copyright + Link Sutil para /mobile */}
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-sans">
-          <p>© {new Date().getFullYear()} TI Informática — Todos os direitos reservados</p>
+          <p>© {new Date().getFullYear()} Nardo Puro — Todos os direitos reservados</p>
 
           <div className="flex items-center gap-4">
             <Link

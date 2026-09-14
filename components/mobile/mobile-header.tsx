@@ -24,8 +24,8 @@ export function MobileHeader({ title, subtitle }: MobileHeaderProps) {
         <Link href="/mobile/dashboard" className="flex items-center gap-2.5 group">
           <div className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 dark:bg-[#0a0f1d] border border-slate-200 dark:border-sky-500/30 shadow-sm p-1 transition-colors">
             <Image
-              src="/img/logo_tiinformatica.png"
-              alt="Logo TIinformatica"
+              src="/img/logomarcar_oficial.png"
+              alt="Logo Nardo Puro"
               width={28}
               height={28}
               priority
@@ -34,7 +34,7 @@ export function MobileHeader({ title, subtitle }: MobileHeaderProps) {
           </div>
           <div className="flex flex-col">
             <span className="font-display text-base font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
-              TI<span className="text-[#0284c7] dark:text-[#00e5ff]">informatica</span>
+              Nardo <span className="text-[#0284c7] dark:text-[#00e5ff]">Puro</span>
             </span>
             <span className="text-[9px] uppercase font-bold tracking-wider text-sky-600 dark:text-sky-400/80 flex items-center gap-1">
               <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7] dark:bg-[#00e5ff] animate-pulse" />

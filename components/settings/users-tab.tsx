@@ -143,7 +143,7 @@ export function UsersTab() {
         await loadUsers(true);
         setFeedback({
           type: 'success',
-          message: `Dados e perfil do usuário "${editName}" atualizados no Supabase com sucesso.`,
+          message: `Dados e perfil do usuário "${editName}" atualizados com sucesso.`,
         });
         setTimeout(() => setFeedback(null), 4000);
       } else {
@@ -538,8 +538,6 @@ export function UsersTab() {
       <div className="flex flex-col sm:flex-row items-center justify-between text-[9pt] text-fg-muted pt-2 border-t border-border/50 gap-2">
         <div className="flex items-center gap-2">
           <span>Exibindo <strong>{filteredUsers.length}</strong> de <strong>{users.length}</strong> usuários</span>
-          <span className="inline-block h-1 w-1 rounded-full bg-border" />
-          <span>Base de dados: <code>public.users</code> &bull; <code>public.usuario_perfis</code></span>
         </div>
       </div>
 
@@ -663,7 +661,7 @@ export function UsersTab() {
                   id="edit-is-admin"
                   checked={editIsAdmin}
                   onChange={(e) => setEditIsAdmin(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded border-border text-purple-600 focus:ring-purple-600 cursor-pointer"
+                  className="mt-0.5"
                 />
                 <label htmlFor="edit-is-admin" className="text-[9pt] font-semibold text-fg-primary cursor-pointer select-none">
                   Privilégio de Administrador Geral (<code>is_admin = true</code>)
@@ -681,7 +679,7 @@ export function UsersTab() {
                     id="edit-recebe-whatsapp-os"
                     checked={editRecebeWhatsappOs}
                     onChange={(e) => setEditRecebeWhatsappOs(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-border text-purple-600 focus:ring-purple-600 cursor-pointer"
+                    className="mt-0.5"
                   />
                   <label htmlFor="edit-recebe-whatsapp-os" className="text-[9pt] font-semibold text-fg-primary cursor-pointer select-none">
                     Receber Aviso de Nova OS no WhatsApp (<code>recebe_whatsapp_os = true</code>)
@@ -777,7 +775,7 @@ export function UsersTab() {
                 <input
                   type="email"
                   required
-                  placeholder="Ex: joao.silva@tiinformatica.com.br"
+                  placeholder="Ex: joao.silva@nardopuro.com.br"
                   value={newUserEmail}
                   onChange={(e) => setNewUserEmail(e.target.value)}
                   className="h-8.5 w-full rounded-3 border border-border bg-surface px-3 text-xs text-fg-primary focus:border-accent-9 lowercase"
@@ -828,7 +826,6 @@ export function UsersTab() {
                   id="new-user-is-admin"
                   checked={newUserIsAdmin}
                   onChange={(e) => setNewUserIsAdmin(e.target.checked)}
-                  className="h-4 w-4 rounded border-border text-purple-600 focus:ring-purple-600 cursor-pointer"
                 />
                 <label htmlFor="new-user-is-admin" className="text-[9pt] font-semibold text-fg-primary cursor-pointer select-none">
                   Privilégio de Administrador (<code>is_admin = true</code>)

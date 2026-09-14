@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import {
   LayoutDashboard,
   Users,
+  UserCog,
   Package,
   Truck,
   FileText,
@@ -14,20 +15,16 @@ import {
   ArrowDownCircle,
   ArrowUpCircle,
   Boxes,
-  UserCog,
   Headphones,
   TrendingUp,
   CalendarCheck,
   Bell,
+  BellOff,
+  AlertTriangle,
   Sparkles,
   Menu,
   X,
   ChevronRight,
-  ShieldCheck,
-  Clock,
-  CircleDot,
-  CheckCircle2,
-  AlertTriangle,
   Moon,
   Sun,
   Settings,
@@ -39,7 +36,6 @@ import {
   NavigationMenuItem,
   NavigationMenuTrigger,
   NavigationMenuContent,
-  NavigationMenuLink,
 } from '@/components/ui/navigation-menu';
 import { useTheme } from '@/components/providers/theme-provider';
 import { usePermissions } from '@/components/providers/permissions-provider';
@@ -71,22 +67,22 @@ function NavItemCard({
   if (disabled) {
     return (
       <div
-        className="group flex items-start gap-3 rounded-4 p-3 opacity-50 cursor-not-allowed select-none bg-brand-100/40 border border-dashed border-border/60"
+        className="group flex items-start gap-3 rounded-lg p-2.5 opacity-40 cursor-not-allowed select-none bg-[#141210]/40 border border-dashed border-[#2A2723]"
         title="Funcionalidade desativada"
       >
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-3 bg-brand-200 text-fg-muted">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#141210] text-[#625E57] border border-[#2A2723]">
           <Icon size={18} strokeWidth={2} />
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-tgph-2 font-semibold tracking-tight text-fg-muted">{title}</span>
+            <span className="text-sm font-semibold tracking-tight text-[#625E57]">{title}</span>
             {badge && (
-              <span className="rounded-full px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wider bg-brand-200 text-fg-muted">
+              <span className="rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider bg-[#1E1710] text-[#625E57] border border-[#2A2723]">
                 {badge}
               </span>
             )}
           </div>
-          <p className="text-tgph-1 text-fg-muted line-clamp-1 mt-0.5 leading-normal">
+          <p className="text-xs text-[#625E57] line-clamp-1 mt-0.5 leading-normal">
             {description}
           </p>
         </div>
@@ -98,40 +94,42 @@ function NavItemCard({
     <Link
       href={href}
       className={cn(
-        'group flex items-start gap-3 rounded-4 p-3 transition-all duration-150',
+        'group flex items-start gap-3 rounded-lg p-2.5 transition-all duration-150',
         isActive
-          ? 'bg-[#dfdfdf] text-[#0f172a] dark:bg-[#0f172a] dark:text-[#f8fafc] ring-1 ring-border/80'
-          : 'hover:bg-brand-100 text-fg-primary',
+          ? 'bg-brand-gold-500/15 text-white ring-1 ring-brand-gold-500/50 shadow-xs'
+          : 'hover:bg-[#1A1612] text-[#F8F5EE]',
       )}
     >
       <div
         className={cn(
-          'flex h-9 w-9 shrink-0 items-center justify-center rounded-3 transition-colors',
+          'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition-colors border',
           isActive
-            ? 'bg-[#0f172a] text-[#f8fafc] dark:bg-[#00e5ff] dark:text-black shadow-sm'
-            : 'bg-brand-200 text-fg-secondary group-hover:bg-brand-300 group-hover:text-fg-primary',
+            ? 'bg-brand-primary text-[#090705] border-brand-primary font-bold shadow-xs'
+            : 'bg-[#141210] border-[#2A2723] text-brand-gold-400 group-hover:bg-[#221D17] group-hover:text-brand-gold-300 group-hover:border-brand-gold-500/40',
         )}
       >
         <Icon size={18} strokeWidth={2} />
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-tgph-2 font-semibold tracking-tight">{title}</span>
+          <span className="text-sm font-semibold tracking-tight text-[#F8F5EE] group-hover:text-white transition-colors">
+            {title}
+          </span>
           {badge && (
             <span
               className={cn(
-                'rounded-full px-1.5 py-0.2 text-[10px] font-bold uppercase tracking-wider',
-                badgeVariant === 'accent' && 'bg-accent-9/10 text-accent-9',
-                badgeVariant === 'warning' && 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
-                badgeVariant === 'success' && 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
-                badgeVariant === 'default' && 'bg-brand-200 text-fg-muted',
+                'rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider',
+                badgeVariant === 'accent' && 'bg-brand-gold-900/70 text-brand-gold-300 border border-brand-gold-500/30',
+                badgeVariant === 'warning' && 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
+                badgeVariant === 'success' && 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
+                badgeVariant === 'default' && 'bg-[#1E1710] text-[#AAA399] border border-[#2A2723]',
               )}
             >
               {badge}
             </span>
           )}
         </div>
-        <p className="text-tgph-1 text-fg-muted line-clamp-1 mt-0.5 leading-normal">
+        <p className="text-xs text-[#AAA399] group-hover:text-[#D3CEC3] line-clamp-1 mt-0.5 leading-normal transition-colors">
           {description}
         </p>
       </div>
@@ -144,6 +142,22 @@ export function TopNavigationMenu() {
   const { theme, toggle } = useTheme();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
+  const notificationsRef = React.useRef<HTMLDivElement>(null);
+
+  // Close notifications on click outside
+  React.useEffect(() => {
+    function handleClickOutside(event: MouseEvent) {
+      if (notificationsRef.current && !notificationsRef.current.contains(event.target as Node)) {
+        setNotificationsOpen(false);
+      }
+    }
+    if (notificationsOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [notificationsOpen]);
 
   // Sessão do usuário autenticado (Better Auth)
   const { data: session } = useSession();
@@ -152,7 +166,7 @@ export function TopNavigationMenu() {
   const firstName = userName.trim().split(' ')[0];
 
   const userInitials = React.useMemo(() => {
-    if (!userName) return 'TI';
+    if (!userName) return 'NP';
     const parts = userName.trim().split(/\s+/);
     if (parts.length >= 2 && parts[0] && parts[parts.length - 1]) {
       return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
@@ -167,7 +181,7 @@ export function TopNavigationMenu() {
       hash = key.charCodeAt(i) + ((hash << 5) - hash);
     }
     const gradients = [
-      'from-purple-600 via-indigo-600 to-accent-9',
+      'from-purple-600 via-indigo-600 to-amber-600',
       'from-cyan-600 via-blue-600 to-indigo-600',
       'from-emerald-600 via-teal-600 to-cyan-600',
       'from-rose-600 via-pink-600 to-purple-600',
@@ -192,7 +206,7 @@ export function TopNavigationMenu() {
   }, [pathname]);
 
   const isDashboardActive = pathname === '/dashboard' || pathname === '/';
-  const isCadastrosActive = pathname.startsWith('/clientes') || pathname.startsWith('/produtos') || pathname.startsWith('/fornecedores') || pathname.startsWith('/representantes') || pathname.startsWith('/formas-pagamento');
+  const isCadastrosActive = pathname.startsWith('/clientes') || pathname.startsWith('/produtos') || pathname.startsWith('/fornecedores') || pathname.startsWith('/representantes') || pathname.startsWith('/vendedores') || pathname.startsWith('/formas-pagamento');
   const isVendasActive = pathname.startsWith('/pre-venda') || pathname.startsWith('/nfe');
   const isEstoqueActive = pathname.startsWith('/estoque');
   const isFinanceiroActive = pathname.startsWith('/contas-receber') || pathname.startsWith('/contas-pagar');
@@ -208,7 +222,8 @@ export function TopNavigationMenu() {
   const showFornecedores = canAccessRoute('/fornecedores');
   const showRepresentantes = canAccessRoute('/representantes');
   const showFormasPagamento = canAccessRoute('/formas-pagamento') || isAdmin;
-  const showCadastros = showClientes || showProdutos || showFornecedores || showFormasPagamento;
+  const showVendedores = canAccessRoute('/vendedores') || isAdmin;
+  const showCadastros = showClientes || showProdutos || showFornecedores || showFormasPagamento || showVendedores;
 
   const showPreVenda = canAccessRoute('/pre-venda');
   const showNfe = canAccessRoute('/nfe');
@@ -224,38 +239,38 @@ export function TopNavigationMenu() {
   const showConfig = isAdmin || canAccessRoute('/configuracoes') || canAccessRoute('/admin/usuarios') || canAccessRoute('/admin/perfis') || canAccessRoute('/admin/logs');
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-surface/95 backdrop-blur-md transition-colors">
+    <header className="sticky top-0 z-40 w-full border-b border-[#2A2723] bg-[#090705]/95 backdrop-blur-md transition-colors">
       <div className="mx-auto flex h-16 w-full items-center justify-between px-[3%]">
         
         {/* Brand & Main Navigation (Desktop) */}
         <div className="flex items-center gap-6 lg:gap-8">
-          {/* Logo Oficial com Glow Neon */}
+          {/* Logo Oficial NARDO PURO */}
           <Link
             href="/dashboard"
-            className="flex items-center gap-2.5 sm:gap-3 outline-none group focus-visible:ring-2 focus-visible:ring-sky-500 rounded-3 shrink-0"
+            className="flex items-center gap-2.5 sm:gap-3 outline-none group focus-visible:ring-2 focus-visible:ring-brand-primary rounded-lg shrink-0"
           >
             <div className="relative flex items-center justify-center transition-all duration-300 group-hover:scale-105 shrink-0">
               <Image
-                src="/img/logo_tiinformatica.png"
-                alt="Logo TIinformatica"
+                src="/img/logomarcar_oficial.png"
+                alt="Logo NARDO PURO"
                 width={48}
                 height={48}
                 priority
-                className="h-10 w-10 sm:h-11 sm:w-11 object-contain drop-shadow-[0_0_14px_rgba(0,229,255,0.6)]"
+                className="h-10 w-10 sm:h-11 sm:w-11 object-contain drop-shadow-sm"
               />
             </div>
             <div className="flex flex-col min-w-0 shrink-0">
               <div className="flex items-center gap-1.5 whitespace-nowrap">
-                <span className="font-display text-base sm:text-lg font-extrabold tracking-tight text-fg-primary leading-tight">
-                  TIinformática
+                <span className="font-sans text-base sm:text-lg font-extrabold tracking-tight text-[#F8F5EE] leading-tight">
+                  NARDO PURO
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 dark:bg-sky-950/40 border border-sky-500/20 px-2 py-0.5 text-[10px] font-bold text-sky-600 dark:text-[#38bdf8]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#00e5ff]" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-brand-gold-900/60 border border-brand-gold-500/30 px-2 py-0.5 text-[10px] font-bold text-brand-gold-300">
+                  <span className="h-1.5 w-1.5 rounded-full bg-brand-primary" />
                   ERP
                 </span>
               </div>
-              <span className="text-[8.5pt] sm:text-[9.5pt] md:text-[10pt] text-fg-muted font-medium tracking-wide whitespace-nowrap leading-tight">
-                Gestão Empresarial Cloud
+              <span className="text-xs text-[#AAA399] font-medium tracking-wide whitespace-nowrap leading-tight">
+                Gestão Empresarial
               </span>
             </div>
           </Link>
@@ -271,13 +286,17 @@ export function TopNavigationMenu() {
                     <Link
                       href="/dashboard"
                       className={cn(
-                        'inline-flex h-9 items-center justify-center gap-2 rounded-3 px-3.5 py-1.5 text-tgph-2 font-medium transition-all duration-150',
+                        'inline-flex h-9 items-center justify-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-all duration-150',
                         isDashboardActive
-                          ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]'
-                          : 'text-fg-secondary hover:bg-brand-100 hover:text-fg-primary',
+                          ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40 shadow-xs'
+                          : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-[#F8F5EE]',
                       )}
                     >
-                      <LayoutDashboard size={16} strokeWidth={isDashboardActive ? 2.2 : 1.8} className={isDashboardActive ? 'text-[#0f172a] dark:text-[#f8fafc]' : ''} />
+                      <LayoutDashboard
+                        size={16}
+                        strokeWidth={isDashboardActive ? 2.2 : 1.8}
+                        className={isDashboardActive ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
                       <span>Dashboard</span>
                     </Link>
                   </NavigationMenuItem>
@@ -286,14 +305,20 @@ export function TopNavigationMenu() {
                 {/* 2. Cadastros */}
                 {showCadastros && (
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className={cn(
-                      isCadastrosActive && 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]'
-                    )}>
-                      <Users size={16} className={isCadastrosActive ? 'text-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-muted'} />
+                    <NavigationMenuTrigger
+                      className={cn(
+                        isCadastrosActive &&
+                          'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40 shadow-xs',
+                      )}
+                    >
+                      <Users
+                        size={16}
+                        className={isCadastrosActive ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
                       <span>Cadastros</span>
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
-                      <div className="grid w-[500px] grid-cols-2 gap-2 p-3">
+                      <div className="grid w-[560px] grid-cols-2 gap-2 p-3">
                         {showClientes && (
                           <NavItemCard
                             href="/clientes"
@@ -327,6 +352,14 @@ export function TopNavigationMenu() {
                             description="PIX, cartão, boleto, crediário e outras"
                           />
                         )}
+                        {showVendedores && (
+                          <NavItemCard
+                            href="/vendedores"
+                            icon={UserCog}
+                            title="Vendedores"
+                            description="Equipe de vendas, comissão e vínculo de login"
+                          />
+                        )}
                       </div>
                     </NavigationMenuContent>
                   </NavigationMenuItem>
@@ -335,10 +368,16 @@ export function TopNavigationMenu() {
                 {/* 3. Vendas */}
                 {showVendas && (
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className={cn(
-                      isVendasActive && 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]'
-                    )}>
-                      <FileText size={16} className={isVendasActive ? 'text-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-muted'} />
+                    <NavigationMenuTrigger
+                      className={cn(
+                        isVendasActive &&
+                          'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40 shadow-xs',
+                      )}
+                    >
+                      <FileText
+                        size={16}
+                        className={isVendasActive ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
                       <span>Vendas</span>
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
@@ -347,7 +386,7 @@ export function TopNavigationMenu() {
                           <NavItemCard
                             href="/pre-venda"
                             icon={FileText}
-                            title="Pré-venda & Orçamentos"
+                            title="Vendas"
                             description="Emissão rápida de propostas e pedidos balcão"
                             badge="Balcão"
                             badgeVariant="accent"
@@ -362,19 +401,19 @@ export function TopNavigationMenu() {
                           />
                         )}
                         {showPreVenda && (
-                          <div className="col-span-2 flex items-center justify-between rounded-4 bg-gradient-to-r from-brand-100 via-brand-100 to-brand-200/60 p-3 border border-border/60">
+                          <div className="col-span-2 flex items-center justify-between rounded-lg bg-gradient-to-r from-[#171410] via-[#1D1914] to-[#141210] p-3 border border-brand-gold-500/30">
                             <div>
-                              <div className="flex items-center gap-1.5 text-accent-9 font-semibold text-tgph-2">
-                                <Sparkles size={14} />
+                              <div className="flex items-center gap-1.5 text-brand-gold-300 font-semibold text-sm">
+                                <Sparkles size={14} className="text-brand-gold-400" />
                                 <span>Venda Rápida F9</span>
                               </div>
-                              <p className="text-tgph-1 text-fg-muted mt-0.5">
+                              <p className="text-xs text-[#AAA399] mt-0.5">
                                 Abra um novo orçamento em menos de 10 segundos
                               </p>
                             </div>
                             <Link
                               href="/pre-venda"
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent-9 hover:underline whitespace-nowrap"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-brand-gold-300 hover:text-brand-gold-200 hover:underline whitespace-nowrap"
                             >
                               Emitir agora <ChevronRight size={12} />
                             </Link>
@@ -388,10 +427,16 @@ export function TopNavigationMenu() {
                 {/* 4. Estoque */}
                 {showEstoque && (
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className={cn(
-                      isEstoqueActive && 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]'
-                    )}>
-                      <Boxes size={16} className={isEstoqueActive ? 'text-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-muted'} />
+                    <NavigationMenuTrigger
+                      className={cn(
+                        isEstoqueActive &&
+                          'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40 shadow-xs',
+                      )}
+                    >
+                      <Boxes
+                        size={16}
+                        className={isEstoqueActive ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
                       <span>Estoque</span>
                     </NavigationMenuTrigger>
                     <NavigationMenuContent>
@@ -407,8 +452,6 @@ export function TopNavigationMenu() {
                           icon={AlertTriangle}
                           title="Alertas de Reposição"
                           description="Itens abaixo do estoque mínimo"
-                          badge="8 Críticos"
-                          badgeVariant="warning"
                         />
                         {showProdutos && (
                           <NavItemCard
@@ -429,10 +472,16 @@ export function TopNavigationMenu() {
                 {/* 5. Financeiro */}
                 {showFinanceiro && (
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className={cn(
-                      isFinanceiroActive && 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]'
-                    )}>
-                      <ArrowDownCircle size={16} className={isFinanceiroActive ? 'text-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-muted'} />
+                    <NavigationMenuTrigger
+                      className={cn(
+                        isFinanceiroActive &&
+                          'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40 shadow-xs',
+                      )}
+                    >
+                      <ArrowDownCircle
+                        size={16}
+                        className={isFinanceiroActive ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
                       <span>Financeiro</span>
                     </NavigationMenuTrigger>
                     <NavigationMenuContent className="left-auto right-0">
@@ -469,10 +518,16 @@ export function TopNavigationMenu() {
                 {/* 6. CRM */}
                 {showCrm && (
                   <NavigationMenuItem>
-                    <NavigationMenuTrigger className={cn(
-                      isCrmActive && 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]'
-                    )}>
-                      <Headphones size={16} className={isCrmActive ? 'text-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-muted'} />
+                    <NavigationMenuTrigger
+                      className={cn(
+                        isCrmActive &&
+                          'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40 shadow-xs',
+                      )}
+                    >
+                      <Headphones
+                        size={16}
+                        className={isCrmActive ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
                       <span>CRM</span>
                     </NavigationMenuTrigger>
                     <NavigationMenuContent className="left-auto right-0">
@@ -510,69 +565,51 @@ export function TopNavigationMenu() {
           <button
             type="button"
             onClick={toggle}
-            className="flex h-9 w-9 items-center justify-center rounded-3 text-fg-secondary transition-colors hover:bg-brand-100 hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-accent-9 cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#D3CEC3] transition-colors hover:bg-[#1A1612] hover:text-[#F8F5EE] focus-visible:ring-2 focus-visible:ring-brand-primary cursor-pointer"
             title={theme === 'dark' ? 'Alternar para Modo Claro' : 'Alternar para Modo Escuro'}
             aria-label="Alternar modo escuro"
           >
             {theme === 'dark' ? (
-              <Sun size={18} className="text-amber-400 hover:rotate-45 transition-transform" />
+              <Sun size={18} className="text-brand-gold-300 hover:rotate-45 transition-transform" />
             ) : (
-              <Moon size={18} />
+              <Moon size={18} className="text-[#D3CEC3]" />
             )}
           </button>
 
           {/* 2. Notificações Trigger */}
-          <div className="relative">
+          <div className="relative" ref={notificationsRef}>
             <button
               type="button"
               onClick={() => setNotificationsOpen(!notificationsOpen)}
-              className="relative flex h-9 w-9 items-center justify-center rounded-3 text-fg-secondary transition-colors hover:bg-brand-100 hover:text-fg-primary focus-visible:ring-2 focus-visible:ring-accent-9 cursor-pointer"
+              className={cn(
+                'relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-brand-primary cursor-pointer',
+                notificationsOpen
+                  ? 'bg-brand-gold-500/15 text-brand-gold-300 font-bold border border-brand-gold-500/40 shadow-xs'
+                  : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-[#F8F5EE]',
+              )}
               aria-label="Notificações"
               title="Notificações"
             >
               <Bell size={18} />
-              <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500" />
             </button>
 
             {/* Notifications Dropdown Modal */}
             {notificationsOpen && (
-              <div className="absolute right-0 top-11 z-50 w-80 sm:w-96 rounded-4 border border-border bg-surface p-4 shadow-3 animate-in fade-in zoom-in-95 duration-150">
-                <div className="flex items-center justify-between border-b border-border pb-2.5 mb-3">
+              <div className="absolute right-0 top-11 z-50 w-80 sm:w-96 rounded-xl border border-[#2A2723] bg-[#0D0C0A] p-4 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+                <div className="flex items-center justify-between border-b border-[#2A2723] pb-2.5 mb-3">
                   <div className="flex items-center gap-2">
-                    <Bell size={16} className="text-accent-9" />
-                    <h4 className="text-tgph-2 font-bold text-fg-primary">Notificações</h4>
+                    <Bell size={16} className="text-brand-primary" />
+                    <h4 className="text-sm font-bold text-[#F8F5EE]">Notificações</h4>
                   </div>
-                  <span className="rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400">
-                    2 Novas
-                  </span>
                 </div>
-                <div className="space-y-2 text-xs">
-                  <div className="flex items-start gap-2.5 rounded-3 p-2 hover:bg-brand-100 transition-colors">
-                    <div className="rounded-full bg-amber-500/15 p-1.5 text-amber-600 shrink-0">
-                      <AlertTriangle size={14} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-tgph-1 font-semibold text-fg-primary">
-                        Estoque Baixo: SSD NVMe 1TB Kingston
-                      </p>
-                      <p className="text-[11px] text-fg-muted">
-                        Restam apenas 2 unidades no almoxarifado
-                      </p>
-                    </div>
+                <div className="flex flex-col items-center justify-center py-6 px-4 text-center">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#141210] border border-[#2A2723] text-[#AAA399] mb-2.5">
+                    <BellOff size={18} className="text-[#8A857C]" />
                   </div>
-                  <div className="flex items-start gap-2.5 rounded-3 p-2 hover:bg-brand-100 transition-colors">
-                    <div className="rounded-full bg-blue-500/15 p-1.5 text-blue-600 shrink-0">
-                      <CircleDot size={14} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-tgph-1 font-semibold text-fg-primary">
-                        Nova Pré-venda #0000000144
-                      </p>
-                      <p className="text-[11px] text-fg-muted">
-                        Vendedor Otávio emitiu pedido de R$ 90,00
-                      </p>
-                    </div>
-                  </div>
+                  <p className="text-xs font-semibold text-[#F8F5EE]">Nenhuma notificação no momento</p>
+                  <p className="text-[11px] text-[#8A857C] mt-1 max-w-[240px]">
+                    Você está em dia com todas as atualizações e alertas do sistema.
+                  </p>
                 </div>
               </div>
             )}
@@ -583,10 +620,10 @@ export function TopNavigationMenu() {
             <Link
               href="/configuracoes"
               className={cn(
-                'flex h-9 w-9 items-center justify-center rounded-3 transition-colors focus-visible:ring-2 focus-visible:ring-accent-9',
+                'flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus-visible:ring-2 focus-visible:ring-brand-primary',
                 isConfigActive
-                  ? 'bg-[#dfdfdf] text-[#0f172a] font-bold dark:bg-[#0f172a] dark:text-[#f8fafc]'
-                  : 'text-fg-secondary hover:bg-brand-100 hover:text-fg-primary',
+                  ? 'bg-brand-gold-500/15 text-brand-gold-300 font-bold border border-brand-gold-500/40 shadow-xs'
+                  : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-[#F8F5EE]',
               )}
               title="Configurações do Sistema"
               aria-label="Configurações"
@@ -595,7 +632,7 @@ export function TopNavigationMenu() {
             </Link>
           )}
 
-          <div className="h-5 w-px bg-border/60 mx-1 hidden sm:block" />
+          <div className="h-5 w-px bg-[#2A2723] mx-1 hidden sm:block" />
 
           {/* 4. User Profile: Foto de perfil e Primeiro Nome dinâmicos */}
           <div
@@ -609,22 +646,22 @@ export function TopNavigationMenu() {
                   alt={userName}
                   width={36}
                   height={36}
-                  className="h-9 w-9 rounded-full object-cover shadow-sm ring-2 ring-purple-500/30"
+                  className="h-9 w-9 rounded-full object-cover shadow-sm ring-2 ring-brand-gold-500/30"
                 />
               ) : (
                 <div
                   className={cn(
-                    'flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-tr text-white font-extrabold text-xs shadow-sm ring-2 ring-purple-500/30',
+                    'flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-tr text-white font-extrabold text-xs shadow-sm ring-2 ring-brand-gold-500/30',
                     userAvatarBg,
                   )}
                 >
                   {userInitials}
                 </div>
               )}
-              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-surface" />
+              <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full bg-emerald-500 ring-2 ring-[#090705]" />
             </div>
             <div className="hidden sm:flex flex-col text-left">
-              <span className="text-[10pt] font-bold text-fg-primary tracking-tight leading-tight">
+              <span className="text-xs font-semibold text-[#F8F5EE] tracking-tight leading-tight">
                 {firstName}
               </span>
             </div>
@@ -634,7 +671,7 @@ export function TopNavigationMenu() {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-fg-muted transition-colors hover:bg-rose-500/10 hover:text-rose-600 focus-visible:ring-2 focus-visible:ring-rose-500 ml-1 cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-lg text-[#AAA399] transition-colors hover:bg-rose-500/15 hover:text-rose-400 focus-visible:ring-2 focus-visible:ring-rose-500 ml-1 cursor-pointer"
             title="Sair do sistema (Logout)"
             aria-label="Sair"
           >
@@ -644,7 +681,7 @@ export function TopNavigationMenu() {
           {/* Mobile Menu Toggle Button */}
           <button
             type="button"
-            className="flex lg:hidden h-9 w-9 items-center justify-center rounded-3 text-fg-secondary hover:bg-brand-100 hover:text-fg-primary ml-1 cursor-pointer"
+            className="flex lg:hidden h-9 w-9 items-center justify-center rounded-lg text-[#D3CEC3] hover:bg-[#1A1612] hover:text-[#F8F5EE] ml-1 cursor-pointer"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="Abrir Menu"
           >
@@ -656,45 +693,115 @@ export function TopNavigationMenu() {
 
       {/* Mobile Drawer Navigation */}
       {mobileOpen && (
-        <div className="border-t border-border bg-surface lg:hidden max-h-[calc(100vh-4rem)] overflow-y-auto p-4 space-y-4 shadow-3">
+        <div className="border-t border-[#2A2723] bg-[#090705] lg:hidden max-h-[calc(100vh-4rem)] overflow-y-auto p-4 space-y-4 shadow-2xl">
           <div className="space-y-1">
             {showDashboard && (
               <Link
                 href="/dashboard"
                 className={cn(
-                  'flex items-center gap-3 rounded-3 px-3 py-2.5 text-tgph-2 font-semibold',
-                  isDashboardActive ? 'bg-[#dfdfdf] text-[#0f172a] dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-primary hover:bg-brand-100',
+                  'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors',
+                  isDashboardActive
+                    ? 'bg-brand-gold-500/15 text-brand-gold-300 border border-brand-gold-500/40'
+                    : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
                 )}
               >
-                <LayoutDashboard size={18} />
+                <LayoutDashboard
+                  size={18}
+                  className={isDashboardActive ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                />
                 <span>Dashboard</span>
               </Link>
             )}
 
             {showCadastros && (
               <div className="pt-2">
-                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-brand-gold-400/90">
                   Cadastros
                 </p>
                 <div className="mt-1 space-y-0.5">
                   {showClientes && (
-                    <Link href="/clientes" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/clientes') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                      <Users size={16} /> Clientes
+                    <Link
+                      href="/clientes"
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                        pathname.startsWith('/clientes')
+                          ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                          : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                      )}
+                    >
+                      <Users
+                        size={16}
+                        className={pathname.startsWith('/clientes') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
+                      <span>Clientes</span>
                     </Link>
                   )}
                   {showProdutos && (
-                    <Link href="/produtos" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/produtos') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                      <Package size={16} /> Produtos & Peças
+                    <Link
+                      href="/produtos"
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                        pathname.startsWith('/produtos')
+                          ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                          : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                      )}
+                    >
+                      <Package
+                        size={16}
+                        className={pathname.startsWith('/produtos') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
+                      <span>Produtos & Peças</span>
                     </Link>
                   )}
                   {showFornecedores && (
-                    <Link href="/fornecedores" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/fornecedores') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                      <Truck size={16} /> Fornecedores
+                    <Link
+                      href="/fornecedores"
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                        pathname.startsWith('/fornecedores')
+                          ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                          : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                      )}
+                    >
+                      <Truck
+                        size={16}
+                        className={pathname.startsWith('/fornecedores') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
+                      <span>Fornecedores</span>
                     </Link>
                   )}
                   {showFormasPagamento && (
-                    <Link href="/formas-pagamento" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/formas-pagamento') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                      <Receipt size={16} /> Formas de Pagamento
+                    <Link
+                      href="/formas-pagamento"
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                        pathname.startsWith('/formas-pagamento')
+                          ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                          : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                      )}
+                    >
+                      <Receipt
+                        size={16}
+                        className={pathname.startsWith('/formas-pagamento') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
+                      <span>Formas de Pagamento</span>
+                    </Link>
+                  )}
+                  {showVendedores && (
+                    <Link
+                      href="/vendedores"
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                        pathname.startsWith('/vendedores')
+                          ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                          : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                      )}
+                    >
+                      <UserCog
+                        size={16}
+                        className={pathname.startsWith('/vendedores') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
+                      <span>Vendedores</span>
                     </Link>
                   )}
                 </div>
@@ -703,18 +810,42 @@ export function TopNavigationMenu() {
 
             {showVendas && (
               <div className="pt-2">
-                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-brand-gold-400/90">
                   Vendas
                 </p>
                 <div className="mt-1 space-y-0.5">
                   {showPreVenda && (
-                    <Link href="/pre-venda" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/pre-venda') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                      <FileText size={16} /> Pré-venda & Orçamentos
+                    <Link
+                      href="/pre-venda"
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                        pathname.startsWith('/pre-venda')
+                          ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                          : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                      )}
+                    >
+                      <FileText
+                        size={16}
+                        className={pathname.startsWith('/pre-venda') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
+                      <span>Vendas</span>
                     </Link>
                   )}
                   {showNfe && (
-                    <Link href="/nfe" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/nfe') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                      <Receipt size={16} /> Emissão NF-e
+                    <Link
+                      href="/nfe"
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                        pathname.startsWith('/nfe')
+                          ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                          : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                      )}
+                    >
+                      <Receipt
+                        size={16}
+                        className={pathname.startsWith('/nfe') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
+                      <span>Emissão NF-e</span>
                     </Link>
                   )}
                 </div>
@@ -723,12 +854,24 @@ export function TopNavigationMenu() {
 
             {showEstoque && (
               <div className="pt-2">
-                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-brand-gold-400/90">
                   Estoque
                 </p>
                 <div className="mt-1 space-y-0.5">
-                  <Link href="/estoque" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/estoque') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                    <TrendingUp size={16} /> Movimentações de Entrada
+                  <Link
+                    href="/estoque"
+                    className={cn(
+                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                      pathname.startsWith('/estoque')
+                        ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                        : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                    )}
+                  >
+                    <TrendingUp
+                      size={16}
+                      className={pathname.startsWith('/estoque') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                    />
+                    <span>Movimentações de Entrada</span>
                   </Link>
                 </div>
               </div>
@@ -736,18 +879,42 @@ export function TopNavigationMenu() {
 
             {showFinanceiro && (
               <div className="pt-2">
-                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-brand-gold-400/90">
                   Financeiro
                 </p>
                 <div className="mt-1 space-y-0.5">
                   {showContasReceber && (
-                    <Link href="/contas-receber" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/contas-receber') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                      <ArrowDownCircle size={16} /> Contas a Receber
+                    <Link
+                      href="/contas-receber"
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                        pathname.startsWith('/contas-receber')
+                          ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                          : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                      )}
+                    >
+                      <ArrowDownCircle
+                        size={16}
+                        className={pathname.startsWith('/contas-receber') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
+                      <span>Contas a Receber</span>
                     </Link>
                   )}
                   {showContasPagar && (
-                    <Link href="/contas-pagar" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/contas-pagar') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                      <ArrowUpCircle size={16} /> Contas a Pagar
+                    <Link
+                      href="/contas-pagar"
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                        pathname.startsWith('/contas-pagar')
+                          ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                          : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                      )}
+                    >
+                      <ArrowUpCircle
+                        size={16}
+                        className={pathname.startsWith('/contas-pagar') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
+                      <span>Contas a Pagar</span>
                     </Link>
                   )}
                 </div>
@@ -756,15 +923,39 @@ export function TopNavigationMenu() {
 
             {showCrm && (
               <div className="pt-2">
-                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-brand-gold-400/90">
                   CRM
                 </p>
                 <div className="mt-1 space-y-0.5">
-                  <Link href="/crm" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname === '/crm' ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                    <Headphones size={16} /> Atendimentos & Suporte
+                  <Link
+                    href="/crm"
+                    className={cn(
+                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                      pathname === '/crm'
+                        ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                        : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                    )}
+                  >
+                    <Headphones
+                      size={16}
+                      className={pathname === '/crm' ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                    />
+                    <span>Atendimentos & Suporte</span>
                   </Link>
-                  <Link href="/crm/agenda" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/crm/agenda') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                    <CalendarCheck size={16} /> Agenda
+                  <Link
+                    href="/crm/agenda"
+                    className={cn(
+                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                      pathname.startsWith('/crm/agenda')
+                        ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                        : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                    )}
+                  >
+                    <CalendarCheck
+                      size={16}
+                      className={pathname.startsWith('/crm/agenda') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                    />
+                    <span>Agenda</span>
                   </Link>
                 </div>
               </div>
@@ -772,31 +963,43 @@ export function TopNavigationMenu() {
 
             {showConfig && (
               <div className="pt-2">
-                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-fg-muted">
+                <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-brand-gold-400/90">
                   Administração
                 </p>
                 <div className="mt-1 space-y-0.5">
-                  <Link href="/configuracoes" className={cn('flex items-center gap-3 rounded-3 px-3 py-2 text-tgph-2 transition-colors', pathname.startsWith('/configuracoes') ? 'bg-[#dfdfdf] text-[#0f172a] font-semibold dark:bg-[#0f172a] dark:text-[#f8fafc]' : 'text-fg-secondary hover:bg-brand-100')}>
-                    <Settings size={16} /> Configurações do Sistema
+                  <Link
+                    href="/configuracoes"
+                    className={cn(
+                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                      pathname.startsWith('/configuracoes')
+                        ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                        : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                    )}
+                  >
+                    <Settings
+                      size={16}
+                      className={pathname.startsWith('/configuracoes') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                    />
+                    <span>Configurações do Sistema</span>
                   </Link>
                 </div>
               </div>
             )}
 
             {/* Informações do Usuário e Logout no Menu Mobile */}
-            <div className="pt-4 mt-3 border-t border-border flex items-center justify-between">
+            <div className="pt-4 mt-3 border-t border-[#2A2723] flex items-center justify-between">
               <div className="flex items-center gap-2.5">
                 <div
                   className={cn(
-                    'flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-tr text-white font-extrabold text-xs shadow-sm',
+                    'flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-tr text-white font-extrabold text-xs shadow-sm ring-1 ring-brand-gold-500/30',
                     userAvatarBg,
                   )}
                 >
                   {userInitials}
                 </div>
                 <div className="flex flex-col">
-                  <span className="text-xs font-bold text-fg-primary">{userName}</span>
-                  <span className="text-[10px] text-fg-muted truncate max-w-[150px]">
+                  <span className="text-xs font-bold text-[#F8F5EE]">{userName}</span>
+                  <span className="text-[10px] text-[#AAA399] truncate max-w-[150px]">
                     {user?.email || 'Conectado'}
                   </span>
                 </div>
@@ -805,7 +1008,7 @@ export function TopNavigationMenu() {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-1.5 rounded-3 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 px-3 py-1.5 text-xs font-semibold text-rose-300 hover:bg-rose-500/25 transition-colors cursor-pointer"
               >
                 <LogOut size={14} />
                 <span>Sair</span>

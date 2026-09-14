@@ -69,7 +69,7 @@ export function LandingSupport({ whatsappUrl }: LandingSupportProps) {
             </h2>
 
             <p className="mt-5 text-base sm:text-lg text-slate-300 font-sans leading-relaxed">
-              Mantenha sua operação sempre produtiva com suporte especializado em informática,
+              Mantenha sua operação sempre produtiva com suporte especializado,
               pensado e dimensionado para empresas de todos os portes.
             </p>
 

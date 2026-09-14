@@ -46,7 +46,7 @@ export function LandingProducts({ whatsappUrl }: LandingProductsProps) {
       category: 'Complemente sua estrutura',
       title: 'Acessórios e Suprimentos de TI',
       image: '/img/produtos/acessorios-suprimentos.jpg',
-      alt: 'Acessórios e Suprimentos de Informática',
+      alt: 'Acessórios e Suprimentos',
       badgeGradient: 'from-blue-600 to-indigo-600',
       description:
         'De teclados e mouses a cabos e suprimentos de impressão, fornecemos todos os itens essenciais para manter seu ambiente de trabalho completo, funcional e sempre preparado para a sua equipe.',

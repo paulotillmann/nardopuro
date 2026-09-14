@@ -7,6 +7,7 @@ export * from './perfil-acesso';
 export * from './fornecedores';
 export * from './movimentacoes-estoque';
 export * from './formas-pagamento';
+export * from './vendedores';
 export * from './vendas';
 export * from './ordens-servico';
 export * from './contas-receber';

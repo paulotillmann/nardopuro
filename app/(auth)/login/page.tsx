@@ -17,23 +17,23 @@ import {
   TrendingUp,
   Sparkles,
   Loader2,
-  Cpu,
-  Code2,
+  Crown,
   MessageSquare,
+  Building2,
 } from 'lucide-react';
 
 const MONTH_DATA = [
-  { month: 'Jan', height: 28, highlight: false },
-  { month: 'Fev', height: 35, highlight: false },
-  { month: 'Mar', height: 42, highlight: false },
-  { month: 'Abr', height: 50, highlight: false },
-  { month: 'Mai', height: 46, highlight: false },
-  { month: 'Jun', height: 60, highlight: false },
-  { month: 'Jul', height: 68, highlight: false },
-  { month: 'Ago', height: 75, highlight: false },
-  { month: 'Set', height: 82, highlight: true },
-  { month: 'Out', height: 88, highlight: true },
-  { month: 'Nov', height: 94, highlight: true },
+  { month: 'Jan', height: 32, highlight: false },
+  { month: 'Fev', height: 38, highlight: false },
+  { month: 'Mar', height: 45, highlight: false },
+  { month: 'Abr', height: 52, highlight: false },
+  { month: 'Mai', height: 48, highlight: false },
+  { month: 'Jun', height: 62, highlight: false },
+  { month: 'Jul', height: 70, highlight: false },
+  { month: 'Ago', height: 78, highlight: false },
+  { month: 'Set', height: 85, highlight: true },
+  { month: 'Out', height: 90, highlight: true },
+  { month: 'Nov', height: 96, highlight: true },
   { month: 'Dez', height: 100, highlight: true },
 ];
 
@@ -87,146 +87,143 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col lg:flex-row bg-[#050811] text-fg-primary antialiased selection:bg-[#00e5ff] selection:text-black">
+    <div className="flex min-h-screen w-full flex-col lg:flex-row bg-[#090705] text-[#1B1916] antialiased selection:bg-[#C7A05D] selection:text-[#090705]">
       {/* ─────────────────────────────────────────────────────────────
-          PAINEL ESQUERDO (Cyber-Tech Dark Hero / Inspirado na Logo)
+          PAINEL ESQUERDO (NARDO PURO — Executive Dark & Gold Branding)
           ───────────────────────────────────────────────────────────── */}
-      <div className="relative hidden w-full lg:flex lg:w-[48%] xl:w-[46%] flex-col justify-between overflow-hidden bg-[#050811] p-10 xl:p-14 text-white border-r border-sky-500/10">
-        {/* Glows com as cores da logomarca: Ciano Neon (#00e5ff) e Azul Tecnológico (#38bdf8 / #0284c7) */}
-        <div className="pointer-events-none absolute -top-28 -left-28 h-[480px] w-[480px] rounded-full bg-[#00e5ff]/15 blur-[140px]" />
-        <div className="pointer-events-none absolute top-1/3 -right-28 h-[420px] w-[420px] rounded-full bg-[#38bdf8]/15 blur-[140px]" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/4 h-[350px] w-[350px] rounded-full bg-[#0284c7]/25 blur-[120px]" />
+      <div className="relative hidden w-full lg:flex lg:w-[50%] xl:w-[48%] flex-col justify-between overflow-hidden bg-[#090705] p-10 xl:p-14 text-[#F8F5EE] border-r border-[#2A2723]">
+        {/* Glows Dourados e Luxuosos com as cores oficiais de NARDO PURO */}
+        <div className="pointer-events-none absolute -top-32 -left-32 h-[520px] w-[520px] rounded-full bg-[#C7A05D]/12 blur-[150px]" />
+        <div className="pointer-events-none absolute top-1/3 -right-32 h-[450px] w-[450px] rounded-full bg-[#EAC881]/10 blur-[150px]" />
+        <div className="pointer-events-none absolute -bottom-32 left-1/4 h-[380px] w-[380px] rounded-full bg-[#7C633D]/20 blur-[130px]" />
 
-        {/* Textura sutil de micro-circuitos / grid tecnológico */}
+        {/* Textura sutil de micro-linhas refinadas */}
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.04]"
+          className="pointer-events-none absolute inset-0 opacity-[0.035]"
           style={{
             backgroundImage:
-              'radial-gradient(circle at 1px 1px, rgba(0, 229, 255, 0.4) 1px, transparent 0), linear-gradient(to right, rgba(0, 229, 255, 0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(0, 229, 255, 0.05) 1px, transparent 1px)',
-            backgroundSize: '32px 32px, 32px 32px, 32px 32px',
+              'radial-gradient(circle at 1px 1px, rgba(199, 160, 93, 0.6) 1px, transparent 0), linear-gradient(to right, rgba(199, 160, 93, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(199, 160, 93, 0.08) 1px, transparent 1px)',
+            backgroundSize: '36px 36px, 36px 36px, 36px 36px',
           }}
         />
 
-        {/* Top bar: Brand Logo Oficial com Brilho Neon */}
+        {/* Top bar: Brand Logo Oficial com Acabamento Dourado Nobre */}
         <div className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-4 group cursor-default">
-            <div className="relative flex items-center justify-center transition-all duration-300 group-hover:scale-105">
+          <div className="flex items-center gap-3.5 group cursor-default">
+            <div className="relative flex items-center justify-center shrink-0">
               <Image
-                src="/img/logo_tiinformatica.png"
-                alt="Logo TIinformatica"
-                width={70}
-                height={70}
+                src="/img/logomarcar_oficial.png"
+                alt="Logo NARDO PURO"
+                width={96}
+                height={96}
                 priority
-                className="h-[68px] w-[68px] object-contain drop-shadow-[0_0_20px_rgba(0,229,255,0.6)]"
+                className="h-[86px] w-[86px] object-contain transition-transform duration-300 group-hover:scale-105"
               />
             </div>
             <div className="flex flex-col">
-              <span className="font-display text-3xl font-bold tracking-tight text-white leading-tight">
-                TI<span className="text-transparent bg-clip-text bg-gradient-to-r from-[#00e5ff] via-[#38bdf8] to-[#60a5fa]">informatica</span>
+              <span className="font-tight text-2xl font-bold tracking-wider text-[#F8F5EE] leading-tight">
+                NARDO <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#EAC881] via-[#C7A05D] to-[#D9B36D]">PURO</span>
               </span>
-              <span className="text-xs uppercase font-bold tracking-widest text-sky-400/90 flex items-center gap-1.5 mt-0.5">
-                <Cpu className="h-3.5 w-3.5 text-[#00e5ff]" />
-                ERP Enterprise
+              <span className="text-[10px] uppercase font-semibold tracking-[0.2em] text-[#C7A05D] flex items-center gap-1.5 mt-0.5">
+                <Crown className="h-3 w-3 text-[#EAC881]" />
+                Gestão Empresarial
               </span>
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-950/40 px-3.5 py-1 text-xs font-medium text-[#38bdf8] backdrop-blur-md shadow-[0_0_15px_rgba(0,229,255,0.15)]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#C7A05D]/30 bg-[#171410]/80 px-3.5 py-1 text-xs font-medium text-[#EAC881] backdrop-blur-md shadow-[0_2px_12px_rgba(0,0,0,0.4)]">
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#00e5ff] opacity-75" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#00e5ff]" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#C7A05D] opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-[#C7A05D]" />
             </span>
-            <span className="tracking-wide">ERP CLOUD • ONLINE</span>
+            <span className="tracking-wide text-[11px] font-medium">SISTEMA ATIVO</span>
           </div>
         </div>
 
         {/* Hero headline & description */}
-        <div className="relative z-10 my-auto py-4 xl:py-8 space-y-4 xl:space-y-6 max-w-xl">
-          <div className="space-y-2.5 sm:space-y-3">
-            <div className="inline-flex items-center gap-1.5 rounded-[5px] bg-sky-500/10 px-2 py-0.5 text-[clamp(0.575rem,0.68vw,0.6875rem)] font-semibold uppercase tracking-wider text-sky-300 border border-sky-500/25 backdrop-blur-sm">
-              <Sparkles className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-[#00e5ff]" />
-              Alta Performance & Gestão 360°
+        <div className="relative z-10 my-auto py-6 xl:py-10 space-y-5 xl:space-y-7 max-w-xl">
+          <div className="space-y-3">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-[#C7A05D]/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#EAC881] border border-[#C7A05D]/25 backdrop-blur-sm">
+              <Sparkles className="h-3 w-3 text-[#EAC881]" />
+              Excelência & Controle Corporativo
             </div>
 
-            <h1 className="font-tight text-[clamp(1.55rem,2.25vw,2.65rem)] font-medium leading-[1.18] tracking-tight text-white">
-              Sua empresa,{' '}
-              <span className="font-serif italic font-normal text-transparent bg-clip-text bg-gradient-to-r from-[#00f2fe] via-[#38bdf8] to-[#60a5fa]">
-                totalmente
-              </span>{' '}
-              sob controle.
+            <h1 className="font-tight text-[clamp(1.75rem,2.5vw,3rem)] font-medium leading-[1.16] tracking-tight text-[#F8F5EE]">
+              A sofisticação da gestão executiva em sua{' '}
+              <span className="font-serif italic font-normal text-transparent bg-clip-text bg-gradient-to-r from-[#F6EACD] via-[#EAC881] to-[#C7A05D]">
+                máxima precisão.
+              </span>
             </h1>
 
-            <p className="text-[clamp(0.8rem,0.85vw,0.95rem)] text-slate-300 font-normal leading-relaxed max-w-md">
-              Métricas financeiras em tempo real, emissão fiscal automatizada e controle de estoque com a velocidade e estabilidade que o seu negócio exige.
+            <p className="text-[clamp(0.85rem,0.95vw,1rem)] text-[#AAA399] font-normal leading-relaxed max-w-lg">
+              Controle financeiro, fluxo de caixa, estoque, vendas e faturamento reunidos em uma experiência moderna, segura e de alta produtividade.
             </p>
           </div>
 
-          {/* Stats / KPI Card (Proporção compacta e fluida) */}
-          <div className="rounded-xl sm:rounded-2xl border border-sky-500/20 bg-slate-900/40 p-2.5 sm:p-[clamp(0.65rem,0.95vw,1rem)] backdrop-blur-2xl shadow-[0_10px_35px_rgba(0,0,0,0.6)]">
-            <div className="grid grid-cols-3 divide-x divide-sky-500/15 text-center">
-              <div className="px-1">
-                <div className="font-display text-[clamp(1rem,1.3vw,1.45rem)] font-bold tracking-tight text-white leading-tight">
+          {/* KPI Card Executivo com Borda e Destaque Dourado */}
+          <div className="rounded-xl border border-[#312B23] bg-[#141210]/90 p-4 sm:p-5 backdrop-blur-2xl shadow-[0_12px_35px_rgba(0,0,0,0.7)]">
+            <div className="grid grid-cols-3 divide-x divide-[#312B23] text-center">
+              <div className="px-2">
+                <div className="font-tight text-[clamp(1.1rem,1.4vw,1.55rem)] font-bold tracking-tight text-[#F8F5EE] leading-tight">
                   R$ 48M+
                 </div>
-                <div className="mt-0.5 text-[clamp(0.6rem,0.68vw,0.72rem)] font-medium text-sky-300/70">
-                  Gerenciados
+                <div className="mt-1 text-[clamp(0.65rem,0.72vw,0.75rem)] font-medium text-[#AAA399]">
+                  Movimentados
                 </div>
               </div>
-              <div className="px-1">
-                <div className="font-display text-[clamp(1rem,1.3vw,1.45rem)] font-bold tracking-tight text-white leading-tight">
-                  15.4k+
+              <div className="px-2">
+                <div className="font-tight text-[clamp(1.1rem,1.4vw,1.55rem)] font-bold tracking-tight text-[#F8F5EE] leading-tight">
+                  99.8%
                 </div>
-                <div className="mt-0.5 text-[clamp(0.6rem,0.68vw,0.72rem)] font-medium text-sky-300/70">
-                  Usuários Ativos
+                <div className="mt-1 text-[clamp(0.65rem,0.72vw,0.75rem)] font-medium text-[#AAA399]">
+                  Eficiência Fiscal
                 </div>
               </div>
-              <div className="px-1">
-                <div className="flex items-center justify-center gap-1 font-display text-[clamp(1rem,1.3vw,1.45rem)] font-bold tracking-tight text-white leading-tight">
-                  4.9 <span className="text-[#00e5ff] text-[clamp(0.85rem,1vw,1.1rem)]">★</span>
+              <div className="px-2">
+                <div className="flex items-center justify-center gap-1 font-tight text-[clamp(1.1rem,1.4vw,1.55rem)] font-bold tracking-tight text-[#F8F5EE] leading-tight">
+                  4.9 <span className="text-[#C7A05D] text-[clamp(0.9rem,1.1vw,1.2rem)]">★</span>
                 </div>
-                <div className="mt-0.5 text-[clamp(0.6rem,0.68vw,0.72rem)] font-medium text-sky-300/70">
-                  Avaliação
+                <div className="mt-1 text-[clamp(0.65rem,0.72vw,0.75rem)] font-medium text-[#AAA399]">
+                  Satisfação
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Micro Performance Bar Chart Widget (Proporção compacta e fluida) */}
-          <div className="space-y-1 sm:space-y-1.5 rounded-xl border border-sky-500/15 bg-slate-950/40 p-2.5 sm:p-[clamp(0.6rem,0.85vw,0.9rem)] backdrop-blur-xl">
-            <div className="flex items-center justify-between text-[clamp(0.55rem,0.64vw,0.6875rem)] font-semibold tracking-wider text-slate-400">
-              <span className="uppercase flex items-center gap-1">
-                <span className="h-1 w-1 rounded-full bg-[#00e5ff]" />
-                Desempenho Comercial • 12 Meses
+          {/* Micro Performance Widget em Tons Dourados */}
+          <div className="space-y-2 rounded-xl border border-[#312B23]/80 bg-[#0D0C0A]/80 p-3.5 sm:p-4 backdrop-blur-xl">
+            <div className="flex items-center justify-between text-[11px] font-semibold tracking-wider text-[#AAA399]">
+              <span className="uppercase flex items-center gap-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-[#C7A05D]" />
+                Performance Operacional • 12 Meses
               </span>
-              <span className="inline-flex items-center gap-0.5 font-semibold text-[#00e5ff]">
-                <TrendingUp className="h-2.5 w-2.5" /> +34.2%
+              <span className="inline-flex items-center gap-1 font-semibold text-[#EAC881]">
+                <TrendingUp className="h-3 w-3" /> +34.8%
               </span>
             </div>
 
-            <div className="flex h-[clamp(2.2rem,2.8vw,3.2rem)] items-end justify-between gap-1 pt-1">
+            <div className="flex h-12 items-end justify-between gap-1 pt-1.5">
               {MONTH_DATA.map((item, idx) => (
                 <div
                   key={idx}
                   className="group relative flex flex-1 flex-col items-center gap-0.5 h-full justify-end"
                 >
-                  {/* Bar */}
                   <div
                     style={{ height: `${item.height}%` }}
-                    className={`w-full rounded-t-[2px] transition-all duration-500 ease-out group-hover:brightness-125 ${
+                    className={`w-full rounded-t-[3px] transition-all duration-300 ease-out group-hover:brightness-125 ${
                       item.highlight
-                        ? 'bg-gradient-to-t from-[#0284c7] via-[#00e5ff] to-[#38bdf8] shadow-[0_0_8px_rgba(0,229,255,0.45)]'
-                        : 'bg-slate-700/50 group-hover:bg-slate-600'
+                        ? 'bg-gradient-to-t from-[#A3814C] via-[#C7A05D] to-[#EAC881] shadow-[0_0_10px_rgba(199,160,93,0.35)]'
+                        : 'bg-[#2A2723] group-hover:bg-[#3B2E1E]'
                     }`}
                   />
-                  {/* Tooltip on hover */}
-                  <div className="absolute -top-5 opacity-0 group-hover:opacity-100 transition-opacity bg-slate-900 border border-sky-500/30 text-[8px] text-white px-1.5 py-0.5 rounded shadow-lg pointer-events-none whitespace-nowrap z-20">
+                  <div className="absolute -top-6 opacity-0 group-hover:opacity-100 transition-opacity bg-[#141210] border border-[#C7A05D]/40 text-[9px] text-[#F8F5EE] px-1.5 py-0.5 rounded shadow-lg pointer-events-none whitespace-nowrap z-20">
                     {item.month}: {item.height}%
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="flex justify-between text-[clamp(0.5rem,0.58vw,0.625rem)] font-medium text-slate-500 pt-0.5">
+            <div className="flex justify-between text-[10px] font-medium text-[#8A857C] pt-1">
               <span>Jan</span>
               <span>Abr</span>
               <span>Jul</span>
@@ -236,36 +233,41 @@ export default function LoginPage() {
         </div>
 
         {/* Left Footer info */}
-        <div className="relative z-10 flex items-center justify-between pt-4 text-xs text-slate-500 border-t border-sky-500/10">
-          <span>© {new Date().getFullYear()} TIinformatica Tecnologia.</span>
-          <span className="font-mono text-[11px] text-sky-400/60">v2.4 Enterprise Cloud</span>
+        <div className="relative z-10 flex items-center justify-between pt-4 text-xs text-[#8A857C] border-t border-[#2A2723]">
+          <span>© {new Date().getFullYear()} NARDO PURO. Todos os direitos reservados.</span>
+          <span className="font-mono text-[11px] text-[#C7A05D]">v2.4 Enterprise Cloud</span>
         </div>
       </div>
 
       {/* ─────────────────────────────────────────────────────────────
-          PAINEL DIREITO (Formulário de Autenticação)
+          PAINEL DIREITO (Formulário Limpo, Acessível e Confortável)
           ───────────────────────────────────────────────────────────── */}
-      <div className="flex flex-1 flex-col justify-between bg-white px-6 py-10 sm:px-12 md:px-16 lg:px-16 xl:px-24">
+      <div className="flex flex-1 flex-col justify-between bg-[#F7F6F2] px-6 py-10 sm:px-12 md:px-16 lg:px-16 xl:px-24">
         {/* Mobile Header (Shown on small screens) */}
         <div className="flex items-center justify-between lg:hidden mb-8">
           <div className="flex items-center gap-3">
-            <div className="relative flex items-center justify-center">
+            <div className="relative flex items-center justify-center shrink-0">
               <Image
-                src="/img/logo_tiinformatica.png"
-                alt="Logo TIinformatica"
-                width={56}
-                height={56}
+                src="/img/logomarcar_oficial.png"
+                alt="Logo NARDO PURO"
+                width={48}
+                height={48}
                 priority
-                className="h-12 w-12 object-contain drop-shadow-[0_0_12px_rgba(0,229,255,0.4)]"
+                className="h-11 w-11 object-contain rounded-lg"
               />
             </div>
-            <span className="font-display text-2xl font-bold text-slate-900 leading-tight">
-              TI<span className="text-[#0284c7]">informatica</span>
-            </span>
+            <div className="flex flex-col">
+              <span className="font-tight text-xl font-bold text-[#1B1916] leading-tight">
+                NARDO <span className="text-[#C7A05D]">PURO</span>
+              </span>
+              <span className="text-[10px] uppercase font-semibold text-[#8A857C] tracking-wider">
+                Gestão Empresarial
+              </span>
+            </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-semibold text-sky-700 border border-sky-200">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#0284c7] animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FBF6EA] px-2.5 py-1 text-xs font-semibold text-[#7C633D] border border-[#ECD49C]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#C7A05D] animate-pulse" />
             Online
           </span>
         </div>
@@ -273,30 +275,34 @@ export default function LoginPage() {
         {/* Top spacer on desktop to balance vertical layout */}
         <div className="hidden lg:block h-6" />
 
-        {/* Form Container */}
-        <div className="mx-auto w-full max-w-[420px] space-y-7">
+        {/* Form Container (Card Branco Elegante) */}
+        <div className="mx-auto w-full max-w-[440px] bg-white rounded-2xl border border-[#E4E0D8] p-8 sm:p-10 shadow-sm shadow-[#1B1916]/5 space-y-7">
           {/* Header */}
-          <div className="space-y-2">
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#A3814C]">
+              <Building2 className="w-3.5 h-3.5 text-[#C7A05D]" />
+              Painel de Acesso
+            </div>
+            <h2 className="font-tight text-2xl sm:text-3xl font-bold tracking-tight text-[#1B1916]">
               Bem-vindo de volta
             </h2>
-            <p className="text-sm sm:text-base text-slate-500 font-normal">
-              Acesse sua conta para entrar no ERP.
+            <p className="text-sm text-[#625E57] font-normal">
+              Informe suas credenciais para gerenciar sua empresa.
             </p>
           </div>
 
           {/* Form */}
           <form onSubmit={onSubmit} className="space-y-5">
             {/* Campo E-mail */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <label
                 htmlFor="email"
-                className="block text-[11px] font-bold tracking-wider text-slate-600 uppercase"
+                className="block text-[12px] font-semibold text-[#1B1916]"
               >
                 E-mail Corporativo
               </label>
-              <div className="relative rounded-xl transition-all">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+              <div className="relative rounded-lg transition-all">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#8A857C]">
                   <Mail className="h-4 w-4" />
                 </div>
                 <input
@@ -305,22 +311,22 @@ export default function LoginPage() {
                   type="email"
                   required
                   autoComplete="email"
-                  placeholder="seu@tiinformatica.com.br"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 pl-10 pr-4 text-sm font-medium text-slate-900 placeholder:text-slate-400 transition-colors duration-150 focus:border-black focus:bg-white focus:outline-none focus:ring-0"
+                  placeholder="seu@nardopuro.com.br"
+                  className="w-full rounded-lg border border-[#E4E0D8] bg-[#F7F6F2] py-2.5 pl-10 pr-4 text-sm font-medium text-[#1B1916] placeholder:text-[#AAA59B] transition-colors duration-150 focus:border-[#C7A05D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C7A05D]/20"
                 />
               </div>
             </div>
 
             {/* Campo Senha */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <label
                 htmlFor="password"
-                className="block text-[11px] font-bold tracking-wider text-slate-600 uppercase"
+                className="block text-[12px] font-semibold text-[#1B1916]"
               >
                 Senha de Acesso
               </label>
-              <div className="relative rounded-xl transition-all">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+              <div className="relative rounded-lg transition-all">
+                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#8A857C]">
                   <Lock className="h-4 w-4" />
                 </div>
                 <input
@@ -330,13 +336,13 @@ export default function LoginPage() {
                   required
                   autoComplete="current-password"
                   placeholder="••••••••"
-                  className="w-full rounded-xl border border-slate-200 bg-slate-50/70 py-3 pl-10 pr-11 text-sm font-medium text-slate-900 placeholder:text-slate-400 transition-colors duration-150 focus:border-black focus:bg-white focus:outline-none focus:ring-0"
+                  className="w-full rounded-lg border border-[#E4E0D8] bg-[#F7F6F2] py-2.5 pl-10 pr-11 text-sm font-medium text-[#1B1916] placeholder:text-[#AAA59B] transition-colors duration-150 focus:border-[#C7A05D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C7A05D]/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
                   tabIndex={-1}
-                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-slate-400 hover:text-slate-700 transition-colors focus:outline-none cursor-pointer"
+                  className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#8A857C] hover:text-[#1B1916] transition-colors focus:outline-none cursor-pointer"
                   aria-label={showPassword ? 'Ocultar senha' : 'Exibir senha'}
                 >
                   {showPassword ? (
@@ -350,14 +356,13 @@ export default function LoginPage() {
 
             {/* Opções: Lembrar de mim & Recuperação de senha */}
             <div className="flex items-center justify-between pt-1">
-              <label className="flex items-center gap-2.5 cursor-pointer select-none">
+              <label className="flex items-center gap-2 cursor-pointer select-none">
                 <Checkbox
                   id="remember"
                   checked={rememberMe}
                   onCheckedChange={(checked) => setRememberMe(Boolean(checked))}
-                  className="data-[state=checked]:bg-[#0284c7] data-[state=checked]:border-[#0284c7]"
                 />
-                <span className="text-xs font-medium text-slate-600 hover:text-slate-900 transition-colors">
+                <span className="text-xs font-medium text-[#625E57] hover:text-[#1B1916] transition-colors">
                   Lembrar de mim
                 </span>
               </label>
@@ -368,25 +373,25 @@ export default function LoginPage() {
                   e.preventDefault();
                   toast.info('Instruções de redefinição serão enviadas ao seu e-mail cadastrado.');
                 }}
-                className="text-xs font-semibold text-[#0284c7] hover:text-[#0369a1] transition-colors hover:underline"
+                className="text-xs font-semibold text-[#A3814C] hover:text-[#7C633D] transition-colors hover:underline"
               >
                 Esqueceu a senha?
               </a>
             </div>
 
-            {/* Botão Principal: Entrar (12pt, midnight tech com brilho de borda no hover) */}
+            {/* Botão Principal: Entrar (Dourado Nobre NARDO PURO com contraste excelente) */}
             <button
               type="submit"
               disabled={loading || googleLoading}
-              className="relative group w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#0a0f1d] via-[#111827] to-[#0a0f1d] py-3.5 px-4 text-[12pt] font-semibold text-white border border-slate-800 shadow-md shadow-slate-950/20 hover:border-sky-500/50 hover:shadow-[0_0_20px_rgba(0,229,255,0.2)] active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              className="relative group w-full flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#C7A05D] via-[#D9B36D] to-[#C7A05D] py-3 px-4 text-sm font-bold text-[#17130D] shadow-md shadow-[#C7A05D]/20 hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer border border-[#EAC881]/50"
             >
               {loading ? (
                 <>
-                  <Loader2 className="h-4 w-4 animate-spin text-sky-400" />
+                  <Loader2 className="h-4 w-4 animate-spin text-[#17130D]" />
                   <span>Acessando painel...</span>
                 </>
               ) : (
-                <span>Entrar</span>
+                <span>Entrar no Sistema</span>
               )}
             </button>
           </form>
@@ -394,9 +399,9 @@ export default function LoginPage() {
           {/* Divisor "ou" */}
           <div className="relative flex items-center justify-center">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200" />
+              <div className="w-full border-t border-[#E4E0D8]" />
             </div>
-            <div className="relative bg-white px-3 text-xs font-medium uppercase tracking-wider text-slate-400">
+            <div className="relative bg-white px-3 text-[11px] font-medium uppercase tracking-wider text-[#8A857C]">
               ou
             </div>
           </div>
@@ -406,10 +411,10 @@ export default function LoginPage() {
             type="button"
             onClick={handleGoogleLogin}
             disabled={loading || googleLoading}
-            className="w-full flex items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white py-3 px-4 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 hover:border-slate-300 active:bg-slate-100 transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+            className="w-full flex items-center justify-center gap-3 rounded-lg border border-[#E4E0D8] bg-white py-2.5 px-4 text-sm font-semibold text-[#1B1916] shadow-xs hover:bg-[#F7F6F2] hover:border-[#D3CEC3] active:bg-[#ECE9E2] transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
           >
             {googleLoading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-slate-600" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#625E57]" />
             ) : (
               <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
                 <path
@@ -434,55 +439,55 @@ export default function LoginPage() {
           </button>
 
           {/* Link para criar conta / demonstração */}
-          <p className="text-center text-xs sm:text-sm text-slate-500">
+          <p className="text-center text-xs text-[#625E57]">
             Ainda não tem acesso?{' '}
             <button
               type="button"
               onClick={() =>
                 toast.info('Solicitação de demonstração aberta. Fale com nosso time comercial.')
               }
-              className="font-semibold text-[#0284c7] hover:text-[#0369a1] transition-colors hover:underline cursor-pointer"
+              className="font-semibold text-[#A3814C] hover:text-[#7C633D] transition-colors hover:underline cursor-pointer"
             >
-              Criar conta gratuita
+              Solicitar demonstração executiva
             </button>
           </p>
         </div>
 
-        {/* Footer: Selos de Segurança e Publicidade TECHNOCODE */}
-        <div className="mt-8 border-t border-slate-100 pt-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-medium text-slate-400">
+        {/* Footer: Selos de Segurança e Suporte */}
+        <div className="mt-8 border-t border-[#E4E0D8] pt-6 space-y-4 max-w-[440px] mx-auto w-full">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-medium text-[#8A857C]">
             <div className="flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#0284c7]" />
+              <ShieldCheck className="h-3.5 w-3.5 text-[#2E7D5B]" />
               <span>256-bit SSL</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-[#0284c7]" />
+              <CheckCircle2 className="h-3.5 w-3.5 text-[#2E7D5B]" />
               <span>SOC 2 Type II</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Zap className="h-3.5 w-3.5 text-[#0284c7]" />
-              <span>99.9% Uptime</span>
+              <Zap className="h-3.5 w-3.5 text-[#C7A05D]" />
+              <span>99.9% Uptime SLA</span>
             </div>
           </div>
 
-          {/* Card Publicidade TECHNOCODE no rodapé do formulário */}
-          <div className="rounded-xl border border-slate-200/90 bg-slate-50/90 p-3 flex items-center justify-between gap-3 text-xs shadow-xs">
+          {/* Card de Contato Suporte / Desenvolvimento */}
+          <div className="rounded-xl border border-[#E4E0D8] bg-white p-3 flex items-center justify-between gap-3 text-xs shadow-xs">
             <div className="flex items-center gap-2.5">
-              <div className="relative w-[42px] h-[42px] flex items-center justify-center shrink-0">
+              <div className="relative w-[38px] h-[38px] flex items-center justify-center shrink-0">
                 <Image
                   src="/img/logo_technocode-black.png"
                   alt="TECHNOCODE"
-                  width={42}
-                  height={42}
+                  width={38}
+                  height={38}
                   className="object-contain w-full h-full"
                 />
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-slate-900 text-[11px] leading-tight">
-                  TECHNOCODE Desenvolvimento de Sistemas
+                <span className="font-bold text-[#1B1916] text-[11px] leading-tight">
+                  TECHNOCODE Sistemas
                 </span>
-                <span className="text-[10px] text-slate-500">
-                  Analista de TI: <strong className="text-slate-700 font-semibold">Paulo Tillmann</strong>
+                <span className="text-[10px] text-[#625E57]">
+                  Analista de TI: <strong className="text-[#1B1916] font-semibold">Paulo Tillmann</strong>
                 </span>
               </div>
             </div>
@@ -490,7 +495,7 @@ export default function LoginPage() {
               href="https://wa.me/5534988322462?text=Ol%C3%A1%20Paulo%2C%20gostaria%20de%20um%20or%C3%A7amento%20de%20desenvolvimento"
               target="_blank"
               rel="noopener noreferrer"
-              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition-all shadow-xs"
+              className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#2E7D5B] hover:bg-[#256348] text-white text-[11px] font-semibold transition-all shadow-xs"
             >
               <MessageSquare className="w-3.5 h-3.5" />
               <span>(34) 98832-2462</span>

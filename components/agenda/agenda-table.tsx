@@ -196,29 +196,29 @@ export function AgendaTable({
       {/* Barra de filtros */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="relative min-w-[220px]">
-            <Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
+          <div className="relative min-w-[200px] flex-1">
+            <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
             <input
               type="text"
               placeholder="Buscar compromisso..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-8.5 w-full rounded-3 border border-border bg-surface pl-8 pr-3 text-[9pt] text-fg-primary placeholder:text-fg-muted focus:border-accent-9 focus:ring-1 focus:ring-accent-9"
+              className="h-9 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-sm text-fg-primary placeholder:text-fg-muted focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
             />
           </div>
 
           {/* Presets rápidos */}
-          <div className="flex items-center rounded-3 border border-border bg-surface p-0.5">
+          <div className="flex items-center rounded-lg border border-border bg-surface p-0.5 h-9">
             {(['hoje', 'amanha', 'todos'] as AgendaQuickFilter[]).map((filtro) => (
               <button
                 key={filtro}
                 type="button"
                 onClick={() => onChangeQuickFilter(filtro)}
                 className={cn(
-                  'rounded-2 px-2.5 py-1 text-[9pt] font-semibold transition-colors cursor-pointer',
+                  'rounded-md px-3 py-1 text-xs font-semibold transition-colors cursor-pointer',
                   quickFilter === filtro
-                    ? 'bg-accent-9/10 text-accent-9'
-                    : 'text-fg-muted hover:text-fg-primary',
+                    ? 'bg-[#C7A05D]/10 text-[#C7A05D]'
+                    : 'text-fg-secondary hover:text-fg-primary',
                 )}
               >
                 {filtro === 'hoje' ? 'Hoje' : filtro === 'amanha' ? 'Amanhã' : 'Todos'}
@@ -229,7 +229,7 @@ export function AgendaTable({
           <select
             value={tipoFilter}
             onChange={(e) => setTipoFilter(e.target.value)}
-            className="h-8.5 rounded-3 border border-border bg-surface px-2.5 text-[9pt] text-fg-primary focus:border-accent-9"
+            className="h-9 rounded-lg border border-border bg-surface px-3 text-sm text-fg-primary focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all cursor-pointer"
           >
             <option value="todos">Todos os tipos</option>
             {TIPOS_AGENDA.map((tipo) => (
@@ -241,31 +241,31 @@ export function AgendaTable({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <label className="flex items-center gap-1.5 text-[8.5pt] font-bold uppercase tracking-wider text-fg-muted">
+          <label className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-fg-secondary">
             Período:
             <input
               type="date"
               value={periodoInicio}
               onChange={(e) => onChangePeriodo(e.target.value, periodoFim)}
-              className="h-8.5 rounded-3 border border-border bg-surface px-2 text-[9pt] font-normal normal-case tracking-normal text-fg-primary focus:border-accent-9"
+              className="h-9 rounded-lg border border-border bg-surface px-2.5 text-sm font-normal normal-case tracking-normal text-fg-primary focus:border-[#C7A05D] outline-none"
             />
           </label>
-          <span className="text-[9pt] text-fg-muted">até</span>
+          <span className="text-xs text-fg-secondary font-medium">até</span>
           <input
             type="date"
             value={periodoFim}
             onChange={(e) => onChangePeriodo(periodoInicio, e.target.value)}
             aria-label="Fim do período"
-            className="h-8.5 rounded-3 border border-border bg-surface px-2 text-[9pt] text-fg-primary focus:border-accent-9"
+            className="h-9 rounded-lg border border-border bg-surface px-2.5 text-sm text-fg-primary focus:border-[#C7A05D] outline-none"
           />
 
           <button
             type="button"
             onClick={onRefresh}
             disabled={isLoading || isRefreshing}
-            className="inline-flex items-center gap-1.5 rounded-3 border border-border bg-surface px-3 py-1.5 text-[9pt] font-semibold text-fg-secondary hover:bg-brand-100 transition-colors disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 h-9 text-xs font-semibold text-fg-secondary hover:bg-brand-100 transition-colors disabled:opacity-50 cursor-pointer"
           >
-            <RefreshCw size={12} className={cn(isRefreshing && 'animate-spin text-accent-9')} />
+            <RefreshCw size={13} className={cn(isRefreshing && 'animate-spin text-[#C7A05D]')} />
             <span>{isRefreshing ? 'Atualizando...' : 'Atualizar'}</span>
           </button>
 
@@ -273,7 +273,7 @@ export function AgendaTable({
             type="button"
             onClick={handleExportCSV}
             disabled={filteredEventos.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-3 border border-border bg-surface px-3 py-1.5 text-[9pt] font-semibold text-fg-secondary hover:bg-brand-100 transition-colors disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-3 h-9 text-xs font-semibold text-fg-secondary hover:bg-brand-100 transition-colors disabled:opacity-50 cursor-pointer"
           >
             <Download size={13} />
             <span>Exportar CSV</span>
@@ -283,24 +283,24 @@ export function AgendaTable({
 
       {/* Ações em lote */}
       {selectedIds.size > 0 && (
-        <div className="flex items-center justify-between gap-3 rounded-3 border border-sky-500/30 bg-sky-500/5 px-3 py-2">
-          <span className="text-[9pt] font-semibold text-fg-secondary">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-sky-500/30 bg-sky-500/5 px-3 py-2">
+          <span className="text-xs font-semibold text-fg-secondary">
             {selectedIds.size} compromisso(s) selecionado(s)
           </span>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setSelectedIds(new Set())}
-              className="rounded-2 px-2.5 py-1 text-[9pt] font-semibold text-fg-muted hover:text-fg-primary transition-colors cursor-pointer"
+              className="rounded-lg px-2.5 py-1 text-xs font-semibold text-fg-secondary hover:text-fg-primary transition-colors cursor-pointer"
             >
               Limpar seleção
             </button>
             <button
               type="button"
               onClick={() => onDeleteSelecionados([...selectedIds])}
-              className="inline-flex items-center gap-1.5 rounded-2 bg-rose-500/10 px-2.5 py-1 text-[9pt] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-500/10 px-2.5 py-1 text-xs font-semibold text-[#B44242] hover:bg-rose-500/20 transition-colors cursor-pointer"
             >
-              <Trash2 size={12} />
+              <Trash2 size={13} />
               Excluir selecionados
             </button>
           </div>
@@ -308,10 +308,10 @@ export function AgendaTable({
       )}
 
       {/* Grade */}
-      <div className="overflow-x-auto rounded-4 border border-border bg-surface">
-        <table className="w-full text-left text-[9pt]">
+      <div className="overflow-x-auto rounded-xl border border-border/80 bg-surface shadow-xs">
+        <table className="w-full text-left text-[13.5px]">
           <thead>
-            <tr className="border-b border-border/70 bg-surface-subtle">
+            <tr className="border-b border-border/80 bg-surface-subtle">
               <th className="w-10 py-2.5 px-3">
                 <input
                   type="checkbox"
@@ -319,14 +319,14 @@ export function AgendaTable({
                   onChange={handleToggleTodos}
                   disabled={paginados.length === 0}
                   aria-label="Selecionar todos da página"
-                  className="h-3.5 w-3.5 cursor-pointer accent-accent-9 disabled:cursor-not-allowed"
+                  className="disabled:cursor-not-allowed"
                 />
               </th>
               <th className="py-2.5 px-3">
                 <button
                   type="button"
                   onClick={() => handleSort('dataInicio')}
-                  className="inline-flex items-center gap-1 text-[9pt] font-bold uppercase tracking-wider text-fg-muted hover:text-fg-primary transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-fg-secondary hover:text-fg-primary transition-colors cursor-pointer"
                 >
                   Data / Hora <SortIcon ativo={sortKey === 'dataInicio'} />
                 </button>
@@ -335,37 +335,37 @@ export function AgendaTable({
                 <button
                   type="button"
                   onClick={() => handleSort('titulo')}
-                  className="inline-flex items-center gap-1 text-[9pt] font-bold uppercase tracking-wider text-fg-muted hover:text-fg-primary transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider text-fg-secondary hover:text-fg-primary transition-colors cursor-pointer"
                 >
                   Título <SortIcon ativo={sortKey === 'titulo'} />
                 </button>
               </th>
-              <th className="py-2.5 px-3 text-[9pt] font-bold uppercase tracking-wider text-fg-muted">
+              <th className="py-2.5 px-3 text-xs font-bold uppercase tracking-wider text-fg-secondary">
                 Tipo
               </th>
-              <th className="py-2.5 px-3 text-[9pt] font-bold uppercase tracking-wider text-fg-muted">
+              <th className="py-2.5 px-3 text-xs font-bold uppercase tracking-wider text-fg-secondary">
                 Local / Pessoa
               </th>
-              <th className="py-2.5 px-3 text-[9pt] font-bold uppercase tracking-wider text-fg-muted">
+              <th className="py-2.5 px-3 text-xs font-bold uppercase tracking-wider text-fg-secondary">
                 Lembrete
               </th>
-              <th className="py-2.5 px-3 text-right text-[9pt] font-bold uppercase tracking-wider text-fg-muted">
+              <th className="py-2.5 px-3 text-right text-xs font-bold uppercase tracking-wider text-fg-secondary">
                 Ações
               </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-border/40">
+          <tbody className="divide-y divide-border/40 text-[13.5px]">
             {isLoading ? (
               Array.from({ length: 5 }).map((_, idx) => (
                 <tr key={idx} className="animate-pulse">
-                  <td className="py-3 px-3"><div className="h-3.5 w-3.5 rounded bg-brand-200/60" /></td>
-                  <td className="py-3 px-3"><div className="h-3.5 w-20 rounded bg-brand-200/60" /></td>
-                  <td className="py-3 px-3"><div className="h-3.5 w-52 rounded bg-brand-200/60" /></td>
-                  <td className="py-3 px-3"><div className="h-4 w-20 rounded-full bg-brand-200/60" /></td>
-                  <td className="py-3 px-3"><div className="h-3.5 w-32 rounded bg-brand-200/60" /></td>
-                  <td className="py-3 px-3"><div className="h-3.5 w-16 rounded bg-brand-200/60" /></td>
-                  <td className="py-3 px-3"><div className="ml-auto h-4 w-14 rounded bg-brand-200/60" /></td>
+                  <td className="py-2.5 px-3"><div className="h-3.5 w-3.5 rounded bg-brand-200/60" /></td>
+                  <td className="py-2.5 px-3"><div className="h-3.5 w-20 rounded bg-brand-200/60" /></td>
+                  <td className="py-2.5 px-3"><div className="h-3.5 w-52 rounded bg-brand-200/60" /></td>
+                  <td className="py-2.5 px-3"><div className="h-4 w-20 rounded-full bg-brand-200/60" /></td>
+                  <td className="py-2.5 px-3"><div className="h-3.5 w-32 rounded bg-brand-200/60" /></td>
+                  <td className="py-2.5 px-3"><div className="h-3.5 w-16 rounded bg-brand-200/60" /></td>
+                  <td className="py-2.5 px-3"><div className="ml-auto h-4 w-14 rounded bg-brand-200/60" /></td>
                 </tr>
               ))
             ) : paginados.length > 0 ? (
@@ -387,16 +387,15 @@ export function AgendaTable({
                         checked={selecionado}
                         onChange={() => handleToggleUm(ev.id)}
                         aria-label={`Selecionar ${ev.titulo}`}
-                        className="h-3.5 w-3.5 cursor-pointer accent-accent-9"
                       />
                     </td>
 
                     {/* Data / Hora */}
                     <td className="py-2.5 px-3 whitespace-nowrap">
-                      <span className="block font-bold text-fg-primary tabular-nums">
+                      <span className="block font-bold text-fg-primary tabular-nums text-[13.5px]">
                         {formatData(ev.dataInicio)}
                       </span>
-                      <span className="block font-mono text-[8pt] text-fg-muted tabular-nums">
+                      <span className="block font-mono text-xs text-fg-secondary tabular-nums">
                         {formatHora(ev.dataInicio)}
                       </span>
                     </td>
@@ -408,14 +407,14 @@ export function AgendaTable({
                         onClick={() => onToggleConcluido(ev)}
                         title={ev.concluido ? 'Marcar como pendente' : 'Marcar como concluído'}
                         className={cn(
-                          'text-left font-semibold transition-colors cursor-pointer hover:text-accent-9',
+                          'text-left font-semibold text-[13.5px] transition-colors cursor-pointer hover:text-[#C7A05D]',
                           ev.concluido ? 'text-fg-muted line-through' : 'text-fg-primary',
                         )}
                       >
                         {ev.titulo}
                       </button>
                       {ev.detalhes && (
-                        <span className="block truncate max-w-xs text-[8pt] text-fg-muted">
+                        <span className="block truncate max-w-xs text-xs text-fg-secondary">
                           {ev.detalhes}
                         </span>
                       )}
@@ -425,7 +424,7 @@ export function AgendaTable({
                     <td className="py-2.5 px-3">
                       <span
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[8.5pt] font-semibold',
+                          'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold',
                           config.bgColor,
                           config.color,
                         )}
@@ -440,24 +439,23 @@ export function AgendaTable({
                       {ev.local || ev.pessoa ? (
                         <>
                           {ev.local && (
-                            <span className="block truncate text-fg-secondary" title={ev.local}>
+                            <span className="block truncate text-fg-secondary text-[13.5px]" title={ev.local}>
                               {ev.local}
                             </span>
                           )}
                           {ev.pessoa && (
-                            <span className="block truncate text-[8pt] text-fg-muted" title={ev.pessoa}>
+                            <span className="block truncate text-xs text-fg-secondary" title={ev.pessoa}>
                               {ev.pessoa}
                             </span>
                           )}
                         </>
                       ) : (
-                        <span className="text-fg-muted">—</span>
+                        <span className="text-fg-muted text-xs">—</span>
                       )}
                     </td>
 
-                    {/* Lembrete — a antecedência é fixa em 30 min, então a coluna
-                        mostra o estado do envio, não um horário escolhido. */}
-                    <td className="py-2.5 px-3 whitespace-nowrap">
+                    {/* Lembrete */}
+                    <td className="py-2.5 px-3 whitespace-nowrap text-xs">
                       {ev.lembreteEnviadoEm ? (
                         <span
                           className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 tabular-nums"

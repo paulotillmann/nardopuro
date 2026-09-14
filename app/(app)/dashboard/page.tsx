@@ -15,7 +15,6 @@ import { CategoryDistributionChart } from '@/components/dashboard/category-distr
 import { FinancialFlowChart } from '@/components/dashboard/financial-flow-chart';
 import { TopProductsCard } from '@/components/dashboard/top-products-card';
 import { RecentSalesTable } from '@/components/dashboard/recent-sales-table';
-import { CriticalAlertsCard } from '@/components/dashboard/critical-alerts-card';
 import { SalesTeamCard } from '@/components/dashboard/sales-team-card';
 import { brl } from '@/lib/utils/format';
 import {
@@ -193,10 +192,11 @@ export default function DashboardPage() {
         <TopProductsCard
           products={dashboardData?.topProducts}
           periodBadge={dashboardData?.periodBadge}
+          totalRegisteredProducts={dashboardData?.totalRegisteredProducts}
         />
       </div>
 
-      {/* 5. Operational Core: Recent Sales Table + (Critical Alerts & Sales Team) */}
+      {/* 5. Operational Core: Recent Sales Table + Sales Team */}
       <div className="grid grid-cols-1 gap-4 sm:gap-4.5 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <RecentSalesTable
@@ -204,8 +204,7 @@ export default function DashboardPage() {
             periodBadge={dashboardData?.periodBadge}
           />
         </div>
-        <div className="lg:col-span-1 space-y-4">
-          <CriticalAlertsCard alerts={dashboardData?.criticalAlerts} />
+        <div className="lg:col-span-1">
           <SalesTeamCard
             sellers={dashboardData?.salesTeam}
             periodBadge={dashboardData?.periodBadge}

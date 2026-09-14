@@ -17,7 +17,7 @@ async function getAuditActor() {
   const reqHeaders = await headers();
   let currentUserId: string | null = null;
   let currentUserName: string = 'Sistema / Usuário';
-  let currentUserEmail: string = 'usuario@tiinformatica.com.br';
+  let currentUserEmail: string = 'usuario@nardopuro.com.br';
 
   try {
     const session = await auth.api.getSession({ headers: reqHeaders });
@@ -165,6 +165,7 @@ export async function createEntradaEstoqueAction(
         .select({
           id: produtos.id,
           estoqueAtual: produtos.estoqueAtual,
+          estoqueCompra: produtos.estoqueCompra,
           descricao: produtos.descricao,
         })
         .from(produtos)
@@ -177,6 +178,8 @@ export async function createEntradaEstoqueAction(
 
       const saldoAnterior = parseFloat(String(produto.estoqueAtual || '0'));
       const saldoPosterior = saldoAnterior + qtd;
+      const estoqueCompraAnterior = parseFloat(String(produto.estoqueCompra || '0'));
+      const estoqueCompraPosterior = (isNaN(estoqueCompraAnterior) ? 0 : estoqueCompraAnterior) + qtd;
 
       // 2. Inserir movimentação
       const [inserted] = await tx
@@ -200,11 +203,12 @@ export async function createEntradaEstoqueAction(
         })
         .returning();
 
-      // 3. Atualizar estoque_atual do produto
+      // 3. Atualizar estoque_atual e estoque_compra do produto
       await tx
         .update(produtos)
         .set({
           estoqueAtual: saldoPosterior.toFixed(3),
+          estoqueCompra: estoqueCompraPosterior.toFixed(3),
           updatedAt: new Date(),
         })
         .where(eq(produtos.id, formData.produtoId));
@@ -266,6 +270,7 @@ export async function deleteMovimentacaoAction(
         .select({
           id: produtos.id,
           estoqueAtual: produtos.estoqueAtual,
+          estoqueCompra: produtos.estoqueCompra,
           descricao: produtos.descricao,
         })
         .from(produtos)
@@ -275,14 +280,18 @@ export async function deleteMovimentacaoAction(
       if (produto) {
         const saldoAtual = parseFloat(String(produto.estoqueAtual || '0'));
         const qtdMovimento = parseFloat(String(movimentacao.quantidade || '0'));
+        const estoqueCompraAtual = parseFloat(String(produto.estoqueCompra || '0'));
 
         let saldoRevertido = saldoAtual;
+        let estoqueCompraRevertido = isNaN(estoqueCompraAtual) ? 0 : estoqueCompraAtual;
+
         if (
           movimentacao.tipoMovimento === 'ENTRADA' ||
           movimentacao.tipoMovimento === 'AJUSTE_POSITIVO'
         ) {
-          // Reverter entrada = subtrair do estoque atual
+          // Reverter entrada = subtrair do estoque atual e estoque compra
           saldoRevertido = saldoAtual - qtdMovimento;
+          estoqueCompraRevertido = Math.max(0, estoqueCompraRevertido - qtdMovimento);
         } else if (
           movimentacao.tipoMovimento === 'SAIDA' ||
           movimentacao.tipoMovimento === 'AJUSTE_NEGATIVO'
@@ -296,6 +305,7 @@ export async function deleteMovimentacaoAction(
           .update(produtos)
           .set({
             estoqueAtual: saldoRevertido.toFixed(3),
+            estoqueCompra: estoqueCompraRevertido.toFixed(3),
             updatedAt: new Date(),
           })
           .where(eq(produtos.id, movimentacao.produtoId));

@@ -74,7 +74,7 @@ function montaMensagem(ev: Evento, minutosRestantes: number): string {
 
   l.push('');
   l.push(REGUA);
-  l.push('🤖 _TIinformatica — lembrete automático da agenda_');
+  l.push('🤖 _Nardo Puro — lembrete automático da agenda_');
 
   return l.join('\n');
 }

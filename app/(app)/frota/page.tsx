@@ -39,7 +39,7 @@ export default function FrotaPage() {
       status: 'Disponível',
       odometer: '92.110 km',
       fuel: '100%',
-      route: 'Pátio Central TI Informática',
+      route: 'Pátio Central Nardo Puro',
     },
     {
       id: '3',
@@ -128,73 +128,73 @@ export default function FrotaPage() {
       </div>
 
       {/* Filter & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-4 bg-surface p-3 border border-border/80 shadow-xs">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 rounded-xl bg-surface p-4 border border-border/80 shadow-xs">
         <div className="relative w-full sm:w-80">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
+          <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
           <Input
             placeholder="Buscar por placa, modelo ou motorista..."
-            className="pl-9 h-9 text-xs"
+            className="pl-9 h-9 text-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs text-fg-secondary">
-            <Filter size={14} />
+          <Button variant="outline" size="sm" className="gap-1.5">
+            <Filter size={13} />
             <span>Status</span>
           </Button>
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs text-fg-secondary">
-            <Download size={14} />
+          <Button variant="outline" size="sm" className="gap-1.5">
+            <Download size={13} />
             <span>Relatório de Combustível</span>
           </Button>
         </div>
       </div>
 
       {/* Fleet Table */}
-      <div className="rounded-5 border border-border/80 bg-surface shadow-1 overflow-hidden">
+      <div className="rounded-xl border border-border/80 bg-surface shadow-xs overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-[9pt] uppercase">
-            <thead className="bg-brand-100/60 border-b border-border text-fg-muted font-bold uppercase tracking-wider text-[9pt]">
+          <table className="w-full text-left text-[13.5px]">
+            <thead className="bg-surface-subtle border-b border-border/80 text-fg-secondary font-bold uppercase tracking-wider text-xs">
               <tr>
-                <th className="px-5 py-3">Placa / Veículo</th>
-                <th className="px-4 py-3">Motorista Responsável</th>
-                <th className="px-4 py-3">Odômetro</th>
-                <th className="px-4 py-3">Combustível</th>
-                <th className="px-4 py-3">Destino / Localização Atual</th>
-                <th className="px-4 py-3 text-center">Status</th>
+                <th className="px-3.5 py-2.5">Placa / Veículo</th>
+                <th className="px-3.5 py-2.5">Motorista Responsável</th>
+                <th className="px-3.5 py-2.5">Odômetro</th>
+                <th className="px-3.5 py-2.5">Combustível</th>
+                <th className="px-3.5 py-2.5">Destino / Localização Atual</th>
+                <th className="px-3.5 py-2.5 text-center">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/60">
+            <tbody className="divide-y divide-border/40 text-[13.5px]">
               {filteredFleet.map((f) => (
-                <tr key={f.id} className="hover:bg-brand-100/40 transition-colors">
-                  <td className="px-5 py-3 font-medium text-fg-primary">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-6.5 w-6.5 items-center justify-center rounded-2 bg-sky-500/10 text-sky-600 shrink-0">
-                        <Truck size={13} />
+                <tr key={f.id} className="hover:bg-brand-50/80 transition-colors">
+                  <td className="px-3.5 py-2.5 font-medium text-fg-primary">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/10 text-sky-600 shrink-0 border border-sky-500/20">
+                        <Truck size={14} />
                       </div>
                       <div>
-                        <span className="font-bold text-fg-primary block font-mono text-[9pt] uppercase tracking-tight">{f.plate}</span>
-                        <span className="text-[9pt] text-fg-muted uppercase font-normal">{f.vehicle}</span>
+                        <span className="font-bold text-fg-primary block font-mono text-[13.5px] uppercase tracking-tight">{f.plate}</span>
+                        <span className="text-xs text-fg-secondary uppercase font-normal">{f.vehicle}</span>
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3 font-bold text-fg-primary text-[9pt] uppercase">{f.driver}</td>
-                  <td className="px-4 py-3 text-fg-secondary font-mono text-[9pt] uppercase">{f.odometer}</td>
-                  <td className="px-4 py-3 text-fg-secondary font-bold text-[9pt] uppercase">{f.fuel}</td>
-                  <td className="px-4 py-3 text-fg-muted text-[9pt] uppercase">{f.route}</td>
-                  <td className="px-4 py-3 text-center">
+                  <td className="px-3.5 py-2.5 font-bold text-fg-primary text-[13.5px] uppercase">{f.driver}</td>
+                  <td className="px-3.5 py-2.5 text-fg-secondary font-mono text-[13.5px] uppercase">{f.odometer}</td>
+                  <td className="px-3.5 py-2.5 text-fg-secondary font-bold text-[13.5px] uppercase">{f.fuel}</td>
+                  <td className="px-3.5 py-2.5 text-fg-secondary text-[13.5px] uppercase">{f.route}</td>
+                  <td className="px-3.5 py-2.5 text-center">
                     {f.status === 'Em Trânsito' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-sky-600 dark:text-sky-400">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-sky-500/10 px-2.5 py-0.5 text-xs font-bold text-sky-600 dark:text-sky-400">
                         <MapPin size={11} />
                         {f.status}
                       </span>
                     ) : f.status === 'Disponível' ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-emerald-600 dark:text-emerald-400">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#2E7D5B]/10 px-2.5 py-0.5 text-xs font-bold text-[#2E7D5B]">
                         <CheckCircle2 size={11} />
                         {f.status}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-[9pt] font-bold lowercase text-amber-600 dark:text-amber-400">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2.5 py-0.5 text-xs font-bold text-amber-600 dark:text-amber-400">
                         <AlertTriangle size={11} />
                         {f.status}
                       </span>

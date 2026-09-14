@@ -61,7 +61,7 @@ export function LandingBenefits() {
           <h2 className="mt-4 font-tight font-extrabold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight">
             Por que escolher a{' '}
             <span className="font-serif italic font-normal text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-300">
-              TI Informática?
+              Nardo Puro?
             </span>
           </h2>
           <p className="mt-4 text-base sm:text-lg text-slate-300 font-sans">

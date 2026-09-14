@@ -1,6 +1,6 @@
-# TIinformatica
+# Nardo Puro
 
-ERP web da TIinformatica — modernização do sistema legado (Delphi/VB) para uma aplicação web
+ERP web Nardo Puro — modernização do sistema legado (Delphi/VB) para uma aplicação web
 com deploy em Cloudflare Workers.
 
 ## Stack
@@ -69,7 +69,7 @@ telas/                    screenshots do sistema legado (referência)
 
 ## Design
 
-Este projeto usa a skill de design `tiinformatica-design`. Consulte-a **antes** de criar
+Este projeto usa a skill de design `nardo-pure-design-system`. Consulte-a **antes** de criar
 qualquer UI — ela define fontes, tokens de cor (light + dark), spacing, radius, shadows,
 layout do sidebar (18rem expandido / 6.5rem colapsado), padrões de componentes.
 

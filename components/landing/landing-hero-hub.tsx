@@ -147,7 +147,7 @@ export function LandingHeroHub({ whatsappUrl }: LandingHeroHubProps) {
         {/* Top Chip / Badge */}
         <div className="flex justify-center mb-6">
           <div className="inline-flex items-center px-4 py-1.5 rounded-full bg-[#07132a]/80 border border-cyan-500/30 text-cyan-300 text-xs font-mono tracking-wider shadow-[0_0_15px_rgba(0,240,255,0.15)]">
-            <span>TI INFORMÁTICA • PARCEIRO OFICIAL DELL</span>
+            <span>NARDO PURO</span>
           </div>
         </div>
 
@@ -298,8 +298,8 @@ export function LandingHeroHub({ whatsappUrl }: LandingHeroHubProps) {
                 {/* Núcleo Central Acomodando a Logomarca Oficial */}
                 <div className="relative w-36 h-36 sm:w-48 sm:h-48 rounded-full overflow-hidden bg-radial from-[#0a152e] via-[#040814] to-black border-2 border-cyan-400/60 shadow-[0_0_40px_rgba(0,240,255,0.45)] flex items-center justify-center p-4">
                   <Image
-                    src="/img/logo_tiinformatica.png"
-                    alt="TI Informática Processador Central"
+                    src="/img/logomarcar_oficial.png"
+                    alt="Nardo Puro Processador Central"
                     width={180}
                     height={180}
                     className="object-contain w-full h-full drop-shadow-[0_0_25px_rgba(0,240,255,0.7)]"

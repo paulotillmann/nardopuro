@@ -3,15 +3,20 @@ import type { FormaPagamento } from '@/db/schema/formas-pagamento';
 
 export type TipoVenda = 'ORCAMENTO' | 'PRE_VENDA' | 'VENDA';
 export type StatusVenda = 'RASCUNHO' | 'AGUARDANDO_APROVACAO' | 'APROVADA' | 'FATURADA' | 'CANCELADA';
+export type StatusPagamento = 'PAGO' | 'A_RECEBER' | 'PARCIAL' | 'CANCELADA';
 
 export interface VendaKPIs {
   total: number;
   orcamentos: number;
   preVendas: number;
   vendas: number;
-  valorPipeline: number; // Valor em negociação (não faturado/cancelado)
-  valorFaturado: number;
-  taxaConversao: number; // % de faturadas vs total
+  valorVendido: number; // Soma do valor total das vendas (tipo VENDA, não canceladas)
+  valorLucro: number; // Soma do lucro das vendas (mesmo escopo de valorVendido)
+  valorFaturado: number; // Soma de todas as vendas pagas
+  vendasPagasQtd: number;
+  valorEmAberto: number; // Soma das vendas em aberto
+  vendasEmAbertoQtd: number;
+  taxaConversao: number; // % de pagas vs total
   vencidos: number; // Orçamentos com validade expirada
 }
 
@@ -25,6 +30,12 @@ export interface VendasResponse {
 export interface VendaRow extends Venda {
   formaPagamentoNome?: string | null;
   itensCount?: number;
+  produtosDescricao?: string;
+  custoTotal?: number;
+  lucroTotal?: number;
+  valorPago?: number;
+  valorAPagar?: number;
+  statusPagamento?: StatusPagamento;
 }
 
 export interface VendaComItens extends Venda {

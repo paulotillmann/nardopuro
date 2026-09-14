@@ -14,26 +14,6 @@ import { cn } from '@/lib/utils/cn';
 
 import { DashboardSalesPoint } from '@/app/actions/dashboard';
 
-interface DataPoint {
-  date: string;
-  revenue: number;
-  orders: number;
-}
-
-const DEFAULT_MOCK_DATA: DataPoint[] = [
-  { date: '01/08', revenue: 9800, orders: 4 },
-  { date: '04/08', revenue: 14200, orders: 6 },
-  { date: '07/08', revenue: 18500, orders: 7 },
-  { date: '10/08', revenue: 22100, orders: 9 },
-  { date: '13/08', revenue: 16400, orders: 6 },
-  { date: '16/08', revenue: 28900, orders: 12 },
-  { date: '19/08', revenue: 31200, orders: 14 },
-  { date: '22/08', revenue: 26150, orders: 11 },
-  { date: '25/08', revenue: 34800, orders: 15 },
-  { date: '28/08', revenue: 41200, orders: 18 },
-  { date: '31/08', revenue: 48900, orders: 20 },
-];
-
 export interface SalesRevenueChartProps {
   periodBadge?: string;
   dataPoints?: DashboardSalesPoint[];
@@ -46,14 +26,14 @@ export interface SalesRevenueChartProps {
 }
 
 export function SalesRevenueChart({
-  periodBadge = 'Agosto/2026',
-  dataPoints = DEFAULT_MOCK_DATA,
-  totalRevenue: propTotalRevenue,
-  totalOrders: propTotalOrders,
-  avgTicket: propAvgTicket,
-  topDayRevenue: propTopDayRevenue,
-  topDayDate: propTopDayDate = '31/08',
-  dailyAvgRevenue: propDailyAvgRevenue,
+  periodBadge = 'Período Atual',
+  dataPoints = [],
+  totalRevenue: propTotalRevenue = 0,
+  totalOrders: propTotalOrders = 0,
+  avgTicket: propAvgTicket = 0,
+  topDayRevenue: propTopDayRevenue = 0,
+  topDayDate: propTopDayDate = '-',
+  dailyAvgRevenue: propDailyAvgRevenue = 0,
 }: SalesRevenueChartProps) {
   const [metric, setMetric] = React.useState<'revenue' | 'orders'>('revenue');
   const [hoveredIndex, setHoveredIndex] = React.useState<number | null>(null);
@@ -101,31 +81,31 @@ export function SalesRevenueChart({
   const dailyAvgRevenue = propDailyAvgRevenue ?? Math.round(totalRevenue / Math.max(activeData.length, 1));
 
   return (
-    <div className="flex flex-col justify-between rounded-5 border border-border/80 bg-surface p-5 sm:p-6 shadow-1 h-full">
+    <div className="flex flex-col justify-between rounded-xl border border-border bg-surface p-5 sm:p-6 shadow-xs h-full">
       {/* Header with Switcher */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/50">
         <div>
           <div className="flex items-center gap-2">
-            <h2 className="font-display text-tgph-4 font-bold text-fg-primary">
+            <h2 className="font-sans text-base sm:text-lg font-bold text-fg-primary">
               Evolução de Vendas
             </h2>
-            <span className="rounded-full bg-accent-9/10 px-2 py-0.5 text-[11px] font-bold text-accent-9">
+            <span className="rounded-full bg-brand-gold-50 text-brand-gold-800 border border-brand-gold-300 dark:bg-brand-gold-900/40 dark:text-brand-gold-200 dark:border-brand-gold-700 px-2.5 py-0.5 text-xs font-semibold">
               {periodBadge}
             </span>
           </div>
-          <p className="text-tgph-1 text-fg-muted mt-0.5">
-            Acompanhamento de faturamento e volume de pedidos nos dias com vendas
+          <p className="text-xs text-fg-muted mt-0.5">
+            Acompanhamento de faturamento e volume de pedidos no período selecionado
           </p>
         </div>
 
         {/* Metric Selector */}
-        <div className="flex items-center rounded-3 bg-brand-100 p-1 border border-border/40 self-start sm:self-auto">
+        <div className="flex items-center rounded-lg bg-brand-100 p-1 border border-border self-start sm:self-auto">
           <button
             onClick={() => setMetric('revenue')}
             className={cn(
-              'flex items-center gap-1.5 rounded-2 px-3 py-1 text-tgph-1 font-semibold transition-all cursor-pointer',
+              'flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-all cursor-pointer',
               metric === 'revenue'
-                ? 'bg-surface text-accent-9 shadow-1 font-bold'
+                ? 'bg-surface text-brand-gold-800 dark:text-brand-gold-200 shadow-xs font-bold border border-border-strong/60'
                 : 'text-fg-muted hover:text-fg-primary',
             )}
           >
@@ -135,9 +115,9 @@ export function SalesRevenueChart({
           <button
             onClick={() => setMetric('orders')}
             className={cn(
-              'flex items-center gap-1.5 rounded-2 px-3 py-1 text-tgph-1 font-semibold transition-all cursor-pointer',
+              'flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold transition-all cursor-pointer',
               metric === 'orders'
-                ? 'bg-surface text-accent-9 shadow-1 font-bold'
+                ? 'bg-surface text-brand-gold-800 dark:text-brand-gold-200 shadow-xs font-bold border border-border-strong/60'
                 : 'text-fg-muted hover:text-fg-primary',
             )}
           >
@@ -147,7 +127,7 @@ export function SalesRevenueChart({
         </div>
       </div>
 
-      {/* SVG Interactive Chart (Expanded to fill full frame) */}
+      {/* SVG Interactive Chart */}
       <div className="relative mt-4 sm:mt-5 w-full flex-1 flex flex-col justify-end min-h-[220px] overflow-hidden">
         {!hasData ? (
           <div className="flex flex-col items-center justify-center h-64 text-center p-6 text-fg-muted">
@@ -162,7 +142,7 @@ export function SalesRevenueChart({
             {/* Tooltip Overlay */}
             {hoveredIndex !== null && points[hoveredIndex] && (
               <div
-                className="pointer-events-none absolute z-20 rounded-4 border border-border bg-surface/95 px-3 py-2 text-xs shadow-3 backdrop-blur-sm transition-all"
+                className="pointer-events-none absolute z-20 rounded-lg border border-brand-gold-300 dark:border-brand-gold-700 bg-surface/98 px-3 py-2 text-xs shadow-md backdrop-blur-sm transition-all"
                 style={{
                   left: `${Math.min(Math.max((points[hoveredIndex].x / width) * 100 - 8, 2), 78)}%`,
                   top: `${Math.max(points[hoveredIndex].y - 70, 0)}px`,
@@ -171,7 +151,7 @@ export function SalesRevenueChart({
                 <p className="font-semibold text-fg-muted text-[11px]">
                   Data: {points[hoveredIndex].data.date}
                 </p>
-                <p className="font-extrabold text-accent-9 text-[13px] mt-0.5">
+                <p className="font-bold text-brand-primary text-sm mt-0.5 tabular-nums">
                   {metric === 'revenue'
                     ? brl(points[hoveredIndex].data.revenue, false)
                     : `${points[hoveredIndex].data.orders} pedidos emitidos`}
@@ -190,14 +170,14 @@ export function SalesRevenueChart({
             >
               <defs>
                 <linearGradient id="salesGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#00e5ff" stopOpacity="0.38" />
-                  <stop offset="50%" stopColor="#0284c7" stopOpacity="0.12" />
-                  <stop offset="100%" stopColor="#0284c7" stopOpacity="0.00" />
+                  <stop offset="0%" stopColor="#C7A05D" stopOpacity="0.32" />
+                  <stop offset="60%" stopColor="#EAC881" stopOpacity="0.08" />
+                  <stop offset="100%" stopColor="#C7A05D" stopOpacity="0.00" />
                 </linearGradient>
                 <linearGradient id="salesLineGradient" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0%" stopColor="#0284c7" />
-                  <stop offset="60%" stopColor="#38bdf8" />
-                  <stop offset="100%" stopColor="#00e5ff" />
+                  <stop offset="0%" stopColor="#A3814C" />
+                  <stop offset="50%" stopColor="#C7A05D" />
+                  <stop offset="100%" stopColor="#EAC881" />
                 </linearGradient>
               </defs>
 
@@ -227,7 +207,7 @@ export function SalesRevenueChart({
                 <polyline
                   fill="none"
                   stroke="url(#salesLineGradient)"
-                  strokeWidth="3.4"
+                  strokeWidth="2.8"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   points={polylinePoints}
@@ -253,7 +233,7 @@ export function SalesRevenueChart({
                         cx={p.x}
                         cy={p.y}
                         r="12"
-                        className="fill-accent-9/20 animate-pulse"
+                        className="fill-brand-gold-300/40 animate-pulse"
                       />
                     )}
 
@@ -261,12 +241,12 @@ export function SalesRevenueChart({
                     <circle
                       cx={p.x}
                       cy={p.y}
-                      r={isHovered ? '7' : '5'}
+                      r={isHovered ? '6' : '4.5'}
                       className={cn(
                         'transition-all duration-150',
                         isHovered
-                          ? 'fill-[#00e5ff] stroke-[#0284c7] stroke-[2.5px] drop-shadow-[0_0_8px_rgba(0,229,255,0.8)]'
-                          : 'fill-surface stroke-[#0284c7] dark:stroke-[#00e5ff] stroke-2',
+                          ? 'fill-brand-primary stroke-surface stroke-2 drop-shadow-sm'
+                          : 'fill-surface stroke-brand-primary stroke-2',
                       )}
                     />
                   </g>

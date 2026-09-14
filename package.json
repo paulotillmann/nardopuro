@@ -1,8 +1,8 @@
 {
-  "name": "tiinformatica",
+  "name": "nardo-puro",
   "version": "0.1.0",
   "private": true,
-  "description": "TIinformatica - ERP web (modernização do sistema legado Delphi/VB)",
+  "description": "Nardo Puro - ERP web (modernização do sistema legado Delphi/VB)",
   "type": "module",
   "scripts": {
     "dev": "next dev",
@@ -85,6 +85,7 @@
     "prettier": "^3.9.6",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "react-grab": "^0.2.0",
+    "tsx": "^4.23.13",
     "typescript": "^7.0.2",
     "vitest": "^4.1.11",
     "wrangler": "^4.125.0"

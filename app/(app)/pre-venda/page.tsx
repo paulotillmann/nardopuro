@@ -11,6 +11,7 @@ import {
   CheckCircle,
   ShoppingBag,
   AlertTriangle,
+  PiggyBank,
 } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { Button } from '@/components/ui/button';
@@ -49,8 +50,12 @@ export default function PreVendaPage() {
     orcamentos: 0,
     preVendas: 0,
     vendas: 0,
-    valorPipeline: 0,
+    valorVendido: 0,
+    valorLucro: 0,
     valorFaturado: 0,
+    vendasPagasQtd: 0,
+    valorEmAberto: 0,
+    vendasEmAbertoQtd: 0,
     taxaConversao: 0,
     vencidos: 0,
   });
@@ -193,17 +198,17 @@ export default function PreVendaPage() {
       <PageHeader
         title={
           viewMode === 'create'
-            ? 'Novo Orçamento / Pré-Venda'
+            ? 'Nova Venda / Orçamento'
             : viewMode === 'edit'
-            ? 'Editar Venda'
-            : 'Pré-Venda & Pedidos'
+              ? 'Editar Venda'
+              : 'Vendas'
         }
         subtitle={
           viewMode === 'create'
             ? 'Crie uma nova proposta comercial, orçamento ou pedido de venda'
             : viewMode === 'edit'
-            ? `Edição da Venda #${editingVenda?.numero || ''}`
-            : 'Gestão do pipeline comercial, orçamentos e emissão de vendas'
+              ? `Edição da Venda #${editingVenda?.numero || ''}`
+              : 'Gestão de vendas, pedidos comerciais e emissão de faturamento'
         }
         icon={FileText}
         badge={viewMode === 'create' ? 'Inclusão' : viewMode === 'edit' ? 'Edição' : 'Vendas'}
@@ -211,22 +216,22 @@ export default function PreVendaPage() {
         breadcrumbs={
           viewMode === 'list'
             ? [
-                { label: 'Início', href: '/dashboard' },
-                { label: 'Comercial' },
-                { label: 'Pré-Venda & Pedidos' },
-              ]
+              { label: 'Início', href: '/dashboard' },
+              { label: 'Comercial' },
+              { label: 'Vendas' },
+            ]
             : [
-                { label: 'Início', href: '/dashboard' },
-                { label: 'Comercial' },
-                { label: 'Pré-Venda & Pedidos', href: '#' },
-                { label: viewMode === 'create' ? 'Novo Pedido' : 'Editar Venda' },
-              ]
+              { label: 'Início', href: '/dashboard' },
+              { label: 'Comercial' },
+              { label: 'Vendas', href: '#' },
+              { label: viewMode === 'create' ? 'Nova Venda' : 'Editar Venda' },
+            ]
         }
         actions={
           viewMode === 'list' ? (
             <Button onClick={handleOpenCreate} className="gap-2 cursor-pointer">
               <Plus size={16} />
-              <span>Nova Pré-Venda</span>
+              <span>Nova Venda</span>
             </Button>
           ) : (
             <Button
@@ -245,11 +250,77 @@ export default function PreVendaPage() {
       />
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Total de Registros */}
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+        {/* 1. Lucro (Cores do modelo dark luxury) */}
+        <div className="rounded-5 border border-brand-gold-500/40 bg-gradient-to-b from-[#141210] via-[#0D0C0A] to-[#090705] p-4 shadow-1">
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-[#38bdf8] font-medium">Lucro</span>
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#C7A05D]/15 border border-[#C7A05D]/30 text-[#EAC881]">
+              <PiggyBank size={15} strokeWidth={2.2} />
+            </div>
+          </div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="font-display text-tgph-6 font-bold text-white">
+              {isLoading ? '...' : formatCurrencyBRL(kpis.valorLucro)}
+            </span>
+            <span className="text-[11px] font-semibold text-emerald-400 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+              {kpis.valorVendido > 0
+                ? `${((kpis.valorLucro / kpis.valorVendido) * 100).toFixed(1)}% margem`
+                : '—'}
+            </span>
+          </div>
+        </div>
+
+        {/* 2. Vendidos — soma do valor total das vendas */}
         <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
           <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Orçamentos & Vendas</span>
+            <span className="text-tgph-1 text-fg-muted font-medium">Vendidos</span>
+            <TrendingUp size={16} className="text-fg-muted" />
+          </div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="font-display text-tgph-6 font-bold text-fg-primary">
+              {isLoading ? '...' : formatCurrencyBRL(kpis.valorVendido)}
+            </span>
+            <span className="text-[11px] font-semibold text-fg-muted">total vendido</span>
+          </div>
+        </div>
+
+        {/* 3. Valor Faturado (Padrão de superfície restaurado) */}
+        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">Valor Faturado</span>
+            <DollarSign size={16} className="text-emerald-600 dark:text-emerald-400" />
+          </div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="font-display text-tgph-6 font-bold text-emerald-600 dark:text-emerald-400">
+              {isLoading ? '...' : formatCurrencyBRL(kpis.valorFaturado)}
+            </span>
+            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+              {kpis.vendasPagasQtd} pagas
+            </span>
+          </div>
+        </div>
+
+        {/* 4. Vendas em Aberto */}
+        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">Vendas em Aberto</span>
+            <Clock size={16} className="text-amber-600 dark:text-amber-400" />
+          </div>
+          <div className="flex items-baseline gap-2 mt-1">
+            <span className="font-display text-tgph-6 font-bold text-amber-600 dark:text-amber-400">
+              {isLoading ? '...' : formatCurrencyBRL(kpis.valorEmAberto)}
+            </span>
+            <span className="text-[11px] font-semibold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full">
+              {kpis.vendasEmAbertoQtd} a receber
+            </span>
+          </div>
+        </div>
+
+        {/* 5. Vendas */}
+        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
+          <div className="flex items-center justify-between">
+            <span className="text-tgph-1 text-fg-muted font-medium">Vendas</span>
             <ShoppingBag size={16} className="text-fg-muted" />
           </div>
           <div className="flex items-baseline gap-2 mt-1">
@@ -257,61 +328,8 @@ export default function PreVendaPage() {
               {isLoading ? '...' : kpis.total}
             </span>
             <span className="text-[11px] font-semibold text-fg-muted">
-              {kpis.orcamentos} orç · {kpis.preVendas} pré · {kpis.vendas} vendas
+              {kpis.total} {kpis.total === 1 ? 'venda' : 'vendas'}
             </span>
-          </div>
-        </div>
-
-        {/* Pipeline */}
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Em Negociação</span>
-            <TrendingUp size={16} className="text-fg-muted" />
-          </div>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-fg-primary">
-              {isLoading ? '...' : formatCurrencyBRL(kpis.valorPipeline)}
-            </span>
-            <span className="text-[11px] font-semibold text-fg-muted">pipeline</span>
-          </div>
-        </div>
-
-        {/* Faturado */}
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Valor Faturado</span>
-            <DollarSign size={16} className="text-fg-muted" />
-          </div>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className="font-display text-tgph-6 font-bold text-emerald-600">
-              {isLoading ? '...' : formatCurrencyBRL(kpis.valorFaturado)}
-            </span>
-            <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-              {kpis.taxaConversao.toFixed(1)}% conversão
-            </span>
-          </div>
-        </div>
-
-        {/* Vencidos */}
-        <div className="rounded-5 border border-border/80 bg-surface p-4 shadow-1">
-          <div className="flex items-center justify-between">
-            <span className="text-tgph-1 text-fg-muted font-medium">Orçamentos Vencidos</span>
-            <AlertTriangle size={16} className="text-fg-muted" />
-          </div>
-          <div className="flex items-baseline gap-2 mt-1">
-            <span className={`font-display text-tgph-6 font-bold ${kpis.vencidos > 0 ? 'text-amber-600' : 'text-fg-primary'}`}>
-              {isLoading ? '...' : kpis.vencidos}
-            </span>
-            {kpis.vencidos > 0 && (
-              <span className="text-[11px] font-semibold text-amber-600 bg-amber-500/10 px-2 py-0.5 rounded-full">
-                requer atenção
-              </span>
-            )}
-            {kpis.vencidos === 0 && (
-              <span className="text-[11px] font-semibold text-emerald-600 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                tudo em dia
-              </span>
-            )}
           </div>
         </div>
       </div>

@@ -457,7 +457,7 @@ export default function CRMPage() {
                   )}
                   title={
                     isRealtimeActive
-                      ? 'Sincronização em tempo real ativa via Supabase'
+                      ? 'Sincronização em tempo real ativa'
                       : 'Conectando ao canal em tempo real...'
                   }
                 >

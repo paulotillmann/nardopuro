@@ -5,7 +5,7 @@
 @custom-variant dark (&:where(.dark, .dark *, [data-theme='dark'], [data-theme='dark'] *));
 
 /* ─────────────────────────────────────────────────────────────────────────────
-   TIinformatica — Design Tokens (Tailwind v4)
+   Nardo Puro — Design Tokens (Tailwind v4)
    Valores em @theme geram utilities automaticamente
    (bg-brand-100, text-gray-900, rounded-4, text-tgph-3, shadow-1, etc.)
    Dark mode sobrescreve os valores das vars em .dark abaixo.
@@ -18,6 +18,7 @@
   --font-mono: var(--font-mono);
   --font-tight: var(--font-inter-tight);
   --font-serif: var(--font-instrument-serif);
+  --font-cormorant: var(--font-cormorant);
 
   /* Type scale Telegraph — gera text-tgph-0..9 */
   --text-tgph-0: 0.6875rem;
@@ -48,125 +49,137 @@
   --radius-5: 0.75rem;
   --radius-6: 1rem;
 
-  /* Cores de Marca & Identidade Visual (Inspiradas na Logomarca e Login) */
-  --color-brand-cyan: #00e5ff;
-  --color-brand-blue: #0284c7;
-  --color-brand-sky: #38bdf8;
-  --color-brand-navy: #0a0f1d;
-  --color-brand-dark: #050811;
+  /* NARDO PURO Official Brand Colors */
+  --color-brand-gold-50: #FBF6EA;
+  --color-brand-gold-100: #F6EACD;
+  --color-brand-gold-200: #ECD49C;
+  --color-brand-gold-300: #EAC881;
+  --color-brand-gold-400: #D9B36D;
+  --color-brand-gold-500: #C7A05D;
+  --color-brand-gold-600: #A3814C;
+  --color-brand-gold-700: #7C633D;
+  --color-brand-gold-800: #59472E;
+  --color-brand-gold-900: #3B2E1E;
 
-  /* Cores Brand Scale (LIGHT — dark override via .dark abaixo) */
-  --color-brand-0: #ffffff;
-  --color-brand-50: #f8fafc;
-  --color-brand-100: #f1f5f9;
-  --color-brand-200: #e2e8f0;
-  --color-brand-300: #cbd5e1;
-  --color-brand-400: #94a3b8;
-  --color-brand-500: #64748b;
-  --color-brand-600: #475569;
-  --color-brand-700: #334155;
-  --color-brand-800: #1e293b;
-  --color-brand-900: #0f172a;
+  --color-brand-primary: #C7A05D;
+  --color-brand-highlight: #EAC881;
+  --color-brand-primary-dark: #A3814C;
+  --color-brand-black: #090705;
+  --color-brand-black-900: #0D0C0A;
+  --color-brand-black-850: #141210;
+  --color-brand-black-800: #1E1710;
+  --color-brand-graphite: #2A2723;
 
-  --color-gray-0: #ffffff;
-  --color-gray-50: #f8fafc;
-  --color-gray-100: #f1f5f9;
-  --color-gray-200: #e2e8f0;
-  --color-gray-300: #cbd5e1;
-  --color-gray-400: #94a3b8;
-  --color-gray-500: #64748b;
-  --color-gray-600: #475569;
-  --color-gray-700: #334155;
-  --color-gray-800: #1e293b;
-  --color-gray-900: #0f172a;
+  /* Cores Brand Scale (LIGHT) */
+  --color-brand-0: #FFFFFF;
+  --color-brand-50: #F7F6F2;
+  --color-brand-100: #F1EFEA;
+  --color-brand-200: #ECE9E2;
+  --color-brand-300: #E4E0D8;
+  --color-brand-400: #D3CEC3;
+  --color-brand-500: #8A857C;
+  --color-brand-600: #625E57;
+  --color-brand-700: #3B2E1E;
+  --color-brand-800: #1E1710;
+  --color-brand-900: #0D0C0A;
 
-  /* Text semânticos (LIGHT) */
-  --color-fg-primary: #0f172a;
-  --color-fg-secondary: #334155;
-  --color-fg-muted: #64748b;
-  --color-surface: #ffffff;
-  --color-surface-subtle: #f8fafc;
-  --color-border: #e2e8f0;
+  --color-gray-0: #FFFFFF;
+  --color-gray-50: #F7F6F2;
+  --color-gray-100: #F1EFEA;
+  --color-gray-200: #ECE9E2;
+  --color-gray-300: #E4E0D8;
+  --color-gray-400: #D3CEC3;
+  --color-gray-500: #8A857C;
+  --color-gray-600: #625E57;
+  --color-gray-700: #3B2E1E;
+  --color-gray-800: #1E1710;
+  --color-gray-900: #0D0C0A;
+
+  /* Text semânticos (LIGHT) - Reforço de Nitidez e Contraste */
+  --color-fg-primary: #12100E;
+  --color-fg-secondary: #4A463F;
+  --color-fg-muted: #6E695F;
+  --color-fg-disabled: #A19B91;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F7F6F2;
+  --color-surface-hover: #ECE9E2;
+  --color-border: #E4E0D8;
+  --color-border-strong: #D3CEC3;
 
   /* Shadcn tokens */
   --color-background: var(--color-surface);
   --color-foreground: var(--color-fg-primary);
   --color-muted: var(--color-brand-100);
   --color-muted-foreground: var(--color-fg-muted);
-  --color-primary: var(--color-accent-9);
-  --color-primary-foreground: #ffffff;
+  --color-primary: #C7A05D;
+  --color-primary-foreground: #17130D;
 
-  /* Accent (LIGHT: Azul Tecnológico #0284c7 / Sky 600) */
-  --color-accent-9: #0284c7;
-  --color-accent-10: #0369a1;
-  --color-accent-11: #38bdf8;
-  --color-accent-12: #e0f2fe;
+  /* Accent Dourado */
+  --color-accent-9: #C7A05D;
+  --color-accent-10: #A3814C;
+  --color-accent-11: #EAC881;
+  --color-accent-12: #FBF6EA;
 
-  /* Semânticas */
-  --color-success: #10b981;
-  --color-success-bg: #ecfdf5;
-  --color-warning: #f59e0b;
-  --color-warning-bg: #fffbeb;
-  --color-danger: #ef4444;
-  --color-danger-bg: #fef2f2;
-  --color-info: #0284c7;
-  --color-info-bg: #e0f2fe;
+  /* Semânticas NARDO PURO */
+  --color-success: #2E7D5B;
+  --color-success-bg: #EAF5EF;
+  --color-warning: #A86F18;
+  --color-warning-bg: #FFF4DD;
+  --color-danger: #B44242;
+  --color-danger-bg: #FCECEC;
+  --color-info: #3E6E8C;
+  --color-info-bg: #EAF2F7;
 
-  /* Sombras Telegraph — gera shadow-1..3, shadow-inner */
-  --shadow-1: 0 0 0 1px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-2: 0 0 0 1px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
-    0 4px 8px rgba(15, 23, 42, 0.06);
-  --shadow-3: 0 0 0 1px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 12px 32px rgba(15, 23, 42, 0.1);
+  /* Sombras NARDO PURO */
+  --shadow-1: 0 1px 2px rgba(20, 18, 16, 0.05);
+  --shadow-2: 0 6px 18px rgba(20, 18, 16, 0.08);
+  --shadow-3: 0 16px 40px rgba(20, 18, 16, 0.12);
 }
 
-/* ── Dark mode: sobrescreve os valores das vars (Cyber Dark & Neon Cyan) ───── */
+/* ── Dark mode: NARDO PURO Dark Palette ───── */
 .dark,
 [data-theme='dark'] {
-  --color-brand-0: #050811;
-  --color-brand-50: #0a0f1d;
-  --color-brand-100: #0f172a;
-  --color-brand-200: #1e293b;
-  --color-brand-300: #334155;
-  --color-brand-400: #475569;
-  --color-brand-500: #64748b;
-  --color-brand-600: #94a3b8;
-  --color-brand-700: #cbd5e1;
-  --color-brand-800: #e2e8f0;
-  --color-brand-900: #f8fafc;
+  --color-brand-0: #0D0C0A;
+  --color-brand-50: #141210;
+  --color-brand-100: #171410;
+  --color-brand-200: #1D1914;
+  --color-brand-300: #312B23;
+  --color-brand-400: #59472E;
+  --color-brand-500: #8A857C;
+  --color-brand-600: #AAA399;
+  --color-brand-700: #ECD49C;
+  --color-brand-800: #F6EACD;
+  --color-brand-900: #F8F5EE;
 
-  --color-gray-0: #050811;
-  --color-gray-50: #0a0f1d;
-  --color-gray-100: #0f172a;
-  --color-gray-200: #1e293b;
-  --color-gray-300: #334155;
-  --color-gray-400: #475569;
-  --color-gray-500: #64748b;
-  --color-gray-600: #94a3b8;
-  --color-gray-700: #cbd5e1;
-  --color-gray-800: #e2e8f0;
-  --color-gray-900: #f8fafc;
+  --color-gray-0: #0D0C0A;
+  --color-gray-50: #141210;
+  --color-gray-100: #171410;
+  --color-gray-200: #1D1914;
+  --color-gray-300: #312B23;
+  --color-gray-400: #59472E;
+  --color-gray-500: #8A857C;
+  --color-gray-600: #AAA399;
+  --color-gray-700: #ECD49C;
+  --color-gray-800: #F6EACD;
+  --color-gray-900: #F8F5EE;
 
-  --color-fg-primary: #f8fafc;
-  --color-fg-secondary: #94a3b8;
-  --color-fg-muted: #64748b;
-  --color-surface: #0a0f1d;
-  --color-surface-subtle: #050811;
-  --color-border: #1e293b;
+  --color-fg-primary: #FAF8F2;
+  --color-fg-secondary: #C5BFB5;
+  --color-fg-muted: #9E978C;
+  --color-surface: #171410;
+  --color-surface-subtle: #0D0C0A;
+  --color-border: #312B23;
+  --color-border-strong: #59472E;
 
-  --color-accent-9: #00e5ff;
-  --color-accent-10: #38bdf8;
-  --color-accent-11: #0284c7;
-  --color-accent-12: #082f49;
+  --color-accent-9: #C7A05D;
+  --color-accent-10: #EAC881;
+  --color-accent-11: #A3814C;
+  --color-accent-12: #1D1914;
 
-  --color-success-bg: #064e3b;
-  --color-warning-bg: #451a03;
-  --color-danger-bg: #450a0a;
-  --color-info-bg: #082f49;
+  --color-success-bg: #14281E;
+  --color-warning-bg: #2C1E0D;
+  --color-danger-bg: #2C1111;
+  --color-info-bg: #12202A;
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────────── */
@@ -176,14 +189,15 @@ body {
   background: var(--color-surface-subtle);
   color: var(--color-fg-primary);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 ::selection {
-  background-color: #00e5ff;
-  color: #000000;
+  background-color: #C7A05D;
+  color: #17130D;
 }
 
 *:focus-visible {
@@ -195,6 +209,54 @@ textarea,
 select,
 button {
   outline: none;
+}
+
+/* Checkbox Oficial NARDO PURO: Fundo Preto Profundo (#090705) + Check Dourado (#C7A05D) */
+input[type='checkbox'] {
+  -webkit-appearance: none;
+  appearance: none;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  transition: all 0.15s ease-in-out;
+  flex-shrink: 0;
+  outline: none;
+}
+
+input[type='checkbox']:hover:not(:disabled) {
+  border-color: #C7A05D;
+}
+
+input[type='checkbox']:focus-visible {
+  border-color: #C7A05D;
+  box-shadow: 0 0 0 2px rgba(199, 160, 93, 0.3);
+}
+
+input[type='checkbox']:checked {
+  background-color: #090705 !important;
+  border-color: #C7A05D !important;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 16 16' fill='%23C7A05D' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M12.207 4.793a1 1 0 010 1.414l-5 5a1 1 0 01-1.414 0l-2-2a1 1 0 011.414-1.414L6.5 9.086l4.293-4.293a1 1 0 011.414 0z'/%3E%3C/svg%3E") !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+.dark input[type='checkbox']:checked {
+  background-color: #090705 !important;
+  border-color: #C7A05D !important;
+}
+
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-color: var(--color-border);
 }
 
 @media (prefers-reduced-motion: reduce) {

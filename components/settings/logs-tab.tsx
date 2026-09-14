@@ -18,7 +18,6 @@ import {
   Code,
   Layers,
   User,
-  Database,
   ArrowRight,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
@@ -40,6 +39,7 @@ const TABLE_LABELS: Record<string, string> = {
   contas_pagar: 'Financeiro / Pagar',
   fornecedores: 'Fornecedores',
   representantes: 'Representantes',
+  vendedores: 'Vendedores',
 };
 
 export function LogsTab() {
@@ -236,15 +236,9 @@ export function LogsTab() {
             <Activity size={20} />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="font-display text-tgph-3 font-bold text-fg-primary">
-                Trilha de Auditoria & Logs de Processos
-              </h3>
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9pt] font-semibold text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <Database size={10} />
-                Supabase audit_logs
-              </span>
-            </div>
+            <h3 className="font-display text-tgph-3 font-bold text-fg-primary">
+              Trilha de Auditoria & Logs de Processos
+            </h3>
             <p className="text-tgph-1 text-fg-muted mt-0.5">
               Histórico imutável de todas as transações, operações cadastrais e acessos autenticados na base de dados.
             </p>
@@ -504,8 +498,6 @@ export function LogsTab() {
           <span>
             Página <strong>{currentPage}</strong> de <strong>{totalPages}</strong> (20 por página)
           </span>
-          <span className="inline-block h-1 w-1 rounded-full bg-border" />
-          <span>Fonte de dados: <code>public.audit_logs</code></span>
         </div>
         <div className="flex items-center gap-3">
           <span>Ordenação: <strong>Mais recentes primeiro</strong></span>

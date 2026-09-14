@@ -6,35 +6,8 @@ import {
   Wrench,
 } from 'lucide-react';
 
-export const MONTH_NAMES_SHORT = [
-  'Jan',
-  'Fev',
-  'Mar',
-  'Abr',
-  'Mai',
-  'Jun',
-  'Jul',
-  'Ago',
-  'Set',
-  'Out',
-  'Nov',
-  'Dez',
-];
-
-export const MONTH_NAMES_FULL = [
-  'Janeiro',
-  'Fevereiro',
-  'Março',
-  'Abril',
-  'Maio',
-  'Junho',
-  'Julho',
-  'Agosto',
-  'Setembro',
-  'Outubro',
-  'Novembro',
-  'Dezembro',
-];
+import { MONTH_NAMES_SHORT, MONTH_NAMES_FULL } from '@/lib/constants/date';
+export { MONTH_NAMES_SHORT, MONTH_NAMES_FULL };
 
 export interface DashboardSalesPoint {
   date: string;
@@ -252,7 +225,7 @@ export function getDashboardDataForPeriod(
         { id: '2', type: 'finance', severity: 'high', title: 'Título Vencido: TGM Comércio e Serviços', description: 'Valor: R$ 763,24 • Vencido em 25/08/2026 (1 dia em atraso)', actionLabel: 'Enviar Cobrança WhatsApp', actionHref: '/contas-receber' },
       ],
       salesTeam: [
-        { id: '1', name: 'Otávio Silveira', role: 'Vendedor Sênior / Balcão', initials: 'OS', salesTotal: 17400, salesCount: 8, target: 15000, commission: 522, avatarColor: 'from-[#00e5ff] via-[#38bdf8] to-[#0284c7]' },
+        { id: '1', name: 'Otávio Silveira', role: 'Vendedor Sênior / Balcão', initials: 'OS', salesTotal: 17400, salesCount: 8, target: 15000, commission: 522, avatarColor: 'from-[#C7A05D] via-[#EAC881] to-[#A3814C]' },
         { id: '2', name: 'Mariana Duarte', role: 'Executiva Comercial / B2B', initials: 'MD', salesTotal: 11000, salesCount: 4, target: 12000, commission: 330, avatarColor: 'from-blue-600 to-indigo-500' },
         { id: '3', name: 'Carlos Eduardo', role: 'Consultor de TI / Suporte', initials: 'CE', salesTotal: 5050, salesCount: 2, target: 6000, commission: 151, avatarColor: 'from-emerald-600 to-teal-500' },
       ],
@@ -340,7 +313,7 @@ export function getDashboardDataForPeriod(
         { id: '2', type: 'finance', severity: 'high', title: 'Título Vencido: TGM Comércio e Serviços', description: 'Valor: R$ 763,24 • Vencido em 25/08/2026 (1 dia em atraso)', actionLabel: 'Enviar Cobrança WhatsApp', actionHref: '/contas-receber' },
       ],
       salesTeam: [
-        { id: '1', name: 'Otávio Silveira', role: 'Vendedor Sênior / Balcão', initials: 'OS', salesTotal: Math.round(totalRev * 0.52), salesCount: Math.round(totalOrd * 0.54), target: 80000, commission: Math.round(totalRev * 0.52 * 0.03), avatarColor: 'from-[#00e5ff] via-[#38bdf8] to-[#0284c7]' },
+        { id: '1', name: 'Otávio Silveira', role: 'Vendedor Sênior / Balcão', initials: 'OS', salesTotal: Math.round(totalRev * 0.52), salesCount: Math.round(totalOrd * 0.54), target: 80000, commission: Math.round(totalRev * 0.52 * 0.03), avatarColor: 'from-[#C7A05D] via-[#EAC881] to-[#A3814C]' },
         { id: '2', name: 'Mariana Duarte', role: 'Executiva Comercial / B2B', initials: 'MD', salesTotal: Math.round(totalRev * 0.33), salesCount: Math.round(totalOrd * 0.31), target: 55000, commission: Math.round(totalRev * 0.33 * 0.03), avatarColor: 'from-blue-600 to-indigo-500' },
         { id: '3', name: 'Carlos Eduardo', role: 'Consultor de TI / Suporte', initials: 'CE', salesTotal: Math.round(totalRev * 0.15), salesCount: Math.round(totalOrd * 0.15), target: 30000, commission: Math.round(totalRev * 0.15 * 0.03), avatarColor: 'from-emerald-600 to-teal-500' },
       ],
@@ -641,7 +614,7 @@ export function getDashboardDataForPeriod(
       salesCount: Math.round(totalOrd * 0.54),
       target: Math.round(totalRev * 0.48),
       commission: Math.round(totalRev * 0.52 * 0.03),
-      avatarColor: 'from-[#00e5ff] via-[#38bdf8] to-[#0284c7]',
+      avatarColor: 'from-[#C7A05D] via-[#EAC881] to-[#A3814C]',
     },
     {
       id: '2',

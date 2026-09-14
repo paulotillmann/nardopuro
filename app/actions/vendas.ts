@@ -5,6 +5,7 @@ import { vendas, vendaItens, type Venda } from '@/db/schema/vendas';
 import { clientes } from '@/db/schema/clientes';
 import { produtos } from '@/db/schema/produtos';
 import { formasPagamento } from '@/db/schema/formas-pagamento';
+import { vendedores } from '@/db/schema/vendedores';
 import { movimentacoesEstoque } from '@/db/schema/movimentacoes-estoque';
 import { contasReceber } from '@/db/schema/contas-receber';
 import { auditLogs } from '@/db/schema/audit-logs';
@@ -21,6 +22,7 @@ import type {
   ClienteOption,
   ProdutoOption,
   StatusVenda,
+  StatusPagamento,
 } from '@/components/vendas/types';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -29,7 +31,7 @@ async function getAuditActor() {
   const reqHeaders = await headers();
   let currentUserId: string | null = null;
   let currentUserName: string = 'Sistema / Usuário';
-  let currentUserEmail: string = 'usuario@tiinformatica.com.br';
+  let currentUserEmail: string = 'usuario@nardopuro.com.br';
 
   try {
     const session = await auth.api.getSession({ headers: reqHeaders });
@@ -49,6 +51,21 @@ async function getAuditActor() {
   const userAgent = reqHeaders.get('user-agent') || 'Browser';
 
   return { currentUserId, currentUserName, currentUserEmail, ipAddress, userAgent };
+}
+
+/**
+ * Resolve o vendedor cadastrado a partir do usuário logado.
+ * Retorna null quando o usuário não tem cadastro de vendedor vinculado —
+ * nesse caso a venda guarda só o snapshot do nome em vendedor_nome.
+ */
+async function resolverVendedorDoUsuario(userId: string | null): Promise<string | null> {
+  if (!userId) return null;
+  const [vendedor] = await db
+    .select({ id: vendedores.id })
+    .from(vendedores)
+    .where(and(eq(vendedores.usuarioId, userId), eq(vendedores.ativo, true)))
+    .limit(1);
+  return vendedor?.id ?? null;
 }
 
 function normalizeNumeric(val: string | number | null | undefined, scale: number = 2): string {
@@ -107,34 +124,128 @@ export async function getVendasAction(): Promise<VendasResponse> {
       .where(eq(vendas.ativo, true))
       .orderBy(desc(vendas.createdAt));
 
-    // Contagem de itens por venda (subquery simples)
-    const itensCountMap = new Map<string, number>();
+    // 1. Buscar itens com dados de produtos para descrição, contagem e custos
+    const itensPorVenda = new Map<string, {
+      count: number;
+      descricoes: string[];
+      custoTotal: number;
+    }>();
+
+    // 2. Buscar títulos de contas a receber para apurar pagamentos
+    const titulosPorVenda = new Map<string, {
+      temTitulos: boolean;
+      totalPago: number;
+      saldoDevedor: number;
+      todosLiquidados: boolean;
+    }>();
+
     if (rows.length > 0) {
-      const vendaIds = rows.map(r => r.id);
-      const itensCount = await db
-        .select({
-          vendaId: vendaItens.vendaId,
-          count: sql<number>`count(*)::int`,
-        })
-        .from(vendaItens)
-        .where(inArray(vendaItens.vendaId, vendaIds))
-        .groupBy(vendaItens.vendaId);
-      
-      for (const ic of itensCount) {
-        itensCountMap.set(ic.vendaId, ic.count);
+      const vendaIds = rows.map((r) => r.id);
+
+      const [itens, titulos] = await Promise.all([
+        db
+          .select({
+            vendaId: vendaItens.vendaId,
+            produtoDescricao: vendaItens.produtoDescricao,
+            quantidade: vendaItens.quantidade,
+            precoUnitario: vendaItens.precoUnitario,
+            valorTotalItem: vendaItens.valorTotalItem,
+            precoCusto: produtos.precoCusto,
+          })
+          .from(vendaItens)
+          .leftJoin(produtos, eq(vendaItens.produtoId, produtos.id))
+          .where(inArray(vendaItens.vendaId, vendaIds)),
+
+        db
+          .select({
+            vendaId: contasReceber.vendaId,
+            valorOriginal: contasReceber.valorOriginal,
+            valorPago: contasReceber.valorPago,
+            saldoDevedor: contasReceber.saldoDevedor,
+            status: contasReceber.status,
+          })
+          .from(contasReceber)
+          .where(and(inArray(contasReceber.vendaId, vendaIds), eq(contasReceber.ativo, true))),
+      ]);
+
+      for (const item of itens) {
+        const current = itensPorVenda.get(item.vendaId) || { count: 0, descricoes: [], custoTotal: 0 };
+        current.count += 1;
+        if (item.produtoDescricao && !current.descricoes.includes(item.produtoDescricao)) {
+          current.descricoes.push(item.produtoDescricao);
+        }
+        const qtd = parseFloat(String(item.quantidade || '0'));
+        const custoUnit = parseFloat(String(item.precoCusto || '0'));
+        current.custoTotal += qtd * custoUnit;
+        itensPorVenda.set(item.vendaId, current);
+      }
+
+      for (const t of titulos) {
+        if (!t.vendaId) continue;
+        const current = titulosPorVenda.get(t.vendaId) || {
+          temTitulos: true,
+          totalPago: 0,
+          saldoDevedor: 0,
+          todosLiquidados: true,
+        };
+        current.totalPago += parseFloat(String(t.valorPago || '0'));
+        current.saldoDevedor += parseFloat(String(t.saldoDevedor || '0'));
+        if (t.status !== 'LIQUIDADO') {
+          current.todosLiquidados = false;
+        }
+        titulosPorVenda.set(t.vendaId, current);
       }
     }
 
-    const data: VendaRow[] = rows.map(r => ({
-      ...r,
-      itensCount: itensCountMap.get(r.id) ?? 0,
-    }));
+    const data: VendaRow[] = rows.map((r) => {
+      const itemInfo = itensPorVenda.get(r.id);
+      const titInfo = titulosPorVenda.get(r.id);
+      const valorTotal = parseFloat(String(r.valorTotal || '0'));
+      const custoTotal = itemInfo?.custoTotal || 0;
+      const lucroTotal = valorTotal - custoTotal;
+
+      let valorPago = 0;
+      let valorAPagar = valorTotal;
+      let statusPagamento: StatusPagamento = 'A_RECEBER';
+
+      if (r.status === 'CANCELADA') {
+        statusPagamento = 'CANCELADA';
+        valorPago = 0;
+        valorAPagar = 0;
+      } else if (titInfo && titInfo.temTitulos) {
+        valorPago = titInfo.totalPago;
+        valorAPagar = titInfo.saldoDevedor;
+
+        if (titInfo.todosLiquidados || (valorPago >= valorTotal && valorTotal > 0)) {
+          statusPagamento = 'PAGO';
+        } else if (valorPago > 0) {
+          statusPagamento = 'PARCIAL';
+        } else {
+          statusPagamento = 'A_RECEBER';
+        }
+      } else {
+        valorPago = 0;
+        valorAPagar = valorTotal;
+        statusPagamento = 'A_RECEBER';
+      }
+
+      return {
+        ...r,
+        itensCount: itemInfo?.count ?? 0,
+        produtosDescricao: itemInfo?.descricoes.join(', ') || '',
+        custoTotal,
+        lucroTotal,
+        valorPago,
+        valorAPagar,
+        statusPagamento,
+      };
+    });
 
     // KPIs
     const today = new Date().toISOString().split('T')[0];
     let total = 0, orcamentos = 0, preVendas = 0, vendasCount = 0;
-    let valorPipeline = 0, valorFaturado = 0, vencidos = 0;
-    let faturadas = 0;
+    let valorVendido = 0, valorLucro = 0, valorFaturado = 0, valorEmAberto = 0;
+    let vendasPagasQtd = 0, vendasEmAbertoQtd = 0, vencidos = 0;
 
     for (const r of data) {
       total++;
@@ -144,11 +255,23 @@ export async function getVendasAction(): Promise<VendasResponse> {
 
       const vt = parseFloat(String(r.valorTotal || '0'));
 
-      if (r.status === 'FATURADA') {
-        valorFaturado += vt;
-        faturadas++;
+      // "Vendidos": valor total do que foi efetivamente vendido.
+      // Orçamento e pré-venda ficam de fora — ainda não são venda.
+      // "Lucro" acompanha o mesmo escopo: valor_total menos o custo dos itens.
+      if (r.tipo === 'VENDA' && r.status !== 'CANCELADA') {
+        valorVendido += vt;
+        valorLucro += r.lucroTotal ?? 0;
+      }
+
+      if (r.statusPagamento === 'PAGO') {
+        valorFaturado += (r.valorPago && r.valorPago > 0 ? r.valorPago : vt);
+        vendasPagasQtd++;
       } else if (r.status !== 'CANCELADA') {
-        valorPipeline += vt;
+        valorEmAberto += (r.valorAPagar !== undefined ? r.valorAPagar : vt);
+        vendasEmAbertoQtd++;
+        if (r.valorPago && r.valorPago > 0) {
+          valorFaturado += r.valorPago;
+        }
       }
 
       if (
@@ -161,7 +284,7 @@ export async function getVendasAction(): Promise<VendasResponse> {
       }
     }
 
-    const taxaConversao = total > 0 ? (faturadas / total) * 100 : 0;
+    const taxaConversao = total > 0 ? (vendasPagasQtd / total) * 100 : 0;
 
     return {
       success: true,
@@ -171,8 +294,12 @@ export async function getVendasAction(): Promise<VendasResponse> {
         orcamentos,
         preVendas,
         vendas: vendasCount,
-        valorPipeline,
+        valorVendido,
+        valorLucro,
         valorFaturado,
+        vendasPagasQtd,
+        valorEmAberto,
+        vendasEmAbertoQtd,
         taxaConversao,
         vencidos,
       },
@@ -183,7 +310,20 @@ export async function getVendasAction(): Promise<VendasResponse> {
     return {
       success: false,
       data: [],
-      kpis: { total: 0, orcamentos: 0, preVendas: 0, vendas: 0, valorPipeline: 0, valorFaturado: 0, taxaConversao: 0, vencidos: 0 },
+      kpis: {
+        total: 0,
+        orcamentos: 0,
+        preVendas: 0,
+        vendas: 0,
+        valorVendido: 0,
+        valorLucro: 0,
+        valorFaturado: 0,
+        vendasPagasQtd: 0,
+        valorEmAberto: 0,
+        vendasEmAbertoQtd: 0,
+        taxaConversao: 0,
+        vencidos: 0,
+      },
       error: errorMsg,
     };
   }
@@ -386,6 +526,8 @@ export async function createVendaAction(
     const frete = parseFloat(normalizeNumeric(formData.valorFrete));
     const valorTotal = Math.max(0, subtotal - descValorGeral + acrescimo + frete);
 
+    const vendedorIdResolvido = await resolverVendedorDoUsuario(actor.currentUserId);
+
     let vendaResult: Venda;
 
     await db.transaction(async (tx) => {
@@ -397,7 +539,7 @@ export async function createVendaAction(
           status: formData.status || 'RASCUNHO',
           clienteId: formData.clienteId || null,
           clienteNome: formData.clienteNome?.trim() || null,
-          vendedorId: actor.currentUserId,
+          vendedorId: vendedorIdResolvido,
           vendedorNome: actor.currentUserName,
           dataEmissao: formData.dataEmissao ? new Date(formData.dataEmissao) : new Date(),
           dataValidade: formData.dataValidade || null,

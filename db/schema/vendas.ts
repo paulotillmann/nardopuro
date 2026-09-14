@@ -12,7 +12,7 @@ import {
 import { clientes } from './clientes';
 import { produtos } from './produtos';
 import { formasPagamento } from './formas-pagamento';
-import { users } from './auth';
+import { vendedores } from './vendedores';
 
 // ── Enums ────────────────────────────────────────────────────────────────────
 export const tipoVendaEnum = pgEnum('tipo_venda', [
@@ -43,10 +43,10 @@ export const vendas = pgTable('vendas', {
     .references(() => clientes.id, { onDelete: 'restrict' }),
   clienteNome: text('cliente_nome'), // Snapshot do nome para performance em listagens
 
-  // Vendedor (vinculado ao usuário do sistema)
-  vendedorId: text('vendedor_id')
-    .references(() => users.id, { onDelete: 'set null' }),
-  vendedorNome: text('vendedor_nome'),
+  // Vendedor (cadastro próprio — vendedores.usuario_id liga ao login do sistema)
+  vendedorId: uuid('vendedor_id')
+    .references(() => vendedores.id, { onDelete: 'set null' }),
+  vendedorNome: text('vendedor_nome'), // Snapshot do nome para histórico
 
   // Datas
   dataEmissao: timestamp('data_emissao', { withTimezone: true }).notNull().defaultNow(),
