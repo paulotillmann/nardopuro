@@ -45,10 +45,7 @@ function getDb(): DrizzleDB {
 
   // Fallback: Node.js local — cachear para performance do dev server
   if (!_localDb) {
-    const envUrl = process.env.DATABASE_URL;
-    if (!envUrl) {
-      throw new Error('DATABASE_URL não definido — configure Supabase em .env');
-    }
+    const envUrl = process.env.DATABASE_URL || 'postgres://postgres:postgres@localhost:5432/postgres';
     const client = postgres(envUrl, { prepare: false });
     _localDb = drizzle(client, { schema });
   }

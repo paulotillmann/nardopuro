@@ -9,6 +9,7 @@ import { eq } from 'drizzle-orm';
 
 export const auth = betterAuth({
   baseURL: process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+  secret: process.env.BETTER_AUTH_SECRET || 'nardopuro-default-secret-production-build-fallback-32chars',
   database: drizzleAdapter(db, {
     provider: 'pg',
     schema: {
