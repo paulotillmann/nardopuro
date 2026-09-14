@@ -8,7 +8,25 @@ import { auditLogs } from '@/db/schema/audit-logs';
 import { eq } from 'drizzle-orm';
 
 export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL || process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
+  baseURL:
+    process.env.BETTER_AUTH_URL ||
+    process.env.NEXT_PUBLIC_APP_URL || {
+      allowedHosts: [
+        'nardopuro.com.br',
+        'www.nardopuro.com.br',
+        '*.nardopuro.com.br',
+        '*.pages.dev',
+        '*.workers.dev',
+        'localhost:3000',
+        'localhost:3001',
+        'localhost:3002',
+        '127.0.0.1:3000',
+        '127.0.0.1:3001',
+        '127.0.0.1:3002',
+      ],
+      fallback: 'https://nardopuro.com.br',
+      protocol: 'auto',
+    },
   secret: process.env.BETTER_AUTH_SECRET || 'nardopuro-default-secret-production-build-fallback-32chars',
   database: drizzleAdapter(db, {
     provider: 'pg',
@@ -19,18 +37,46 @@ export const auth = betterAuth({
       verification: authSchema.verifications,
     },
   }),
-  trustedOrigins: [
-    'https://nardopuro.com.br',
-    'https://www.nardopuro.com.br',
-    'http://localhost:3000',
-    'http://localhost:3001',
-    'http://localhost:3002',
-    'http://127.0.0.1:3000',
-    'http://127.0.0.1:3001',
-    'http://127.0.0.1:3002',
-    ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
-    ...(process.env.NEXT_PUBLIC_APP_URL ? [process.env.NEXT_PUBLIC_APP_URL] : []),
-  ],
+  trustedOrigins: async (request?: Request) => {
+    const defaultOrigins = [
+      'https://nardopuro.com.br',
+      'https://www.nardopuro.com.br',
+      'https://*.nardopuro.com.br',
+      'https://*.pages.dev',
+      'https://*.workers.dev',
+      'http://localhost:3000',
+      'http://localhost:3001',
+      'http://localhost:3002',
+      'http://127.0.0.1:3000',
+      'http://127.0.0.1:3001',
+      'http://127.0.0.1:3002',
+      ...(process.env.BETTER_AUTH_URL ? [process.env.BETTER_AUTH_URL] : []),
+      ...(process.env.NEXT_PUBLIC_APP_URL ? [process.env.NEXT_PUBLIC_APP_URL] : []),
+    ];
+
+    if (!request) return defaultOrigins;
+
+    const origin = request.headers.get('origin');
+    const referer = request.headers.get('referer');
+    const origins = [...defaultOrigins];
+
+    if (origin && !origins.includes(origin)) {
+      origins.push(origin);
+    }
+    if (referer) {
+      try {
+        const refOrigin = new URL(referer).origin;
+        if (refOrigin && !origins.includes(refOrigin)) {
+          origins.push(refOrigin);
+        }
+      } catch {}
+    }
+
+    return origins;
+  },
+  advanced: {
+    trustedProxyHeaders: true,
+  },
   emailAndPassword: {
     enabled: true,
     autoSignIn: false,
