@@ -1,6 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nardo-puro",
+  // Precisa bater com o Worker de produção conectado ao Workers Builds.
+  // Era "nardo-puro" (worker vestigial, sem rotas), o que fazia qualquer
+  // `wrangler deploy` / `tail` / `secret put` local mirar no alvo errado.
+  "name": "nardopuro",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-09-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
