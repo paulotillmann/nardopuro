@@ -62,35 +62,80 @@ export function getConnectionString(): { url: string; isWorker: boolean } {
   return { url: localUrl, isWorker: false };
 }
 
+/**
+ * Objeto que identifica a request em curso no Workers, usado como chave de
+ * escopo. O OpenNext executa cada request dentro de um AsyncLocalStorage com um
+ * `{ env, ctx, cf }` recém-criado (ver `runWithCloudflareRequestContext` em
+ * @opennextjs/cloudflare), então esse objeto é único por request.
+ */
+function getRequestScope(): object | null {
+  try {
+    const cfCtx = getCloudflareContext();
+    const scope = (cfCtx?.ctx ?? cfCtx) as object | undefined;
+    if (scope) return scope;
+  } catch {
+    // Fora do contexto Cloudflare (next dev, scripts, build)
+  }
+
+  try {
+    const cfCtx = (globalThis as any)[Symbol.for('__cloudflare-context__')];
+    const scope = (cfCtx?.ctx ?? cfCtx) as object | undefined;
+    if (scope) return scope;
+  } catch {
+    // Ignora
+  }
+
+  return null;
+}
+
 // Singleton apenas para desenvolvimento local (Node.js)
 let _localDb: DrizzleDB | null = null;
+
+// No Workers, uma instância por request. WeakMap para que o client seja
+// coletado junto com o contexto da request, sem mantê-lo vivo entre requests.
+const _workerDbs = new WeakMap<object, DrizzleDB>();
+
+function createDb(url: string, isWorker: boolean): DrizzleDB {
+  // `max: 5` respeita o limite de conexões externas simultâneas do Worker.
+  const client = isWorker
+    ? postgres(url, { prepare: false, max: 5 })
+    : postgres(url, { prepare: false });
+  return drizzle(client, { schema });
+}
 
 function getDb(): DrizzleDB {
   const { url, isWorker } = getConnectionString();
 
-  if (isWorker) {
-    // No Cloudflare Workers, cria o client por request (Hyperdrive gerencia o pooling)
-    const client = postgres(url, {
-      prepare: false,
-      max: 5,
-    });
-    return drizzle(client, { schema });
+  // No Node.js local, reutiliza a instância para máxima performance
+  if (!isWorker) {
+    if (!_localDb) _localDb = createDb(url, false);
+    return _localDb;
   }
 
-  // No Node.js local, reutiliza a instância para máxima performance
-  if (!_localDb) {
-    const client = postgres(url, { prepare: false });
-    _localDb = drizzle(client, { schema });
+  // No Cloudflare Workers é um client por request — o Hyperdrive faz o pooling
+  // até o Postgres. Reaproveitar entre requests é proibido (I/O não atravessa
+  // contextos de request); criar um por acesso de propriedade, como era antes,
+  // abria dezenas de conexões por request e estourava o limite do Worker.
+  const scope = getRequestScope();
+  if (!scope) return createDb(url, true);
+
+  let instance = _workerDbs.get(scope);
+  if (!instance) {
+    instance = createDb(url, true);
+    _workerDbs.set(scope, instance);
   }
-  return _localDb;
+  return instance;
 }
 
 // Proxy para manter compatibilidade com { db } em todos os imports existentes.
-// A cada acesso de propriedade, getDb() é chamado, garantindo que no Workers
-// cada request obtenha uma nova conexão via Hyperdrive.
+// Os métodos são amarrados à instância real: passar o Proxy como `this` faria
+// cada `this.session` / `this.dialect` interno do drizzle reentrar neste
+// handler durante a montagem de uma única query.
 export const db: DrizzleDB = new Proxy({} as DrizzleDB, {
-  get(_target, prop, receiver) {
-    return Reflect.get(getDb(), prop, receiver);
+  get(_target, prop) {
+    const instance = getDb();
+    const value = Reflect.get(instance, prop, instance);
+    return typeof value === 'function' ? value.bind(instance) : value;
   },
 });
 
