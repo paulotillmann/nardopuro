@@ -22,11 +22,11 @@ const dbUrl = envVars['DATABASE_URL'];
 const u = new URL(dbUrl);
 const sessionPoolerUrl = `postgresql://${u.username}:${u.password}@aws-0-sa-east-1.pooler.supabase.com:5432/postgres`;
 
-console.log('🔄 Atualizando Hyperdrive 784c2821e5ad45928fe73c249a4419c1 para porta 5432 (Session Mode)...');
+console.log('🔄 Atualizando Hyperdrive 234d7a2301a8472aba4501578183e9c7 para porta 5432 (Session Mode)...');
 
 try {
   const output = execSync(
-    `npx wrangler hyperdrive update 784c2821e5ad45928fe73c249a4419c1 --name="nardo-puro-db" --connection-string="${sessionPoolerUrl}"`,
+    `npx wrangler hyperdrive update 234d7a2301a8472aba4501578183e9c7 --name="nardopuro-db" --connection-string="${sessionPoolerUrl}"`,
     { stdio: 'pipe', encoding: 'utf-8' }
   );
   console.log('✅ Hyperdrive atualizado com sucesso:');

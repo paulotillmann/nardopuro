@@ -1,4 +1,4 @@
-project_id = "ogjisnvvzmeppclhwkch"
+project_id = "ylisckglhigwbswmomvl"
 
 # Disparada pelo trigger trg_nova_os_notifica em ordens_servico, via pg_net.
 # verify_jwt fica desligado porque a chamada vem do Postgres, sem JWT — a

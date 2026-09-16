@@ -54,3 +54,6 @@ supabase/.branches/
 
 # scratch
 scratch/
+
+# agent mcp credentials
+.agents/mcp_config.json
