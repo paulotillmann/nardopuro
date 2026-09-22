@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { MobileHeader } from '@/components/mobile/mobile-header';
@@ -24,6 +24,7 @@ import {
   CheckCircle2,
   Search,
   FileText,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils/cn';
@@ -43,14 +44,52 @@ export default function MobileNovaVendaPage() {
   const [selectedClienteId, setSelectedClienteId] = useState<string>('');
   const [clienteNomeManual, setClienteNomeManual] = useState<string>('');
   const [clienteSearch, setClienteSearch] = useState('');
+  const [isSearchingCliente, setIsSearchingCliente] = useState(false);
 
   // Items State
   const [itens, setItens] = useState<VendaItemFormData[]>([]);
   const [selectedProdutoId, setSelectedProdutoId] = useState<string>('');
   const [produtoSearch, setProdutoSearch] = useState('');
+  const [isSearchingProduct, setIsSearchingProduct] = useState(false);
   const [itemQuantidade, setItemQuantidade] = useState<number>(1);
   const [itemPreco, setItemPreco] = useState<string>('0');
   const [itemDesconto, setItemDesconto] = useState<string>('0');
+
+  // Filtros em tempo real
+  const filteredProdutos = useMemo(() => {
+    if (!produtoSearch.trim()) return produtos.slice(0, 15);
+    const term = produtoSearch.toLowerCase().trim();
+    return produtos
+      .filter((p) => {
+        const desc = (p.descricao || '').toLowerCase();
+        const cod = String(p.codigo || '');
+        return desc.includes(term) || cod.includes(term);
+      })
+      .slice(0, 15);
+  }, [produtos, produtoSearch]);
+
+  const selectedProdutoObj = useMemo(
+    () => produtos.find((p) => p.id === selectedProdutoId),
+    [produtos, selectedProdutoId]
+  );
+
+  const filteredClientes = useMemo(() => {
+    if (!clienteSearch.trim()) return clientes.slice(0, 15);
+    const term = clienteSearch.toLowerCase().trim();
+    return clientes
+      .filter((c) => {
+        const nome = (c.nomeRazaoSocial || '').toLowerCase();
+        const cod = String(c.codigo || '');
+        const doc = (c.cpfCnpj || '').toLowerCase();
+        return nome.includes(term) || cod.includes(term) || doc.includes(term);
+      })
+      .slice(0, 15);
+  }, [clientes, clienteSearch]);
+
+  const selectedClienteObj = useMemo(
+    () => clientes.find((c) => c.id === selectedClienteId),
+    [clientes, selectedClienteId]
+  );
 
   // Payment & Extras
   const [selectedFormaPagamentoId, setSelectedFormaPagamentoId] = useState<string>('');
@@ -250,46 +289,134 @@ export default function MobileNovaVendaPage() {
 
             {/* 2. Cliente */}
             <div className="rounded-2xl border border-[#E4E0D8] dark:border-[#312B23] bg-white dark:bg-[#1D1914] p-4 shadow-xs space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#625E57] dark:text-[#AAA59B]">
-                <User className="h-3.5 w-3.5 text-[#C7A05D]" />
-                <span>Identificação do Cliente</span>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#625E57] dark:text-[#AAA59B]">
+                  <User className="h-3.5 w-3.5 text-[#C7A05D]" />
+                  <span>Identificação do Cliente</span>
+                </div>
+                {selectedClienteId && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedClienteId('');
+                      setClienteSearch('');
+                    }}
+                    className="text-[11px] font-bold text-[#C7A05D] hover:underline cursor-pointer"
+                  >
+                    Trocar Cliente
+                  </button>
+                )}
               </div>
 
-              {/* Select from list */}
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-[#1B1916] dark:text-[#F8F5EE]">
-                  Selecionar Cliente Cadastrado
-                </label>
-                <select
-                  value={selectedClienteId}
-                  onChange={(e) => {
-                    setSelectedClienteId(e.target.value);
-                    if (e.target.value) setClienteNomeManual('');
-                  }}
-                  className="w-full rounded-xl border border-[#E4E0D8] dark:border-[#312B23] bg-[#F7F6F2] dark:bg-[#090705] py-3 px-3 text-sm font-medium text-[#1B1916] dark:text-[#F8F5EE] focus:border-[#C7A05D] focus:outline-none"
-                >
-                  <option value="">-- Selecione ou informe avulso abaixo --</option>
-                  {clientes.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.nomeRazaoSocial} {c.cpfCnpj ? `(${c.cpfCnpj})` : ''}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Manual client name option */}
-              {!selectedClienteId && (
-                <div className="space-y-1 pt-1">
+              {/* Se cliente selecionado */}
+              {selectedClienteId && selectedClienteObj ? (
+                <div className="p-3 rounded-xl bg-[#FBF6EA] dark:bg-[#C7A05D]/15 border border-[#C7A05D]/30 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-[#1B1916] dark:text-[#F8F5EE] truncate">
+                      {selectedClienteObj.nomeRazaoSocial}
+                    </p>
+                    <div className="flex items-center gap-2 text-[11px] text-[#7C633D] dark:text-[#EAC881] mt-0.5">
+                      {selectedClienteObj.codigo && <span>#{selectedClienteObj.codigo}</span>}
+                      {selectedClienteObj.cpfCnpj && <span>Doc: {selectedClienteObj.cpfCnpj}</span>}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedClienteId('');
+                      setClienteSearch('');
+                    }}
+                    className="p-1 rounded-lg text-[#8A857C] hover:text-[#B44242] transition-colors"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              ) : (
+                <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-[#1B1916] dark:text-[#F8F5EE]">
-                    Ou Nome do Cliente Consumidor
+                    Buscar Cliente por Nome ou CPF/CNPJ
                   </label>
-                  <input
-                    type="text"
-                    value={clienteNomeManual}
-                    onChange={(e) => setClienteNomeManual(e.target.value)}
-                    placeholder="Ex: Maria da Silva / Balcão"
-                    className="w-full rounded-xl border border-[#E4E0D8] dark:border-[#312B23] bg-[#F7F6F2] dark:bg-[#090705] py-3 px-3 text-sm font-medium text-[#1B1916] dark:text-[#F8F5EE] placeholder-[#8A857C] focus:border-[#C7A05D] focus:outline-none"
-                  />
+                  <div className="relative">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8A857C]" />
+                    <input
+                      type="text"
+                      value={clienteSearch}
+                      onChange={(e) => {
+                        setClienteSearch(e.target.value);
+                        setIsSearchingCliente(true);
+                      }}
+                      onFocus={() => setIsSearchingCliente(true)}
+                      placeholder="Digite o nome ou documento do cliente..."
+                      className="w-full rounded-xl border border-[#E4E0D8] dark:border-[#312B23] bg-[#F7F6F2] dark:bg-[#090705] py-2.5 pl-9 pr-8 text-sm font-medium text-[#1B1916] dark:text-[#F8F5EE] placeholder-[#8A857C] focus:border-[#C7A05D] focus:outline-none"
+                    />
+                    {clienteSearch && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setClienteSearch('');
+                          setIsSearchingCliente(false);
+                        }}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-[#8A857C]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Lista filtrada de Clientes */}
+                  {isSearchingCliente && (
+                    <div className="max-h-48 overflow-y-auto rounded-xl border border-[#E4E0D8] dark:border-[#312B23] bg-white dark:bg-[#1D1914] shadow-md divide-y divide-border/40">
+                      {filteredClientes.length === 0 ? (
+                        <div className="p-3 text-center text-xs text-fg-muted">
+                          Nenhum cliente cadastrado encontrado com este termo.
+                        </div>
+                      ) : (
+                        filteredClientes.map((c) => (
+                          <button
+                            key={c.id}
+                            type="button"
+                            onClick={() => {
+                              setSelectedClienteId(c.id);
+                              setClienteSearch(c.nomeRazaoSocial);
+                              setClienteNomeManual('');
+                              setIsSearchingCliente(false);
+                            }}
+                            className="w-full p-2.5 text-left text-xs hover:bg-[#F1EFEA] dark:hover:bg-[#141210] flex items-center justify-between transition-colors"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="font-bold text-fg-primary truncate">
+                                {c.nomeRazaoSocial}
+                              </p>
+                              <p className="text-[11px] text-fg-muted mt-0.5">
+                                {c.cpfCnpj ? `CPF/CNPJ: ${c.cpfCnpj}` : 'Sem documento'}
+                              </p>
+                            </div>
+                            {c.codigo && (
+                              <span className="font-mono text-[10px] bg-border/40 px-1.5 py-0.5 rounded ml-2 shrink-0">
+                                #{c.codigo}
+                              </span>
+                            )}
+                          </button>
+                        ))
+                      )}
+                    </div>
+                  )}
+
+                  {/* Opção de cliente consumidor avulso */}
+                  {!selectedClienteId && (
+                    <div className="space-y-1 pt-2">
+                      <label className="text-xs font-semibold text-[#1B1916] dark:text-[#F8F5EE]">
+                        Ou Nome do Cliente Consumidor (Avulso)
+                      </label>
+                      <input
+                        type="text"
+                        value={clienteNomeManual}
+                        onChange={(e) => setClienteNomeManual(e.target.value)}
+                        placeholder="Ex: Maria da Silva / Balcão"
+                        className="w-full rounded-xl border border-[#E4E0D8] dark:border-[#312B23] bg-[#F7F6F2] dark:bg-[#090705] py-2.5 px-3 text-sm font-medium text-[#1B1916] dark:text-[#F8F5EE] placeholder-[#8A857C] focus:border-[#C7A05D] focus:outline-none"
+                      />
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -306,31 +433,128 @@ export default function MobileNovaVendaPage() {
                 </span>
               </div>
 
-              {/* Product Selector */}
+              {/* Product Search & Filter */}
               <div className="space-y-2 pt-1">
                 <label className="text-xs font-semibold text-[#1B1916] dark:text-[#F8F5EE]">
                   Buscar e Incluir Produto
                 </label>
-                <select
-                  value={selectedProdutoId}
-                  onChange={(e) => handleSelectProduto(e.target.value)}
-                  className="w-full rounded-xl border border-[#E4E0D8] dark:border-[#312B23] bg-[#F7F6F2] dark:bg-[#090705] py-3 px-3 text-sm font-medium text-[#1B1916] dark:text-[#F8F5EE] focus:border-[#C7A05D] focus:outline-none"
-                >
-                  <option value="">-- Selecione o Produto --</option>
-                  {produtos.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.descricao} (Estoque: {p.estoqueAtual} | {formatMoney(parseFloat(String(p.precoVenda || '0')))})
-                    </option>
-                  ))}
-                </select>
 
-                {selectedProdutoId && (
-                  <div className="p-3 rounded-xl bg-[#F7F6F2] dark:bg-[#090705] border border-[#E4E0D8] dark:border-[#312B23] space-y-3 animate-in fade-in duration-200">
+                {/* Campo de Busca por Digitação */}
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8A857C]" />
+                  <input
+                    type="text"
+                    value={produtoSearch}
+                    onChange={(e) => {
+                      setProdutoSearch(e.target.value);
+                      setIsSearchingProduct(true);
+                    }}
+                    onFocus={() => setIsSearchingProduct(true)}
+                    placeholder="Digite parte do nome ou código do produto..."
+                    className="w-full rounded-xl border border-[#E4E0D8] dark:border-[#312B23] bg-[#F7F6F2] dark:bg-[#090705] py-2.5 pl-9 pr-8 text-sm font-medium text-[#1B1916] dark:text-[#F8F5EE] placeholder-[#8A857C] focus:border-[#C7A05D] focus:outline-none focus:ring-2 focus:ring-[#C7A05D]/20 shadow-xs"
+                  />
+                  {produtoSearch && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setProdutoSearch('');
+                        setSelectedProdutoId('');
+                        setIsSearchingProduct(false);
+                      }}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-[#8A857C] hover:text-[#1B1916]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Lista Filtrada suspensa durante a digitação */}
+                {isSearchingProduct && !selectedProdutoId && (
+                  <div className="max-h-52 overflow-y-auto rounded-xl border border-[#E4E0D8] dark:border-[#312B23] bg-white dark:bg-[#1D1914] shadow-md divide-y divide-border/40 animate-in fade-in duration-150">
+                    {filteredProdutos.length === 0 ? (
+                      <div className="p-3 text-center text-xs text-fg-muted">
+                        Nenhum produto encontrado com &quot;{produtoSearch}&quot;
+                      </div>
+                    ) : (
+                      filteredProdutos.map((p) => {
+                        const estoqueNum = parseFloat(String(p.estoqueAtual || '0'));
+                        const isSemEstoque = isNaN(estoqueNum) || estoqueNum <= 0;
+                        const precoNum = parseFloat(String(p.precoVenda || '0'));
+
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => {
+                              handleSelectProduto(p.id);
+                              setProdutoSearch(p.descricao);
+                              setIsSearchingProduct(false);
+                            }}
+                            className="w-full p-2.5 text-left text-xs hover:bg-[#F1EFEA] dark:hover:bg-[#141210] flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <p className="font-bold text-fg-primary truncate">
+                                {p.descricao}
+                              </p>
+                              <div className="flex items-center gap-2 text-[11px] text-fg-muted mt-0.5">
+                                {p.codigo && (
+                                  <span className="font-mono bg-border/40 px-1 py-0.2 rounded text-[10px]">
+                                    #{p.codigo}
+                                  </span>
+                                )}
+                                <span
+                                  className={cn(
+                                    'font-medium',
+                                    isSemEstoque
+                                      ? 'text-rose-600 dark:text-rose-400'
+                                      : 'text-emerald-600 dark:text-emerald-400'
+                                  )}
+                                >
+                                  Estoque: {p.estoqueAtual || '0'} {p.unidadeMedida}
+                                </span>
+                              </div>
+                            </div>
+
+                            <span className="font-extrabold text-xs text-fg-primary tabular-nums shrink-0">
+                              {formatMoney(precoNum)}
+                            </span>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                )}
+
+                {/* Produto Selecionado e Formulário de Quantidade/Preço */}
+                {selectedProdutoId && selectedProdutoObj && (
+                  <div className="p-3 rounded-xl bg-[#F7F6F2] dark:bg-[#090705] border border-[#C7A05D]/40 space-y-3 animate-in fade-in duration-200">
+                    <div className="flex items-center justify-between pb-2 border-b border-[#E4E0D8] dark:border-[#312B23]">
+                      <div className="min-w-0">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#C7A05D] block">
+                          Produto Selecionado
+                        </span>
+                        <p className="font-bold text-xs text-fg-primary truncate">
+                          {selectedProdutoObj.descricao}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedProdutoId('');
+                          setProdutoSearch('');
+                          setIsSearchingProduct(true);
+                        }}
+                        className="text-[11px] font-bold text-[#C7A05D] hover:underline cursor-pointer ml-2 shrink-0"
+                      >
+                        Trocar
+                      </button>
+                    </div>
+
                     <div className="grid grid-cols-3 gap-2">
                       {/* Qtd */}
                       <div className="space-y-1">
                         <label className="text-[11px] font-bold text-[#625E57] dark:text-[#AAA59B]">
-                          Qtd
+                          Qtd ({selectedProdutoObj.unidadeMedida || 'UN'})
                         </label>
                         <input
                           type="number"

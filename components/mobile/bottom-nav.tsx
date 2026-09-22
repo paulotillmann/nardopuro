@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, ShoppingBag, LogOut, Loader2 } from 'lucide-react';
+import { LayoutDashboard, ShoppingBag, Boxes, LogOut, Loader2 } from 'lucide-react';
 import { signOut } from '@/lib/auth/client';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils/cn';
@@ -41,6 +41,12 @@ export function BottomNav() {
       label: 'Vendas',
       icon: ShoppingBag,
       isActive: pathname.startsWith('/mobile/vendas'),
+    },
+    {
+      href: '/mobile/posicao-estoque',
+      label: 'Estoque',
+      icon: Boxes,
+      isActive: pathname.startsWith('/mobile/posicao-estoque'),
     },
   ];
 

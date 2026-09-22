@@ -21,6 +21,7 @@ const MOBILE_ROUTES = [
   '/mobile/dashboard',
   '/mobile/vendas',
   '/mobile/vendas/nova',
+  '/mobile/posicao-estoque',
   '/mobile/perfil',
 ];
 

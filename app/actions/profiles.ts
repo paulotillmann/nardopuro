@@ -52,10 +52,91 @@ export interface ProfilesDataResponse {
 }
 
 /**
+ * Garante que os módulos e telas padrão do sistema (incluindo Posição de Estoque)
+ * estejam cadastrados no banco de dados para gestão de perfis de acesso.
+ */
+async function syncDefaultScreens() {
+  try {
+    // 1. Garantir módulo Estoque
+    let estoqueModulo = await db
+      .select()
+      .from(modulosSistema)
+      .where(eq(modulosSistema.slug, 'estoque'))
+      .limit(1)
+      .then((r) => r[0]);
+
+    if (!estoqueModulo) {
+      const [inserted] = await db
+        .insert(modulosSistema)
+        .values({
+          nome: 'Estoque',
+          slug: 'estoque',
+          icone: 'boxes',
+          ordem: 4,
+          ativo: true,
+        })
+        .returning();
+      estoqueModulo = inserted;
+    }
+
+    if (estoqueModulo) {
+      // 2. Garantir tela Posição de Estoque
+      const existingPosicao = await db
+        .select()
+        .from(telasSistema)
+        .where(eq(telasSistema.slug, 'posicao-estoque'))
+        .limit(1)
+        .then((r) => r[0]);
+
+      if (!existingPosicao) {
+        await db
+          .insert(telasSistema)
+          .values({
+            moduloId: estoqueModulo.id,
+            nome: 'Posição de Estoque',
+            slug: 'posicao-estoque',
+            rota: '/estoque/posicao',
+            ordem: 1,
+            ativo: true,
+          })
+          .onConflictDoNothing();
+      }
+
+      // 3. Garantir tela Movimentações de Entrada
+      const existingMov = await db
+        .select()
+        .from(telasSistema)
+        .where(eq(telasSistema.slug, 'movimentacoes-estoque'))
+        .limit(1)
+        .then((r) => r[0]);
+
+      if (!existingMov) {
+        await db
+          .insert(telasSistema)
+          .values({
+            moduloId: estoqueModulo.id,
+            nome: 'Movimentações de Entrada',
+            slug: 'movimentacoes-estoque',
+            rota: '/estoque',
+            ordem: 2,
+            ativo: true,
+          })
+          .onConflictDoNothing();
+      }
+    }
+  } catch (syncErr) {
+    console.warn('[syncDefaultScreens] Aviso ao sincronizar telas padrão:', syncErr);
+  }
+}
+
+/**
  * Obtém todos os perfis, módulos e telas cadastrados no banco Supabase
  */
 export async function getProfilesAndModulesAction(): Promise<ProfilesDataResponse> {
   try {
+    // Sincroniza telas e módulos padrão
+    await syncDefaultScreens();
+
     // 1. Buscar todos os perfis ordenados por código
     const allProfiles = await db
       .select()

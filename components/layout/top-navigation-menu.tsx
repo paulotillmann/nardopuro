@@ -442,6 +442,14 @@ export function TopNavigationMenu() {
                     <NavigationMenuContent>
                       <div className="grid w-[480px] grid-cols-2 gap-2 p-3">
                         <NavItemCard
+                          href="/estoque/posicao"
+                          icon={Boxes}
+                          title="Posição de Estoque"
+                          description="Consulta consolidada de saldos, compras e giro"
+                          badge="Novo"
+                          badgeVariant="accent"
+                        />
+                        <NavItemCard
                           href="/estoque"
                           icon={TrendingUp}
                           title="Movimentações de Entrada"
@@ -859,17 +867,32 @@ export function TopNavigationMenu() {
                 </p>
                 <div className="mt-1 space-y-0.5">
                   <Link
+                    href="/estoque/posicao"
+                    className={cn(
+                      'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                      pathname === '/estoque/posicao'
+                        ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                        : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                    )}
+                  >
+                    <Boxes
+                      size={16}
+                      className={pathname === '/estoque/posicao' ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                    />
+                    <span>Posição de Estoque</span>
+                  </Link>
+                  <Link
                     href="/estoque"
                     className={cn(
                       'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
-                      pathname.startsWith('/estoque')
+                      pathname === '/estoque'
                         ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
                         : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
                     )}
                   >
                     <TrendingUp
                       size={16}
-                      className={pathname.startsWith('/estoque') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      className={pathname === '/estoque' ? 'text-brand-primary' : 'text-brand-gold-400/80'}
                     />
                     <span>Movimentações de Entrada</span>
                   </Link>
