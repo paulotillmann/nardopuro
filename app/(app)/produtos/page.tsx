@@ -93,13 +93,25 @@ export default function ProdutosPage() {
       .on(
         'postgres_changes',
         { event: '*', schema: 'public', table: 'produtos' },
-        () => {
+        (payload) => {
+          if (payload.eventType === 'UPDATE' && payload.new) {
+            const updated = payload.new as Produto;
+            setProducts((prev) =>
+              prev.map((p) => (p.id === updated.id ? { ...p, ...updated } : p))
+            );
+          } else if (payload.eventType === 'INSERT' && payload.new) {
+            const inserted = payload.new as Produto;
+            setProducts((prev) => [inserted, ...prev.filter((p) => p.id !== inserted.id)]);
+          } else if (payload.eventType === 'DELETE' && payload.old) {
+            const deletedId = (payload.old as { id: string }).id;
+            setProducts((prev) => prev.filter((p) => p.id !== deletedId));
+          }
           loadData(true);
         },
       )
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'categorias_produtos' },
+        { event: '*', schema: 'public', table: 'categorias_produto' },
         () => {
           loadData(true);
         },

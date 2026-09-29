@@ -6,6 +6,7 @@ import { movimentacoesEstoque } from '@/db/schema/movimentacoes-estoque';
 import { auditLogs } from '@/db/schema/audit-logs';
 import { auth } from '@/lib/auth/server';
 import { headers } from 'next/headers';
+import { revalidatePath } from 'next/cache';
 import { eq, desc, or, sql } from 'drizzle-orm';
 import type { ProdutoFormData, ProdutosResponse } from '@/components/products/types';
 
@@ -270,6 +271,14 @@ export async function createProdutoAction(
       });
     });
 
+    try {
+      revalidatePath('/produtos');
+      revalidatePath('/(app)/produtos');
+      revalidatePath('/posicao-estoque');
+    } catch {
+      // ignore outside request context
+    }
+
     return { success: true, data: createdProduto };
   } catch (err: unknown) {
     console.error('[createProdutoAction] Erro:', err);
@@ -365,6 +374,14 @@ export async function updateProdutoAction(
       });
     });
 
+    try {
+      revalidatePath('/produtos');
+      revalidatePath('/(app)/produtos');
+      revalidatePath('/posicao-estoque');
+    } catch {
+      // ignore outside request context
+    }
+
     return { success: true, data: updatedProduto };
   } catch (err: unknown) {
     console.error('[updateProdutoAction] Erro:', err);
@@ -414,6 +431,14 @@ export async function toggleStatusProdutoAction(
         userAgent: actor.userAgent,
       });
     });
+
+    try {
+      revalidatePath('/produtos');
+      revalidatePath('/(app)/produtos');
+      revalidatePath('/posicao-estoque');
+    } catch {
+      // ignore outside request context
+    }
 
     return { success: true };
   } catch (err: unknown) {
