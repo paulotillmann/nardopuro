@@ -32,6 +32,8 @@ export interface ProductTableProps {
   categories: CategoriaProduto[];
   isLoading: boolean;
   isRefreshing: boolean;
+  isRealtimeActive?: boolean;
+  highlightedProductId?: string | null;
   onRefresh: () => void;
   onNewProduct: () => void;
   onEditProduct: (product: Produto) => void;
@@ -43,6 +45,8 @@ export function ProductTable({
   categories,
   isLoading,
   isRefreshing,
+  isRealtimeActive,
+  highlightedProductId,
   onRefresh,
   onNewProduct,
   onEditProduct,
@@ -172,6 +176,29 @@ export function ProductTable({
     if (currentPage > totalPages) setCurrentPage(totalPages);
   }, [currentPage, totalPages]);
 
+  // Posicionar e fazer scroll suave até o registro alterado/salvo
+  React.useEffect(() => {
+    if (!highlightedProductId) return;
+
+    const index = sortedProducts.findIndex((p) => p.id === highlightedProductId);
+    if (index !== -1) {
+      const targetPage = Math.floor(index / PAGE_SIZE) + 1;
+      if (currentPage !== targetPage) {
+        setCurrentPage(targetPage);
+      }
+
+      // Aguarda renderização da página/linha no DOM e executa scrollIntoView centralizado
+      const timer = setTimeout(() => {
+        const element = document.getElementById(`product-row-${highlightedProductId}`);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 150);
+
+      return () => clearTimeout(timer);
+    }
+  }, [highlightedProductId, sortedProducts, currentPage]);
+
   const paginatedProducts = React.useMemo(() => {
     const start = (currentPage - 1) * PAGE_SIZE;
     return sortedProducts.slice(start, start + PAGE_SIZE);
@@ -258,9 +285,17 @@ export function ProductTable({
             <Package size={20} />
           </div>
           <div>
-            <h3 className="font-sans text-sm font-bold text-fg-primary tracking-tight">
-              Cadastro Geral de Produtos
-            </h3>
+            <div className="flex items-center gap-2">
+              <h3 className="font-sans text-sm font-bold text-fg-primary tracking-tight">
+                Cadastro Geral de Produtos
+              </h3>
+              {isRealtimeActive && (
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 animate-pulse">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Tempo Real
+                </span>
+              )}
+            </div>
             <p className="text-xs text-fg-muted mt-0.5">
               Catálogo de peças, periféricos, serviços, precificação e dados fiscais.
             </p>
@@ -489,8 +524,19 @@ export function ProductTable({
                   margem = ((precoVenda - precoCusto) / precoCusto) * 100;
                 }
 
+                const isHighlighted = product.id === highlightedProductId;
+
                 return (
-                  <tr key={product.id} className="hover:bg-brand-50/80 transition-colors group">
+                  <tr
+                    key={product.id}
+                    id={`product-row-${product.id}`}
+                    className={cn(
+                      'transition-all duration-300 group',
+                      isHighlighted
+                        ? 'bg-[#C7A05D]/20 dark:bg-[#C7A05D]/25 ring-2 ring-[#C7A05D] shadow-sm font-medium animate-pulse'
+                        : 'hover:bg-brand-50/80'
+                    )}
+                  >
                     <td className="py-2.5 px-3.5 font-mono font-bold text-fg-secondary whitespace-nowrap">
                       #{product.codigo}
                     </td>

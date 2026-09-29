@@ -29,6 +29,7 @@ import {
 } from '@/app/actions/produtos';
 import { getFornecedoresAction } from '@/app/actions/fornecedores';
 import { formatCurrencyBRL } from '@/lib/utils/masks-and-validators';
+import { supabase } from '@/lib/db/supabase';
 import { toast } from '@/lib/toast';
 
 export default function ProdutosPage() {
@@ -48,6 +49,8 @@ export default function ProdutosPage() {
   });
   const [isLoading, setIsLoading] = React.useState(true);
   const [isRefreshing, setIsRefreshing] = React.useState(false);
+  const [isRealtimeActive, setIsRealtimeActive] = React.useState(false);
+  const [highlightedProductId, setHighlightedProductId] = React.useState<string | null>(null);
 
   const [editingProduct, setEditingProduct] = React.useState<Produto | null>(null);
   const [inactivatingProduct, setInactivatingProduct] = React.useState<Produto | null>(null);
@@ -83,6 +86,47 @@ export default function ProdutosPage() {
 
   React.useEffect(() => { loadData(); }, [loadData]);
 
+  // ── Realtime Subscription (Supabase) ───────────────────────────────────────
+  React.useEffect(() => {
+    const channel = supabase
+      .channel('produtos_realtime_channel')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'produtos' },
+        () => {
+          loadData(true);
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'categorias_produtos' },
+        () => {
+          loadData(true);
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'fornecedores' },
+        () => {
+          loadData(true);
+        },
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'movimentacoes_estoque' },
+        () => {
+          loadData(true);
+        },
+      )
+      .subscribe((status) => {
+        setIsRealtimeActive(status === 'SUBSCRIBED');
+      });
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [loadData]);
+
   const handleOpenCreate = () => {
     setEditingProduct(null);
     setViewMode('create');
@@ -96,7 +140,7 @@ export default function ProdutosPage() {
   };
 
   const handleSaveProduct = async (formData: ProdutoFormData) => {
-    let result: { success: boolean; error?: string };
+    let result: { success: boolean; data?: Produto; error?: string };
 
     if (viewMode === 'edit' && editingProduct) {
       result = await updateProdutoAction(editingProduct.id, formData);
@@ -106,6 +150,25 @@ export default function ProdutosPage() {
 
     if (result.success) {
       toast.success(viewMode === 'edit' ? 'Produto atualizado com sucesso!' : 'Novo produto cadastrado com sucesso!');
+      
+      // Atualização imediata otimista no estado local do grid e posicionamento
+      if (result.data) {
+        const savedProd = result.data;
+        setHighlightedProductId(savedProd.id);
+        setProducts((prev) => {
+          const exists = prev.some((p) => p.id === savedProd.id);
+          if (exists) {
+            return prev.map((p) => (p.id === savedProd.id ? savedProd : p));
+          }
+          return [savedProd, ...prev];
+        });
+
+        // Limpa o destaque após 5 segundos
+        setTimeout(() => {
+          setHighlightedProductId((curr) => (curr === savedProd.id ? null : curr));
+        }, 5000);
+      }
+
       setViewMode('list');
       setEditingProduct(null);
       await loadData(true);
@@ -267,6 +330,8 @@ export default function ProdutosPage() {
             categories={categories}
             isLoading={isLoading}
             isRefreshing={isRefreshing}
+            isRealtimeActive={isRealtimeActive}
+            highlightedProductId={highlightedProductId}
             onRefresh={() => loadData(true)}
             onNewProduct={handleOpenCreate}
             onEditProduct={handleOpenEdit}
