@@ -6,8 +6,10 @@ export type StatusContaReceber = 'ABERTO' | 'LIQUIDADO' | 'LIQUIDADO_PARCIAL' | 
 export type StatusVisual = 'A_VENCER' | 'VENCIDO' | StatusContaReceber;
 
 export interface ContaReceberRow extends ContaReceber {
-  // Campos auxiliares calculados
+  // Campos auxiliares calculados / originados da venda
   statusVisual?: StatusVisual;
+  vendedorId?: string | null;
+  vendedorNome?: string | null;
 }
 
 export interface ContaReceberKPIs {

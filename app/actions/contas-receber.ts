@@ -102,8 +102,11 @@ export async function getContasReceberAction(): Promise<ContasReceberResponse> {
         ativo: contasReceber.ativo,
         createdAt: contasReceber.createdAt,
         updatedAt: contasReceber.updatedAt,
+        vendedorId: vendas.vendedorId,
+        vendedorNome: vendas.vendedorNome,
       })
       .from(contasReceber)
+      .leftJoin(vendas, eq(contasReceber.vendaId, vendas.id))
       .where(eq(contasReceber.ativo, true))
       .orderBy(desc(contasReceber.createdAt));
 

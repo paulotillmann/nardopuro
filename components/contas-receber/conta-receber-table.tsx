@@ -16,6 +16,7 @@ import {
   CreditCard,
   Eye,
   Calendar,
+  Printer,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import type { ContaReceberRow, StatusVisual } from '@/components/contas-receber/types';
@@ -23,6 +24,7 @@ import PremiumRibbon from '@/components/shadcn-space/pagination/pagination-02';
 import { MonthPicker } from '@/components/dashboard/month-picker';
 import { MONTH_NAMES_SHORT } from '@/lib/dashboard-mock-data';
 import { Button } from '@/components/ui/button';
+import { generateContasReceberPdf } from '@/lib/utils/contas-receber-pdf';
 
 export interface ContaReceberTableProps {
   contas: ContaReceberRow[];
@@ -83,12 +85,24 @@ export function ContaReceberTable({
 }: ContaReceberTableProps) {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [statusFilter, setStatusFilter] = React.useState<string>('todos');
+  const [vendedorFilter, setVendedorFilter] = React.useState<string>('todos');
   const [currentPage, setCurrentPage] = React.useState(1);
   const PAGE_SIZE = 20;
 
   React.useEffect(() => {
     setCurrentPage(1);
-  }, [searchTerm, statusFilter, selectedYear, selectedMonth]);
+  }, [searchTerm, statusFilter, vendedorFilter, selectedYear, selectedMonth]);
+
+  // Lista de vendedores únicos presentes nos títulos
+  const vendedoresDisponiveis = React.useMemo(() => {
+    const set = new Set<string>();
+    contas.forEach((c) => {
+      if (c.vendedorNome && c.vendedorNome.trim()) {
+        set.add(c.vendedorNome.trim());
+      }
+    });
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  }, [contas]);
 
   // Filtragem
   const filteredContas = React.useMemo(() => {
@@ -98,6 +112,7 @@ export function ContaReceberTable({
         !searchLower ||
         c.documento.toLowerCase().includes(searchLower) ||
         (c.clienteNome && c.clienteNome.toLowerCase().includes(searchLower)) ||
+        (c.vendedorNome && c.vendedorNome.toLowerCase().includes(searchLower)) ||
         (c.formaPagamentoNome && c.formaPagamentoNome.toLowerCase().includes(searchLower)) ||
         String(c.numero).includes(searchLower);
 
@@ -110,9 +125,18 @@ export function ContaReceberTable({
         }
       }
 
-      return matchesSearch && matchesStatus;
+      let matchesVendedor = true;
+      if (vendedorFilter !== 'todos') {
+        if (vendedorFilter === '__SEM_VENDEDOR__') {
+          matchesVendedor = !c.vendedorNome;
+        } else {
+          matchesVendedor = c.vendedorNome === vendedorFilter;
+        }
+      }
+
+      return matchesSearch && matchesStatus && matchesVendedor;
     });
-  }, [contas, searchTerm, statusFilter]);
+  }, [contas, searchTerm, statusFilter, vendedorFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filteredContas.length / PAGE_SIZE));
 
@@ -130,7 +154,7 @@ export function ContaReceberTable({
     if (filteredContas.length === 0) return;
 
     const headers = [
-      'Numero', 'Documento', 'Parcela', 'Cliente', 'Emissao', 'Vencimento',
+      'Numero', 'Documento', 'Parcela', 'Cliente', 'Vendedor', 'Emissao', 'Vencimento',
       'Forma_Pagamento', 'Valor_Original', 'Valor_Pago', 'Saldo_Devedor',
       'Status', 'Categoria',
     ];
@@ -140,6 +164,7 @@ export function ContaReceberTable({
       `"${c.documento}"`,
       `${c.parcela}/${c.totalParcelas}`,
       `"${(c.clienteNome || '').replace(/"/g, '""')}"`,
+      `"${(c.vendedorNome || '').replace(/"/g, '""')}"`,
       formatDate(c.dataEmissao),
       c.dataVencimento || '',
       `"${(c.formaPagamentoNome || '').replace(/"/g, '""')}"`,
@@ -160,6 +185,19 @@ export function ContaReceberTable({
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+  };
+
+  // Gerar Relatório PDF
+  const handleGeneratePdf = () => {
+    if (filteredContas.length === 0) return;
+    generateContasReceberPdf({
+      items: filteredContas,
+      searchTerm,
+      statusFilter,
+      vendedorFilter,
+      selectedYear,
+      selectedMonth,
+    });
   };
 
   return (
@@ -206,9 +244,23 @@ export function ContaReceberTable({
             size="sm"
             onClick={handleExportCSV}
             disabled={filteredContas.length === 0}
+            title="Exportar planilha CSV"
           >
             <Download size={13} />
             <span>Exportar CSV</span>
+          </Button>
+
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleGeneratePdf}
+            disabled={filteredContas.length === 0}
+            title="Gerar Relatório em PDF com dados filtrados"
+            className="hover:border-[#C7A05D] hover:text-[#A3814C]"
+          >
+            <Printer size={13} className="text-[#C7A05D]" />
+            <span>Relatório PDF</span>
           </Button>
 
           <Button
@@ -229,7 +281,7 @@ export function ContaReceberTable({
           <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
           <input
             type="text"
-            placeholder="Buscar por documento, cliente ou forma de pagamento..."
+            placeholder="Buscar por documento, cliente, vendedor ou forma de pagamento..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="h-9 w-full rounded-lg border border-border bg-surface pl-9 pr-3 text-sm text-fg-primary placeholder:text-fg-muted focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 transition-all outline-none"
@@ -237,6 +289,22 @@ export function ContaReceberTable({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-sm">
+          {/* Filtro por Vendedor */}
+          <select
+            value={vendedorFilter}
+            onChange={(e) => setVendedorFilter(e.target.value)}
+            className="h-9 rounded-lg border border-border bg-surface px-3 text-sm text-fg-primary focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all cursor-pointer"
+          >
+            <option value="todos">Todos os Vendedores</option>
+            {vendedoresDisponiveis.map((v) => (
+              <option key={v} value={v}>
+                {v}
+              </option>
+            ))}
+            <option value="__SEM_VENDEDOR__">Sem Vendedor (Avulsos)</option>
+          </select>
+
+          {/* Filtro por Status */}
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
@@ -260,6 +328,7 @@ export function ContaReceberTable({
             <tr className="border-b border-border/80 bg-surface-subtle text-xs font-bold uppercase tracking-wider text-fg-secondary">
               <th className="py-2.5 px-3">Documento</th>
               <th className="py-2.5 px-3">Cliente / Devedor</th>
+              <th className="py-2.5 px-3">Vendedor</th>
               <th className="py-2.5 px-3">Emissão</th>
               <th className="py-2.5 px-3">Vencimento</th>
               <th className="py-2.5 px-3">Forma Pgto</th>
@@ -275,7 +344,8 @@ export function ContaReceberTable({
               Array.from({ length: 6 }).map((_, idx) => (
                 <tr key={idx} className="animate-pulse">
                   <td className="py-2.5 px-3"><div className="h-3.5 w-28 bg-brand-200/60 rounded" /></td>
-                  <td className="py-2.5 px-3"><div className="h-3.5 w-48 bg-brand-200/60 rounded" /></td>
+                  <td className="py-2.5 px-3"><div className="h-3.5 w-44 bg-brand-200/60 rounded" /></td>
+                  <td className="py-2.5 px-3"><div className="h-3.5 w-32 bg-brand-200/60 rounded" /></td>
                   <td className="py-2.5 px-3"><div className="h-3.5 w-20 bg-brand-200/60 rounded" /></td>
                   <td className="py-2.5 px-3"><div className="h-3.5 w-20 bg-brand-200/60 rounded" /></td>
                   <td className="py-2.5 px-3"><div className="h-3.5 w-28 bg-brand-200/60 rounded" /></td>
@@ -320,6 +390,15 @@ export function ContaReceberTable({
                     {/* Cliente */}
                     <td className="py-2.5 px-3 font-bold text-fg-primary text-[13.5px] uppercase">
                       {conta.clienteNome || <span className="text-fg-muted font-normal italic text-xs">Não inf.</span>}
+                    </td>
+
+                    {/* Vendedor */}
+                    <td className="py-2.5 px-3 text-fg-secondary text-[13.5px] uppercase whitespace-nowrap">
+                      {conta.vendedorNome ? (
+                        <span className="text-fg-primary font-medium">{conta.vendedorNome}</span>
+                      ) : (
+                        <span className="text-fg-muted font-normal italic text-xs">-</span>
+                      )}
                     </td>
 
                     {/* Emissão */}
@@ -411,7 +490,7 @@ export function ContaReceberTable({
               })
             ) : (
               <tr>
-                <td colSpan={10} className="py-12 text-center text-sm text-fg-muted">
+                <td colSpan={11} className="py-12 text-center text-sm text-fg-muted">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <ArrowDownCircle size={32} className="text-fg-muted/40" />
                     <p className="font-semibold text-fg-primary text-base">Nenhum título encontrado</p>

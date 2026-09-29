@@ -14,10 +14,12 @@ import {
   Boxes,
   X,
   Package,
+  Printer,
 } from 'lucide-react';
 import type { PosicaoEstoqueItem } from '@/app/actions/posicao-estoque';
 import { Button } from '@/components/ui/button';
 import { formatCurrencyBRL } from '@/lib/utils/masks-and-validators';
+import { generatePosicaoEstoquePdf } from '@/lib/utils/posicao-estoque-pdf';
 import { cn } from '@/lib/utils/cn';
 
 interface PosicaoEstoqueTableProps {
@@ -125,6 +127,15 @@ export function PosicaoEstoqueTable({
     }
   };
 
+  const handlePrintReport = () => {
+    generatePosicaoEstoquePdf({
+      items: sortedItems,
+      searchTerm,
+      sortBy: sortField,
+      sortDirection,
+    });
+  };
+
   const renderSortIcon = (field: SortField) => {
     if (sortField !== field) {
       return <ArrowUpDown size={13} className="text-fg-muted/60 ml-1 inline-block" />;
@@ -165,8 +176,8 @@ export function PosicaoEstoqueTable({
           )}
         </div>
 
-        {/* Controles de Atualização e Tamanho de Página */}
-        <div className="flex items-center gap-2.5">
+        {/* Controles de Atualização, Tamanho de Página e Impressão / PDF */}
+        <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1.5 text-tgph-1 text-fg-muted">
             <span>Exibir</span>
             <select
@@ -196,6 +207,18 @@ export function PosicaoEstoqueTable({
               className={cn((isLoading || isRefreshing) && 'animate-spin text-[#C7A05D]')}
             />
             <span className="hidden sm:inline">Atualizar</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handlePrintReport}
+            disabled={isLoading || isRefreshing || sortedItems.length === 0}
+            className="gap-1.5 border-[#C7A05D]/50 bg-[#FBF6EA]/70 hover:bg-[#F6EACD] text-[#7C633D] dark:bg-[#C7A05D]/15 dark:text-[#EAC881] dark:hover:bg-[#C7A05D]/25 cursor-pointer h-9 px-3.5 font-semibold shadow-xs disabled:opacity-50"
+            title="Imprimir relatório consolidado idêntico ao grid ou gerar PDF"
+          >
+            <Printer size={14} className="text-[#A3814C] dark:text-[#EAC881]" />
+            <span>Imprimir / PDF</span>
           </Button>
         </div>
       </div>

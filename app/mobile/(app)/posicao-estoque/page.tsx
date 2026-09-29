@@ -7,7 +7,8 @@ import {
   getPosicaoEstoqueAction,
   type PosicaoEstoqueItem,
 } from '@/app/actions/posicao-estoque';
-import { Search, X, Loader2, Boxes, RefreshCw } from 'lucide-react';
+import { Search, X, Loader2, Boxes, RefreshCw, Printer } from 'lucide-react';
+import { generatePosicaoEstoquePdf } from '@/lib/utils/posicao-estoque-pdf';
 import { toast } from 'sonner';
 
 export default function MobilePosicaoEstoquePage() {
@@ -98,6 +99,18 @@ export default function MobilePosicaoEstoquePage() {
             title="Atualizar dados"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin text-[#C7A05D]' : ''}`} />
+          </button>
+
+          {/* Botão de Imprimir / PDF */}
+          <button
+            type="button"
+            onClick={() => generatePosicaoEstoquePdf({ items: displayedItems, searchTerm })}
+            disabled={loading || displayedItems.length === 0}
+            className="flex h-10 px-3 items-center gap-1.5 justify-center rounded-xl border border-[#C7A05D]/40 bg-[#FBF6EA] dark:bg-[#C7A05D]/15 text-[#7C633D] dark:text-[#EAC881] active:scale-95 transition-all shadow-xs cursor-pointer disabled:opacity-40 font-semibold text-xs"
+            title="Imprimir relatório da posição de estoque"
+          >
+            <Printer className="h-4 w-4 text-[#A3814C] dark:text-[#EAC881]" />
+            <span className="hidden xs:inline">PDF</span>
           </button>
         </div>
 
