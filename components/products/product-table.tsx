@@ -528,7 +528,7 @@ export function ProductTable({
 
                 return (
                   <tr
-                    key={product.id}
+                    key={`${product.id}-${String(product.estoqueAtual)}-${String(product.precoVenda)}-${String(product.estoqueCompra)}-${String(product.estoqueFarmacia)}-${String(product.estoqueTester)}-${String(product.precoCusto)}`}
                     id={`product-row-${product.id}`}
                     className={cn(
                       'transition-all duration-300 group',

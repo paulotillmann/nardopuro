@@ -56,6 +56,70 @@ export default function ProdutosPage() {
   const [inactivatingProduct, setInactivatingProduct] = React.useState<Produto | null>(null);
   const [isInactivateModalOpen, setIsInactivateModalOpen] = React.useState(false);
 
+  // ── KPIs Computados em Tempo Real Diretamente do Estado de Produtos ─────────
+  const computedKpis = React.useMemo<ProdutoKPIs>(() => {
+    let total = products.length;
+    let ativos = 0;
+    let inativos = 0;
+    let valorEstoque = 0;
+    let valorEstoqueVenda = 0;
+    let qtdeTotalEstoque = 0;
+    let qtdeTotalComprados = 0;
+    let somaMargemLucro = 0;
+    let countMargem = 0;
+    let abaixoMinimo = 0;
+
+    for (const p of products) {
+      if (p.ativo) ativos++;
+      else inativos++;
+
+      const custo = parseFloat(String(p.precoCusto || '0'));
+      const venda = parseFloat(String(p.precoVenda || '0'));
+      const qtd = parseFloat(String(p.estoqueAtual || '0'));
+      const qtdCompra = parseFloat(String(p.estoqueCompra || '0'));
+
+      if (!isNaN(qtd)) {
+        qtdeTotalEstoque += qtd;
+        if (!isNaN(custo)) valorEstoque += custo * qtd;
+        if (!isNaN(venda)) valorEstoqueVenda += venda * qtd;
+      }
+
+      if (!isNaN(qtdCompra) && qtdCompra > 0) {
+        qtdeTotalComprados += qtdCompra;
+      }
+
+      const margemStored = parseFloat(String(p.margemLucro || '0'));
+      let margem = 0;
+      if (!isNaN(margemStored) && margemStored !== 0) {
+        margem = margemStored;
+        somaMargemLucro += margem;
+        countMargem++;
+      } else if (!isNaN(custo) && custo > 0 && !isNaN(venda) && venda > 0) {
+        margem = ((venda - custo) / custo) * 100;
+        somaMargemLucro += margem;
+        countMargem++;
+      }
+
+      const estoqueAtual = parseFloat(String(p.estoqueAtual || '0'));
+      const estoqueMin = parseFloat(String(p.estoqueMinimo || '0'));
+      if (estoqueMin > 0 && estoqueAtual < estoqueMin && p.ativo) abaixoMinimo++;
+    }
+
+    const mediaMargemLucro = countMargem > 0 ? somaMargemLucro / countMargem : 0;
+
+    return {
+      total,
+      ativos,
+      inativos,
+      valorEstoque,
+      valorEstoqueVenda,
+      qtdeTotalEstoque,
+      qtdeTotalComprados: qtdeTotalComprados > 0 ? qtdeTotalComprados : kpis.qtdeTotalComprados,
+      mediaMargemLucro,
+      abaixoMinimo,
+    };
+  }, [products, kpis.qtdeTotalComprados]);
+
   const loadData = React.useCallback(async (showRefreshing = false) => {
     if (showRefreshing) setIsRefreshing(true);
     else setIsLoading(true);
@@ -68,7 +132,33 @@ export default function ProdutosPage() {
       ]);
 
       if (prodRes.success) {
-        setProducts(prodRes.data);
+        setProducts((prev) => {
+          if (prev.length === 0) return prodRes.data;
+
+          const serverMap = new Map(prodRes.data.map((p) => [p.id, p]));
+
+          // Mescla respeitando versões locais que acabaram de ser salvas
+          const merged = prodRes.data.map((serverP) => {
+            const localP = prev.find((p) => p.id === serverP.id);
+            if (localP && localP.updatedAt && serverP.updatedAt) {
+              const localTime = new Date(localP.updatedAt).getTime();
+              const serverTime = new Date(serverP.updatedAt).getTime();
+              if (localTime > serverTime) {
+                return localP;
+              }
+            }
+            return serverP;
+          });
+
+          for (const localP of prev) {
+            if (!serverMap.has(localP.id)) {
+              merged.unshift(localP);
+            }
+          }
+
+          return merged;
+        });
+
         setKpis(prodRes.kpis);
       } else {
         toast.error(prodRes.error || 'Falha ao carregar produtos.');
@@ -97,7 +187,7 @@ export default function ProdutosPage() {
           if (payload.eventType === 'UPDATE' && payload.new) {
             const updated = payload.new as Produto;
             setProducts((prev) =>
-              prev.map((p) => (p.id === updated.id ? { ...p, ...updated } : p))
+              prev.map((p) => (p.id === updated.id ? { ...p, ...updated, updatedAt: new Date() } : p))
             );
           } else if (payload.eventType === 'INSERT' && payload.new) {
             const inserted = payload.new as Produto;
@@ -163,9 +253,10 @@ export default function ProdutosPage() {
     if (result.success) {
       toast.success(viewMode === 'edit' ? 'Produto atualizado com sucesso!' : 'Novo produto cadastrado com sucesso!');
       
+      const savedProd = result.data ? { ...result.data, updatedAt: new Date() } : null;
+
       // Atualização imediata otimista no estado local do grid e posicionamento
-      if (result.data) {
-        const savedProd = result.data;
+      if (savedProd) {
         setHighlightedProductId(savedProd.id);
         setProducts((prev) => {
           const exists = prev.some((p) => p.id === savedProd.id);
@@ -175,15 +266,17 @@ export default function ProdutosPage() {
           return [savedProd, ...prev];
         });
 
-        // Limpa o destaque após 5 segundos
+        // Limpa o destaque após 6 segundos
         setTimeout(() => {
           setHighlightedProductId((curr) => (curr === savedProd.id ? null : curr));
-        }, 5000);
+        }, 6000);
       }
 
       setViewMode('list');
       setEditingProduct(null);
-      await loadData(true);
+      
+      // Sincroniza em background
+      loadData(true);
       return { success: true };
     } else {
       toast.error(result.error || 'Erro ao salvar produto.');
@@ -257,7 +350,7 @@ export default function ProdutosPage() {
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
-              {isLoading ? '...' : Number((kpis.qtdeTotalComprados ?? 0).toFixed(0)).toLocaleString('pt-BR')}
+              {isLoading ? '...' : Number((computedKpis.qtdeTotalComprados ?? 0).toFixed(0)).toLocaleString('pt-BR')}
             </span>
             <span className="text-[11px] font-medium text-fg-muted leading-none">
               unidades compradas
@@ -275,7 +368,7 @@ export default function ProdutosPage() {
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
-              {isLoading ? '...' : Number(kpis.qtdeTotalEstoque.toFixed(0)).toLocaleString('pt-BR')}
+              {isLoading ? '...' : Number(computedKpis.qtdeTotalEstoque.toFixed(0)).toLocaleString('pt-BR')}
             </span>
             <span className="text-[11px] font-medium text-fg-muted leading-none">
               unidades em estoque
@@ -293,7 +386,7 @@ export default function ProdutosPage() {
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
-              {isLoading ? '...' : formatCurrencyBRL(kpis.valorEstoque)}
+              {isLoading ? '...' : formatCurrencyBRL(computedKpis.valorEstoque)}
             </span>
             <span className="text-[11px] font-medium text-fg-muted leading-none">preço de custo</span>
           </div>
@@ -309,7 +402,7 @@ export default function ProdutosPage() {
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
-              {isLoading ? '...' : formatCurrencyBRL(kpis.valorEstoqueVenda)}
+              {isLoading ? '...' : formatCurrencyBRL(computedKpis.valorEstoqueVenda)}
             </span>
             <span className="text-[11px] font-medium text-fg-muted leading-none">preço de venda</span>
           </div>
@@ -325,7 +418,7 @@ export default function ProdutosPage() {
           </div>
           <div className="flex items-baseline gap-2 mt-1">
             <span className="font-sans text-2xl font-bold text-fg-primary tabular-nums leading-none">
-              {isLoading ? '...' : `${kpis.mediaMargemLucro.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}%`}
+              {isLoading ? '...' : `${computedKpis.mediaMargemLucro.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 2 })}%`}
             </span>
             <span className="text-[11px] font-semibold text-[#2E7D5B] bg-[#2E7D5B]/10 px-2 py-0.5 rounded-full border border-[#2E7D5B]/20 leading-none">
               lucratividade média

@@ -87,7 +87,7 @@ export async function getProdutosAction(): Promise<ProdutosResponse> {
     const data = await db
       .select()
       .from(produtos)
-      .orderBy(desc(produtos.createdAt));
+      .orderBy(desc(produtos.updatedAt), desc(produtos.createdAt));
 
     let total = data.length;
     let ativos = 0;
