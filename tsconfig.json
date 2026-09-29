@@ -41,6 +41,7 @@
     ".next",
     ".open-next",
     "telas",
-    "supabase/functions"
+    "supabase/functions",
+    "scripts"
   ]
 }
