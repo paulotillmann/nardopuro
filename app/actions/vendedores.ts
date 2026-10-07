@@ -70,7 +70,7 @@ async function usuarioJaVinculado(
  */
 export async function getVendedoresAction(): Promise<VendedoresResponse> {
   try {
-    const data = await db.select().from(vendedores).orderBy(desc(vendedores.createdAt));
+    const data = await db.select().from(vendedores).orderBy(asc(vendedores.codigo));
 
     const total = data.length;
     let ativos = 0;

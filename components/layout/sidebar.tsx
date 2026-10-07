@@ -34,6 +34,7 @@ const NAV_ITEMS = [
   { label: 'Contas a Receber', href: '/contas-receber', icon: ArrowDownCircle },
   { label: 'Contas a Pagar', href: '/contas-pagar', icon: ArrowUpCircle },
   { label: 'Comissões', href: '/comissoes', icon: Award },
+  { label: 'Vendedores', href: '/vendedores', icon: UserCog },
   { label: 'Representantes', href: '/representantes', icon: UserCog },
   { label: 'Frota', href: '/frota', icon: Car },
 ] as const;
