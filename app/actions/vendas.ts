@@ -58,14 +58,33 @@ async function getAuditActor() {
  * Retorna null quando o usuário não tem cadastro de vendedor vinculado —
  * nesse caso a venda guarda só o snapshot do nome em vendedor_nome.
  */
-async function resolverVendedorDoUsuario(userId: string | null): Promise<string | null> {
-  if (!userId) return null;
-  const [vendedor] = await db
-    .select({ id: vendedores.id })
-    .from(vendedores)
-    .where(and(eq(vendedores.usuarioId, userId), eq(vendedores.ativo, true)))
-    .limit(1);
-  return vendedor?.id ?? null;
+async function resolverVendedorDoUsuario(
+  userId: string | null,
+  userName?: string | null,
+): Promise<{ id: string; nome: string } | null> {
+  if (!userId && !userName) return null;
+  if (userId) {
+    const [vendedor] = await db
+      .select({ id: vendedores.id, nome: vendedores.nome })
+      .from(vendedores)
+      .where(and(eq(vendedores.usuarioId, userId), eq(vendedores.ativo, true)))
+      .limit(1);
+    if (vendedor) return vendedor;
+  }
+  if (userName) {
+    const [vendedor] = await db
+      .select({ id: vendedores.id, nome: vendedores.nome })
+      .from(vendedores)
+      .where(
+        and(
+          sql`LOWER(${vendedores.nome}) = LOWER(${userName}) OR LOWER(${vendedores.apelido}) = LOWER(${userName})`,
+          eq(vendedores.ativo, true)
+        )
+      )
+      .limit(1);
+    if (vendedor) return vendedor;
+  }
+  return null;
 }
 
 function normalizeNumeric(val: string | number | null | undefined, scale: number = 2): string {
@@ -526,7 +545,9 @@ export async function createVendaAction(
     const frete = parseFloat(normalizeNumeric(formData.valorFrete));
     const valorTotal = Math.max(0, subtotal - descValorGeral + acrescimo + frete);
 
-    const vendedorIdResolvido = await resolverVendedorDoUsuario(actor.currentUserId);
+    const resolvedVendedor = await resolverVendedorDoUsuario(actor.currentUserId, actor.currentUserName);
+    const vendedorIdResolvido = resolvedVendedor?.id ?? null;
+    const vendedorNomeResolvido = resolvedVendedor?.nome ?? actor.currentUserName;
 
     let vendaResult: Venda;
 
@@ -540,7 +561,7 @@ export async function createVendaAction(
           clienteId: formData.clienteId || null,
           clienteNome: formData.clienteNome?.trim() || null,
           vendedorId: vendedorIdResolvido,
-          vendedorNome: actor.currentUserName,
+          vendedorNome: vendedorNomeResolvido,
           dataEmissao: formData.dataEmissao ? new Date(formData.dataEmissao) : new Date(),
           dataValidade: formData.dataValidade || null,
           formaPagamentoId: formData.formaPagamentoId || null,

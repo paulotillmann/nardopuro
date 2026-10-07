@@ -20,16 +20,52 @@ import type {
  */
 export async function getComissoesAction(): Promise<ComissoesResponse> {
   try {
-    // 1. Busca todos os vendedores ativos para opções de filtro
-    const vendedoresList = await db
-      .select({
-        id: vendedores.id,
-        nome: vendedores.nome,
-        comissaoPercentual: vendedores.comissaoPercentual,
-      })
-      .from(vendedores)
-      .where(eq(vendedores.ativo, true))
-      .orderBy(vendedores.nome);
+    // 1. Busca todos os vendedores ativos e usuários vinculados para opções de filtro e resolução inteligente
+    const [vendedoresList, usersList] = await Promise.all([
+      db
+        .select({
+          id: vendedores.id,
+          nome: vendedores.nome,
+          apelido: vendedores.apelido,
+          usuarioId: vendedores.usuarioId,
+          comissaoPercentual: vendedores.comissaoPercentual,
+        })
+        .from(vendedores)
+        .where(eq(vendedores.ativo, true))
+        .orderBy(vendedores.nome),
+      db
+        .select({
+          id: sql`id::text`,
+          name: sql`name::text`,
+        })
+        .from(sql`users`),
+    ]);
+
+    const normalize = (str?: string | null) =>
+      str ? str.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim() : '';
+
+    const vendedorById = new Map<string, typeof vendedoresList[0]>();
+    const vendedorByNome = new Map<string, typeof vendedoresList[0]>();
+    const vendedorByApelido = new Map<string, typeof vendedoresList[0]>();
+    const vendedorByUsuarioId = new Map<string, typeof vendedoresList[0]>();
+
+    for (const v of vendedoresList) {
+      vendedorById.set(v.id, v);
+      if (v.nome) vendedorByNome.set(normalize(v.nome), v);
+      if (v.apelido) vendedorByApelido.set(normalize(v.apelido), v);
+      if (v.usuarioId) vendedorByUsuarioId.set(v.usuarioId, v);
+    }
+
+    // Mapeia também os nomes dos usuários do sistema aos respectivos vendedores
+    const vendedorByUserName = new Map<string, typeof vendedoresList[0]>();
+    for (const u of usersList) {
+      if (u.id && u.name) {
+        const linkedVend = vendedorByUsuarioId.get(String(u.id));
+        if (linkedVend) {
+          vendedorByUserName.set(normalize(String(u.name)), linkedVend);
+        }
+      }
+    }
 
     const vendedoresOptions: VendedorOption[] = vendedoresList.map((v) => ({
       id: v.id,
@@ -178,9 +214,35 @@ export async function getComissoesAction(): Promise<ComissoesResponse> {
       const lucroBrutoTitulo = Math.max(valorPagoTitulo - custoProporcionalTitulo, 0);
       const margemLucroPercentual = valorPagoTitulo > 0 ? (lucroBrutoTitulo / valorPagoTitulo) * 100 : 0;
 
-      // Percentual de comissão do vendedor (prioriza cadastro atual do vendedor)
-      const comissaoPercentual = Number(t.vendedorComissaoPercentual ?? 0);
-      const vendedorNome = t.vendedorNomeCadastrado || t.vendedorNomeSnapshot || 'Sem Vendedor Vinculado';
+      // Resolução inteligente do vendedor e da comissão
+      let resolvedVend = t.vendedorId ? vendedorById.get(t.vendedorId) : undefined;
+      if (!resolvedVend && t.vendedorNomeSnapshot) {
+        const normSnapshot = normalize(t.vendedorNomeSnapshot);
+        resolvedVend =
+          vendedorByNome.get(normSnapshot) ||
+          vendedorByApelido.get(normSnapshot) ||
+          vendedorByUserName.get(normSnapshot);
+
+        // Fallback por correspondência parcial (ex: "Anderson José Alves Coelho" -> "Anderson")
+        if (!resolvedVend) {
+          for (const [normKey, v] of vendedorByNome.entries()) {
+            if (normSnapshot.includes(normKey) || normKey.includes(normSnapshot)) {
+              resolvedVend = v;
+              break;
+            }
+          }
+        }
+      }
+
+      const resolvedVendedorId = resolvedVend?.id || t.vendedorId || null;
+      const resolvedVendedorNome =
+        resolvedVend?.nome ||
+        t.vendedorNomeCadastrado ||
+        t.vendedorNomeSnapshot ||
+        'Sem Vendedor Vinculado';
+      const comissaoPercentual = Number(
+        resolvedVend?.comissaoPercentual ?? t.vendedorComissaoPercentual ?? 0
+      );
 
       // Comissão = Lucro Bruto * (% Comissão / 100)
       const valorComissao = (lucroBrutoTitulo * comissaoPercentual) / 100;
@@ -207,8 +269,8 @@ export async function getComissoesAction(): Promise<ComissoesResponse> {
         clienteId: t.clienteId,
         clienteNome: t.clienteNome || 'Cliente não identificado',
 
-        vendedorId: t.vendedorId,
-        vendedorNome: vendedorNome,
+        vendedorId: resolvedVendedorId,
+        vendedorNome: resolvedVendedorNome,
         comissaoPercentual: comissaoPercentual,
 
         valorVendaTotal: valorVendaTotal,
