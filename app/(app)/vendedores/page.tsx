@@ -30,6 +30,7 @@ import {
   toggleStatusVendedorAction,
 } from '@/app/actions/vendedores';
 import { toast } from '@/lib/toast';
+import { maskCPF, maskPhone } from '@/lib/utils/masks-and-validators';
 
 const FORM_VAZIO: VendedorFormData = {
   nome: '',
@@ -55,8 +56,8 @@ export default function VendedoresPage() {
   // Form state
   const [formData, setFormData] = React.useState<VendedorFormData>(FORM_VAZIO);
 
-  const loadVendedores = React.useCallback(async () => {
-    setIsLoading(true);
+  const loadVendedores = React.useCallback(async (showLoading = true) => {
+    if (showLoading) setIsLoading(true);
     try {
       const res = await getVendedoresAction();
       if (res.success) {
@@ -68,7 +69,7 @@ export default function VendedoresPage() {
       const msg = err instanceof Error ? err.message : 'Erro inesperado.';
       toast.error(msg);
     } finally {
-      setIsLoading(false);
+      if (showLoading) setIsLoading(false);
     }
   }, []);
 
@@ -101,7 +102,7 @@ export default function VendedoresPage() {
       cpf: v.cpf || '',
       telefone: v.telefone || '',
       email: v.email || '',
-      comissaoPercentual: v.comissaoPercentual ?? '0',
+      comissaoPercentual: v.comissaoPercentual != null ? String(Number(v.comissaoPercentual)) : '0',
       observacoes: v.observacoes || '',
       ativo: v.ativo,
     });
@@ -114,21 +115,34 @@ export default function VendedoresPage() {
     setIsSaving(true);
 
     try {
-      const res =
-        viewMode === 'edit' && editingVendedor
-          ? await updateVendedorAction(editingVendedor.id, formData)
-          : await createVendedorAction(formData);
+      const isEdit = viewMode === 'edit' && !!editingVendedor;
+      const res = isEdit
+        ? await updateVendedorAction(editingVendedor.id, formData)
+        : await createVendedorAction(formData);
 
       if (res.success) {
+        if (res.data) {
+          const saved = res.data;
+          setVendedores((prev) => {
+            if (isEdit) {
+              return prev.map((item) => (item.id === saved.id ? saved : item));
+            } else {
+              return [saved, ...prev];
+            }
+          });
+        }
+
         toast.success(
-          viewMode === 'edit'
+          isEdit
             ? 'Vendedor atualizado com sucesso!'
             : 'Vendedor cadastrado com sucesso!',
         );
         setViewMode('list');
         setEditingVendedor(null);
         resetForm();
-        await loadVendedores();
+
+        // Atualização em background para garantir sincronismo total
+        await loadVendedores(false);
       } else {
         toast.error(res.error || 'Erro ao salvar vendedor.');
       }
@@ -141,12 +155,26 @@ export default function VendedoresPage() {
   };
 
   const handleToggleStatus = async (v: Vendedor) => {
-    const res = await toggleStatusVendedorAction(v.id, !v.ativo);
+    const novoStatus = !v.ativo;
+    // Atualização otimista imediata no grid
+    setVendedores((prev) =>
+      prev.map((item) => (item.id === v.id ? { ...item, ativo: novoStatus } : item)),
+    );
+
+    const res = await toggleStatusVendedorAction(v.id, novoStatus);
     if (res.success) {
-      toast.success(v.ativo ? 'Vendedor inativado.' : 'Vendedor reativado.');
-      await loadVendedores();
+      toast.success(novoStatus ? 'Vendedor reativado.' : 'Vendedor inativado.');
+      if (res.data) {
+        const updated = res.data;
+        setVendedores((prev) =>
+          prev.map((item) => (item.id === updated.id ? updated : item)),
+        );
+      }
+      await loadVendedores(false);
     } else {
       toast.error(res.error || 'Erro ao alterar status.');
+      // Reverte
+      await loadVendedores(false);
     }
   };
 
@@ -480,7 +508,7 @@ export default function VendedoresPage() {
                 <label className="text-xs font-semibold text-fg-primary">CPF:</label>
                 <input
                   value={formData.cpf}
-                  onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, cpf: maskCPF(e.target.value) })}
                   placeholder="000.000.000-00"
                   maxLength={14}
                   className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-fg-primary tabular-nums focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
@@ -492,7 +520,7 @@ export default function VendedoresPage() {
                 <label className="text-xs font-semibold text-fg-primary">Telefone:</label>
                 <input
                   value={formData.telefone}
-                  onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, telefone: maskPhone(e.target.value) })}
                   placeholder="(00) 00000-0000"
                   maxLength={20}
                   className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-fg-primary tabular-nums focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
@@ -514,12 +542,15 @@ export default function VendedoresPage() {
               {/* Comissão % */}
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-fg-primary">Comissão (%):</label>
-                <input
-                  value={formData.comissaoPercentual}
-                  onChange={(e) => setFormData({ ...formData, comissaoPercentual: e.target.value })}
-                  placeholder="0"
-                  className="h-9 w-full rounded-lg border border-border bg-surface px-3 text-xs text-fg-primary tabular-nums focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
-                />
+                <div className="relative">
+                  <input
+                    value={formData.comissaoPercentual}
+                    onChange={(e) => setFormData({ ...formData, comissaoPercentual: e.target.value })}
+                    placeholder="0"
+                    className="h-9 w-full rounded-lg border border-border bg-surface pl-3 pr-8 text-xs text-fg-primary tabular-nums focus:border-[#C7A05D] focus:ring-1 focus:ring-[#C7A05D]/20 outline-none transition-all"
+                  />
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-fg-muted">%</span>
+                </div>
               </div>
 
               {/* Usuário do sistema */}

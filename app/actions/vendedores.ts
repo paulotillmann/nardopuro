@@ -122,6 +122,22 @@ export async function getUsuariosForSelectAction(): Promise<{
   }
 }
 
+function sanitizeComissao(valor?: string | number | null): string {
+  if (valor === undefined || valor === null || valor === '') return '0';
+  if (typeof valor === 'number') {
+    return isNaN(valor) ? '0' : valor.toString();
+  }
+  let str = String(valor).trim().replace('%', '').trim();
+  if (str.includes(',') && str.includes('.')) {
+    str = str.replace(/\./g, '').replace(',', '.');
+  } else if (str.includes(',')) {
+    str = str.replace(',', '.');
+  }
+  str = str.replace(/[^0-9.-]/g, '').trim();
+  const num = parseFloat(str);
+  return isNaN(num) ? '0' : num.toString();
+}
+
 // ── Mutations ────────────────────────────────────────────────────────────────
 
 /**
@@ -148,6 +164,9 @@ export async function createVendedorAction(
     }
 
     const actor = await getAuditActor();
+    const comissaoPercentual = sanitizeComissao(formData.comissaoPercentual);
+    const cpf = formData.cpf?.trim() ? formData.cpf.trim().slice(0, 14) : null;
+    const telefone = formData.telefone?.trim() ? formData.telefone.trim().slice(0, 20) : null;
 
     const [inserted] = await db
       .insert(vendedores)
@@ -155,26 +174,39 @@ export async function createVendedorAction(
         nome,
         apelido: formData.apelido?.trim() || null,
         usuarioId,
-        cpf: formData.cpf?.trim() || null,
-        telefone: formData.telefone?.trim() || null,
+        cpf,
+        telefone,
         email: formData.email?.trim() || null,
-        comissaoPercentual: formData.comissaoPercentual || '0',
+        comissaoPercentual,
         observacoes: formData.observacoes?.trim() || null,
-        ativo: formData.ativo ?? true,
+        ativo: formData.ativo !== undefined ? Boolean(formData.ativo) : true,
       })
       .returning();
 
-    await db.insert(auditLogs).values({
-      tabela: 'vendedores',
-      registroId: inserted.id,
-      acao: 'INSERT',
-      dadosNovos: inserted,
-      userId: actor.currentUserId,
-      userName: actor.currentUserName,
-      userEmail: actor.currentUserEmail,
-      ipAddress: actor.ipAddress,
-      userAgent: actor.userAgent,
-    });
+    try {
+      await db.insert(auditLogs).values({
+        tabela: 'vendedores',
+        registroId: inserted.id,
+        acao: 'INSERT',
+        dadosNovos: inserted,
+        userId: actor.currentUserId,
+        userName: actor.currentUserName,
+        userEmail: actor.currentUserEmail,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+    } catch (auditErr) {
+      console.warn('[createVendedorAction] Falha ao gravar log de auditoria:', auditErr);
+    }
+
+    try {
+      const { revalidatePath } = await import('next/cache');
+      revalidatePath('/vendedores');
+      revalidatePath('/comissoes');
+      revalidatePath('/dashboard');
+    } catch {
+      // Revalidação segura
+    }
 
     return { success: true, data: inserted };
   } catch (err: unknown) {
@@ -190,7 +222,7 @@ export async function createVendedorAction(
 export async function updateVendedorAction(
   id: string,
   formData: VendedorFormData,
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; data?: Vendedor; error?: string }> {
   try {
     const nome = formData.nome?.trim();
     if (!nome) {
@@ -217,37 +249,54 @@ export async function updateVendedorAction(
       return { success: false, error: 'Vendedor não encontrado.' };
     }
 
+    const comissaoPercentual = sanitizeComissao(formData.comissaoPercentual);
+    const cpf = formData.cpf?.trim() ? formData.cpf.trim().slice(0, 14) : null;
+    const telefone = formData.telefone?.trim() ? formData.telefone.trim().slice(0, 20) : null;
+
     const [updated] = await db
       .update(vendedores)
       .set({
         nome,
         apelido: formData.apelido?.trim() || null,
         usuarioId,
-        cpf: formData.cpf?.trim() || null,
-        telefone: formData.telefone?.trim() || null,
+        cpf,
+        telefone,
         email: formData.email?.trim() || null,
-        comissaoPercentual: formData.comissaoPercentual || '0',
+        comissaoPercentual,
         observacoes: formData.observacoes?.trim() || null,
-        ativo: formData.ativo ?? true,
+        ativo: formData.ativo !== undefined ? Boolean(formData.ativo) : true,
         updatedAt: new Date(),
       })
       .where(eq(vendedores.id, id))
       .returning();
 
-    await db.insert(auditLogs).values({
-      tabela: 'vendedores',
-      registroId: id,
-      acao: 'UPDATE',
-      dadosAntigos: old,
-      dadosNovos: updated,
-      userId: actor.currentUserId,
-      userName: actor.currentUserName,
-      userEmail: actor.currentUserEmail,
-      ipAddress: actor.ipAddress,
-      userAgent: actor.userAgent,
-    });
+    try {
+      await db.insert(auditLogs).values({
+        tabela: 'vendedores',
+        registroId: id,
+        acao: 'UPDATE',
+        dadosAntigos: old,
+        dadosNovos: updated,
+        userId: actor.currentUserId,
+        userName: actor.currentUserName,
+        userEmail: actor.currentUserEmail,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+    } catch (auditErr) {
+      console.warn('[updateVendedorAction] Falha ao gravar log de auditoria:', auditErr);
+    }
 
-    return { success: true };
+    try {
+      const { revalidatePath } = await import('next/cache');
+      revalidatePath('/vendedores');
+      revalidatePath('/comissoes');
+      revalidatePath('/dashboard');
+    } catch {
+      // Revalidação segura
+    }
+
+    return { success: true, data: updated };
   } catch (err: unknown) {
     console.error('[updateVendedorAction] Erro:', err);
     const errorMsg = err instanceof Error ? err.message : 'Erro ao atualizar vendedor.';
@@ -261,29 +310,43 @@ export async function updateVendedorAction(
 export async function toggleStatusVendedorAction(
   id: string,
   novoStatus: boolean,
-): Promise<{ success: boolean; error?: string }> {
+): Promise<{ success: boolean; data?: Vendedor; error?: string }> {
   try {
     const actor = await getAuditActor();
 
-    await db
+    const [updated] = await db
       .update(vendedores)
       .set({ ativo: novoStatus, updatedAt: new Date() })
-      .where(eq(vendedores.id, id));
+      .where(eq(vendedores.id, id))
+      .returning();
 
-    await db.insert(auditLogs).values({
-      tabela: 'vendedores',
-      registroId: id,
-      acao: 'UPDATE',
-      dadosNovos: { ativo: novoStatus },
-      camposAlterados: ['ativo'],
-      userId: actor.currentUserId,
-      userName: actor.currentUserName,
-      userEmail: actor.currentUserEmail,
-      ipAddress: actor.ipAddress,
-      userAgent: actor.userAgent,
-    });
+    try {
+      await db.insert(auditLogs).values({
+        tabela: 'vendedores',
+        registroId: id,
+        acao: 'UPDATE',
+        dadosNovos: { ativo: novoStatus },
+        camposAlterados: ['ativo'],
+        userId: actor.currentUserId,
+        userName: actor.currentUserName,
+        userEmail: actor.currentUserEmail,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+    } catch (auditErr) {
+      console.warn('[toggleStatusVendedorAction] Falha ao gravar log de auditoria:', auditErr);
+    }
 
-    return { success: true };
+    try {
+      const { revalidatePath } = await import('next/cache');
+      revalidatePath('/vendedores');
+      revalidatePath('/comissoes');
+      revalidatePath('/dashboard');
+    } catch {
+      // Revalidação segura
+    }
+
+    return { success: true, data: updated };
   } catch (err: unknown) {
     console.error('[toggleStatusVendedorAction] Erro:', err);
     const errorMsg = err instanceof Error ? err.message : 'Erro ao alterar status.';
