@@ -160,13 +160,16 @@ export async function createEntradaEstoqueAction(
     const actor = await getAuditActor();
 
     await db.transaction(async (tx) => {
-      // 1. Buscar saldo atual do produto
+      // 1. Buscar saldo atual do produto e dados de preço/margem
       const [produto] = await tx
         .select({
           id: produtos.id,
           estoqueAtual: produtos.estoqueAtual,
           estoqueCompra: produtos.estoqueCompra,
           descricao: produtos.descricao,
+          precoCusto: produtos.precoCusto,
+          precoVenda: produtos.precoVenda,
+          margemLucro: produtos.margemLucro,
         })
         .from(produtos)
         .where(eq(produtos.id, formData.produtoId))
@@ -203,14 +206,31 @@ export async function createEntradaEstoqueAction(
         })
         .returning();
 
-      // 3. Atualizar estoque_atual e estoque_compra do produto
+      // 3. Atualizar estoque_atual, estoque_compra, e preço de custo/margem se custoUn > 0
+      const updateData: {
+        estoqueAtual: string;
+        estoqueCompra: string;
+        updatedAt: Date;
+        precoCusto?: string;
+        margemLucro?: string;
+      } = {
+        estoqueAtual: saldoPosterior.toFixed(3),
+        estoqueCompra: estoqueCompraPosterior.toFixed(3),
+        updatedAt: new Date(),
+      };
+
+      if (custoUn > 0) {
+        updateData.precoCusto = custoUn.toFixed(2);
+        const precoVendaNum = parseFloat(String(produto.precoVenda || '0'));
+        if (precoVendaNum > 0) {
+          const novaMargem = ((precoVendaNum - custoUn) / custoUn) * 100;
+          updateData.margemLucro = novaMargem.toFixed(4);
+        }
+      }
+
       await tx
         .update(produtos)
-        .set({
-          estoqueAtual: saldoPosterior.toFixed(3),
-          estoqueCompra: estoqueCompraPosterior.toFixed(3),
-          updatedAt: new Date(),
-        })
+        .set(updateData)
         .where(eq(produtos.id, formData.produtoId));
 
       // 4. Audit log
@@ -223,6 +243,7 @@ export async function createEntradaEstoqueAction(
           produtoDescricao: produto.descricao,
           saldoAnterior: saldoAnterior.toFixed(3),
           saldoPosterior: saldoPosterior.toFixed(3),
+          custoAtualizado: custoUn > 0 ? custoUn.toFixed(2) : undefined,
         },
         userId: actor.currentUserId,
         userName: actor.currentUserName,
@@ -231,6 +252,16 @@ export async function createEntradaEstoqueAction(
         userAgent: actor.userAgent,
       });
     });
+
+    try {
+      const { revalidatePath } = await import('next/cache');
+      revalidatePath('/estoque');
+      revalidatePath('/produtos');
+      revalidatePath('/posicao-estoque');
+      revalidatePath('/dashboard');
+    } catch {
+      // Revalidação segura
+    }
 
     return { success: true };
   } catch (err: unknown) {

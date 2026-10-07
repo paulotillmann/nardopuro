@@ -13,6 +13,7 @@ import {
   Receipt,
   ArrowDownCircle,
   ArrowUpCircle,
+  Award,
   Boxes,
   UserCog,
   Car,
@@ -32,6 +33,7 @@ const NAV_ITEMS = [
   { label: 'NFe', href: '/nfe', icon: Receipt },
   { label: 'Contas a Receber', href: '/contas-receber', icon: ArrowDownCircle },
   { label: 'Contas a Pagar', href: '/contas-pagar', icon: ArrowUpCircle },
+  { label: 'Comissões', href: '/comissoes', icon: Award },
   { label: 'Representantes', href: '/representantes', icon: UserCog },
   { label: 'Frota', href: '/frota', icon: Car },
 ] as const;

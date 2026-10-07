@@ -22,6 +22,7 @@ import {
   BellOff,
   AlertTriangle,
   Sparkles,
+  Award,
   Menu,
   X,
   ChevronRight,
@@ -209,7 +210,7 @@ export function TopNavigationMenu() {
   const isCadastrosActive = pathname.startsWith('/clientes') || pathname.startsWith('/produtos') || pathname.startsWith('/fornecedores') || pathname.startsWith('/representantes') || pathname.startsWith('/vendedores') || pathname.startsWith('/formas-pagamento');
   const isVendasActive = pathname.startsWith('/pre-venda') || pathname.startsWith('/nfe');
   const isEstoqueActive = pathname.startsWith('/estoque');
-  const isFinanceiroActive = pathname.startsWith('/contas-receber') || pathname.startsWith('/contas-pagar');
+  const isFinanceiroActive = pathname.startsWith('/contas-receber') || pathname.startsWith('/contas-pagar') || pathname.startsWith('/comissoes');
   const isCrmActive = pathname.startsWith('/crm');
   const isConfigActive = pathname === '/configuracoes' || pathname.startsWith('/configuracoes/');
 
@@ -233,7 +234,8 @@ export function TopNavigationMenu() {
 
   const showContasReceber = canAccessRoute('/contas-receber');
   const showContasPagar = canAccessRoute('/contas-pagar');
-  const showFinanceiro = showContasReceber || showContasPagar;
+  const showComissoes = canAccessRoute('/comissoes') || isAdmin;
+  const showFinanceiro = showContasReceber || showContasPagar || showComissoes;
 
   const showCrm = canAccessRoute('/crm') || isAdmin;
   const showConfig = isAdmin || canAccessRoute('/configuracoes') || canAccessRoute('/admin/usuarios') || canAccessRoute('/admin/perfis') || canAccessRoute('/admin/logs');
@@ -510,6 +512,16 @@ export function TopNavigationMenu() {
                             icon={ArrowUpCircle}
                             title="Contas a Pagar"
                             description="Fornecedores, despesas fixas e tributos"
+                          />
+                        )}
+                        {showComissoes && (
+                          <NavItemCard
+                            href="/comissoes"
+                            icon={Award}
+                            title="Comissões de Vendas"
+                            description="Apuração de comissões por vendedor sobre vendas pagas"
+                            badge="Lucro Real"
+                            badgeVariant="accent"
                           />
                         )}
                         <NavItemCard
@@ -938,6 +950,23 @@ export function TopNavigationMenu() {
                         className={pathname.startsWith('/contas-pagar') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
                       />
                       <span>Contas a Pagar</span>
+                    </Link>
+                  )}
+                  {showComissoes && (
+                    <Link
+                      href="/comissoes"
+                      className={cn(
+                        'flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors',
+                        pathname.startsWith('/comissoes')
+                          ? 'bg-brand-gold-500/15 text-brand-gold-300 font-semibold border border-brand-gold-500/40'
+                          : 'text-[#D3CEC3] hover:bg-[#1A1612] hover:text-white',
+                      )}
+                    >
+                      <Award
+                        size={16}
+                        className={pathname.startsWith('/comissoes') ? 'text-brand-primary' : 'text-brand-gold-400/80'}
+                      />
+                      <span>Comissões de Vendas</span>
                     </Link>
                   )}
                 </div>

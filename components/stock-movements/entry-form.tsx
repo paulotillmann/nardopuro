@@ -10,7 +10,7 @@ import {
   Search,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
-import { formatCurrencyBRL, maskCurrency, parseCurrencyInput } from '@/lib/utils/masks-and-validators';
+import { formatCurrencyBRL, formatNumberPtBr, maskCurrency, parseCurrencyInput } from '@/lib/utils/masks-and-validators';
 import { Button } from '@/components/ui/button';
 import type { Produto } from '@/db/schema/produtos';
 import type { Fornecedor } from '@/db/schema/fornecedores';
@@ -46,6 +46,22 @@ export function EntryForm({ products, fornecedores, onSave, onCancel }: EntryFor
 
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [errorMessage, setErrorMessage] = React.useState<string | null>(null);
+
+  // Manipula a seleção do produto e pré-preenche o custo unitário atual
+  const handleProductChange = (newProdId: string) => {
+    setProdutoId(newProdId);
+    if (!newProdId) {
+      setCustoUnitario('');
+      return;
+    }
+    const found = products.find((p) => p.id === newProdId);
+    if (found && found.precoCusto) {
+      const custoNum = parseFloat(String(found.precoCusto));
+      if (!isNaN(custoNum) && custoNum > 0) {
+        setCustoUnitario(formatNumberPtBr(custoNum, 2));
+      }
+    }
+  };
 
   // Produto selecionado (dados em tempo real)
   const selectedProduct = React.useMemo(() => {
@@ -178,7 +194,7 @@ export function EntryForm({ products, fornecedores, onSave, onCancel }: EntryFor
                 value={productSearch} onChange={(e) => setProductSearch(e.target.value)}
                 className="h-8.5 w-full rounded-3 border border-border bg-surface pl-8 pr-3 text-[9pt] text-fg-primary placeholder:text-fg-muted focus:border-accent-9 focus:ring-1 focus:ring-accent-9 mb-1.5" />
             </div>
-            <select value={produtoId} onChange={(e) => setProdutoId(e.target.value)} required
+            <select value={produtoId} onChange={(e) => handleProductChange(e.target.value)} required
               className="h-9 w-full rounded-3 border border-border bg-surface px-3 text-xs text-fg-primary focus:border-accent-9">
               <option value="">Selecione o produto...</option>
               {filteredProducts.map((p) => (
