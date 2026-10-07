@@ -61,7 +61,32 @@ export default function VendedoresPage() {
     try {
       const res = await getVendedoresAction();
       if (res.success) {
-        setVendedores(res.data);
+        setVendedores((prev) => {
+          if (prev.length === 0) return res.data;
+
+          const serverMap = new Map(res.data.map((v) => [v.id, v]));
+
+          // Mescla respeitando versões locais que acabaram de ser salvas
+          const merged = res.data.map((serverV) => {
+            const localV = prev.find((v) => v.id === serverV.id);
+            if (localV && localV.updatedAt && serverV.updatedAt) {
+              const localTime = new Date(localV.updatedAt).getTime();
+              const serverTime = new Date(serverV.updatedAt).getTime();
+              if (localTime > serverTime) {
+                return localV;
+              }
+            }
+            return serverV;
+          });
+
+          for (const localV of prev) {
+            if (!serverMap.has(localV.id)) {
+              merged.unshift(localV);
+            }
+          }
+
+          return merged;
+        });
       } else {
         toast.error(res.error || 'Falha ao carregar vendedores.');
       }
@@ -123,11 +148,16 @@ export default function VendedoresPage() {
       if (res.success) {
         if (res.data) {
           const saved = res.data;
+          const savedWithFreshTs: Vendedor = {
+            ...saved,
+            updatedAt: new Date(),
+          };
+
           setVendedores((prev) => {
             if (isEdit) {
-              return prev.map((item) => (item.id === saved.id ? saved : item));
+              return prev.map((item) => (item.id === savedWithFreshTs.id ? savedWithFreshTs : item));
             } else {
-              return [saved, ...prev];
+              return [savedWithFreshTs, ...prev];
             }
           });
         }
@@ -140,9 +170,6 @@ export default function VendedoresPage() {
         setViewMode('list');
         setEditingVendedor(null);
         resetForm();
-
-        // Atualização em background para garantir sincronismo total
-        await loadVendedores(false);
       } else {
         toast.error(res.error || 'Erro ao salvar vendedor.');
       }
@@ -158,7 +185,7 @@ export default function VendedoresPage() {
     const novoStatus = !v.ativo;
     // Atualização otimista imediata no grid
     setVendedores((prev) =>
-      prev.map((item) => (item.id === v.id ? { ...item, ativo: novoStatus } : item)),
+      prev.map((item) => (item.id === v.id ? { ...item, ativo: novoStatus, updatedAt: new Date() } : item)),
     );
 
     const res = await toggleStatusVendedorAction(v.id, novoStatus);
@@ -166,11 +193,11 @@ export default function VendedoresPage() {
       toast.success(novoStatus ? 'Vendedor reativado.' : 'Vendedor inativado.');
       if (res.data) {
         const updated = res.data;
+        const updatedWithFreshTs: Vendedor = { ...updated, updatedAt: new Date() };
         setVendedores((prev) =>
-          prev.map((item) => (item.id === updated.id ? updated : item)),
+          prev.map((item) => (item.id === updatedWithFreshTs.id ? updatedWithFreshTs : item)),
         );
       }
-      await loadVendedores(false);
     } else {
       toast.error(res.error || 'Erro ao alterar status.');
       // Reverte

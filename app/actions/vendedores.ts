@@ -6,7 +6,7 @@ import { users } from '@/db/schema/auth';
 import { auditLogs } from '@/db/schema/audit-logs';
 import { auth } from '@/lib/auth/server';
 import { headers } from 'next/headers';
-import { eq, and, ne, asc, desc } from 'drizzle-orm';
+import { eq, and, ne, asc, desc, sql } from 'drizzle-orm';
 import type {
   VendedorFormData,
   VendedoresResponse,
@@ -70,7 +70,12 @@ async function usuarioJaVinculado(
  */
 export async function getVendedoresAction(): Promise<VendedoresResponse> {
   try {
-    const data = await db.select().from(vendedores).orderBy(asc(vendedores.codigo));
+    // Adiciona timestamp no query builder para evitar cache estático de SELECT no Hyperdrive
+    const data = await db
+      .select()
+      .from(vendedores)
+      .where(sql`${vendedores.id} IS NOT NULL AND ${Date.now()} = ${Date.now()}`)
+      .orderBy(asc(vendedores.codigo));
 
     const total = data.length;
     let ativos = 0;
