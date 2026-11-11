@@ -18,6 +18,7 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  UserCheck,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { Button } from '@/components/ui/button';
@@ -34,6 +35,8 @@ export interface VendaTableProps {
   onEditVenda: (venda: VendaRow) => void;
   onChangeStatus: (venda: VendaRow, status: StatusVenda) => void;
   onPrintPdf: (venda: VendaRow) => void;
+  onAlterarVendedor?: (venda: VendaRow) => void;
+  canAlterarVendedor?: boolean;
 }
 
 type SortField = 'numero' | 'data' | 'cliente' | 'descricao' | 'valorTotal';
@@ -55,6 +58,8 @@ export function VendaTable({
   onEditVenda,
   onChangeStatus,
   onPrintPdf,
+  onAlterarVendedor,
+  canAlterarVendedor = true,
 }: VendaTableProps) {
   const [searchTerm, setSearchTerm] = React.useState('');
   const [tipoFilter, setTipoFilter] = React.useState<string>('todos');
@@ -535,6 +540,15 @@ export function VendaTable({
                                     className="w-full flex items-center gap-2 px-3 py-2 text-xs text-emerald-600 hover:bg-emerald-500/10 transition-colors cursor-pointer"
                                   >
                                     <FileCheck size={13} /> Faturar
+                                  </button>
+                                )}
+
+                                {canAlterarVendedor && v.status !== 'CANCELADA' && onAlterarVendedor && (
+                                  <button
+                                    onClick={() => { setOpenActionId(null); setDropdownPos(null); onAlterarVendedor(v); }}
+                                    className="w-full flex items-center gap-2 px-3 py-2 text-xs text-black dark:text-white hover:bg-brand-100 transition-colors cursor-pointer"
+                                  >
+                                    <UserCheck size={13} /> Alterar Vendedor
                                   </button>
                                 )}
                               </div>

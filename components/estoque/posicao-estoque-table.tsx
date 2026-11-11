@@ -15,11 +15,13 @@ import {
   X,
   Package,
   Printer,
+  Luggage,
 } from 'lucide-react';
 import type { PosicaoEstoqueItem } from '@/app/actions/posicao-estoque';
 import { Button } from '@/components/ui/button';
 import { formatCurrencyBRL } from '@/lib/utils/masks-and-validators';
 import { generatePosicaoEstoquePdf } from '@/lib/utils/posicao-estoque-pdf';
+import { ModalSaidaVenda } from './modal-saida-venda';
 import { cn } from '@/lib/utils/cn';
 
 interface PosicaoEstoqueTableProps {
@@ -67,6 +69,7 @@ export function PosicaoEstoqueTable({
   const [sortDirection, setSortDirection] = React.useState<SortDirection>('asc');
   const [currentPage, setCurrentPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(15);
+  const [isModalSaidaOpen, setIsModalSaidaOpen] = React.useState(false);
 
   // Filtragem
   const filteredItems = React.useMemo(() => {
@@ -219,6 +222,18 @@ export function PosicaoEstoqueTable({
           >
             <Printer size={14} className="text-[#A3814C] dark:text-[#EAC881]" />
             <span>Imprimir / PDF</span>
+          </Button>
+
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => setIsModalSaidaOpen(true)}
+            disabled={isLoading || items.length === 0}
+            className="gap-1.5 bg-[#C7A05D] hover:bg-[#B38D4A] text-white cursor-pointer h-9 px-3.5 font-semibold shadow-xs disabled:opacity-50"
+            title="Abrir processo de saída de produtos para venda e viagem"
+          >
+            <Luggage size={15} />
+            <span>Saída para Venda</span>
           </Button>
         </div>
       </div>
@@ -517,6 +532,13 @@ export function PosicaoEstoqueTable({
           </div>
         )}
       </div>
+
+      {/* Modal de Saída de Produto para Venda / Viagem */}
+      <ModalSaidaVenda
+        isOpen={isModalSaidaOpen}
+        onClose={() => setIsModalSaidaOpen(false)}
+        produtos={items}
+      />
     </div>
   );
 }

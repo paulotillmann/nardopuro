@@ -12,7 +12,8 @@ import { auditLogs } from '@/db/schema/audit-logs';
 import { gerarContasReceberVendaAction, cancelarContasReceberVendaAction } from '@/app/actions/contas-receber';
 import { auth } from '@/lib/auth/server';
 import { headers } from 'next/headers';
-import { eq, desc, sql, and, lt, ne, inArray } from 'drizzle-orm';
+import { eq, desc, asc, sql, and, lt, ne, inArray } from 'drizzle-orm';
+import { getUserPermissions } from '@/lib/auth/permissions';
 import type {
   VendaFormData,
   VendasResponse,
@@ -21,6 +22,7 @@ import type {
   VendaKPIs,
   ClienteOption,
   ProdutoOption,
+  VendedorOption,
   StatusVenda,
   StatusPagamento,
 } from '@/components/vendas/types';
@@ -1067,6 +1069,161 @@ export async function getFormasPagamentoForSelectAction(): Promise<{ success: bo
     return { success: true, data };
   } catch (err: unknown) {
     const errorMsg = err instanceof Error ? err.message : 'Erro ao consultar formas de pagamento.';
+    return { success: false, data: [], error: errorMsg };
+  }
+}
+
+/**
+ * Altera exclusivamente o vendedor vinculado a uma venda.
+ * Restrito a administradores e gestores.
+ * Permitido em vendas de qualquer status ativo (Rascunho, Aguardando Aprovação, Aprovada, Faturada),
+ * bloqueado apenas em vendas canceladas.
+ * Não afeta estoque e não afeta parcelas do Contas a Receber.
+ * Transfere o cálculo dinâmico de comissões e métricas para o novo vendedor.
+ */
+export async function updateVendedorVendaAction(
+  vendaId: string,
+  novoVendedorId: string,
+  motivo?: string,
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const actor = await getAuditActor();
+
+    if (!actor.currentUserId) {
+      return { success: false, error: 'Sessão não encontrada. Faça login novamente.' };
+    }
+
+    // Validação de perfil (Administrador ou Gestão)
+    const perms = await getUserPermissions(actor.currentUserId);
+    const upperPerfil = (perms.perfilNome || '').toUpperCase();
+    const isGestorOrAdmin =
+      perms.isAdmin ||
+      upperPerfil.includes('ADMIN') ||
+      upperPerfil.includes('GEREN') ||
+      upperPerfil.includes('GESTAO') ||
+      upperPerfil.includes('DIRETOR');
+
+    if (!isGestorOrAdmin) {
+      return {
+        success: false,
+        error: 'Apenas administradores e gestores possuem permissão para alterar o vendedor da venda.',
+      };
+    }
+
+    if (!novoVendedorId) {
+      return { success: false, error: 'Selecione um vendedor válido.' };
+    }
+
+    // 1. Buscar a venda atual
+    const [venda] = await db
+      .select({
+        id: vendas.id,
+        numero: vendas.numero,
+        status: vendas.status,
+        vendedorId: vendas.vendedorId,
+        vendedorNome: vendas.vendedorNome,
+        clienteNome: vendas.clienteNome,
+      })
+      .from(vendas)
+      .where(eq(vendas.id, vendaId))
+      .limit(1);
+
+    if (!venda) {
+      return { success: false, error: 'Venda não encontrada.' };
+    }
+
+    if (venda.status === 'CANCELADA') {
+      return { success: false, error: 'Não é possível alterar o vendedor de uma venda cancelada.' };
+    }
+
+    // 2. Buscar o novo vendedor cadastrado
+    const [novoVendedor] = await db
+      .select({
+        id: vendedores.id,
+        nome: vendedores.nome,
+        ativo: vendedores.ativo,
+      })
+      .from(vendedores)
+      .where(eq(vendedores.id, novoVendedorId))
+      .limit(1);
+
+    if (!novoVendedor) {
+      return { success: false, error: 'Vendedor selecionado não foi encontrado no sistema.' };
+    }
+
+    if (!novoVendedor.ativo) {
+      return { success: false, error: 'O vendedor selecionado está inativo no cadastro.' };
+    }
+
+    if (venda.vendedorId === novoVendedor.id) {
+      return { success: false, error: 'A venda já está vinculada a este vendedor.' };
+    }
+
+    // 3. Atualizar venda e gravar log de auditoria em transação
+    await db.transaction(async (tx) => {
+      await tx
+        .update(vendas)
+        .set({
+          vendedorId: novoVendedor.id,
+          vendedorNome: novoVendedor.nome,
+          updatedAt: new Date(),
+        })
+        .where(eq(vendas.id, vendaId));
+
+      await tx.insert(auditLogs).values({
+        tabela: 'vendas',
+        registroId: vendaId,
+        acao: 'UPDATE',
+        dadosAntigos: {
+          vendedorId: venda.vendedorId,
+          vendedorNome: venda.vendedorNome,
+        },
+        dadosNovos: {
+          vendedorId: novoVendedor.id,
+          vendedorNome: novoVendedor.nome,
+          motivo: motivo?.trim() || null,
+        },
+        camposAlterados: ['vendedor_id', 'vendedor_nome'],
+        userId: actor.currentUserId,
+        userName: actor.currentUserName,
+        userEmail: actor.currentUserEmail,
+        ipAddress: actor.ipAddress,
+        userAgent: actor.userAgent,
+      });
+    });
+
+    return { success: true };
+  } catch (err: unknown) {
+    console.error('[updateVendedorVendaAction] Erro:', err);
+    const errorMsg = err instanceof Error ? err.message : 'Erro ao alterar o vendedor da venda.';
+    return { success: false, error: errorMsg };
+  }
+}
+
+/**
+ * Lista vendedores ativos para select
+ */
+export async function getVendedoresForSelectAction(): Promise<{
+  success: boolean;
+  data: VendedorOption[];
+  error?: string;
+}> {
+  try {
+    const data = await db
+      .select({
+        id: vendedores.id,
+        codigo: vendedores.codigo,
+        nome: vendedores.nome,
+        apelido: vendedores.apelido,
+      })
+      .from(vendedores)
+      .where(eq(vendedores.ativo, true))
+      .orderBy(asc(vendedores.nome));
+
+    return { success: true, data };
+  } catch (err: unknown) {
+    console.error('[getVendedoresForSelectAction] Erro:', err);
+    const errorMsg = err instanceof Error ? err.message : 'Erro ao consultar vendedores.';
     return { success: false, data: [], error: errorMsg };
   }
 }

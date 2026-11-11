@@ -18,7 +18,9 @@ import { Button } from '@/components/ui/button';
 import { VendaTable } from '@/components/vendas/venda-table';
 import { VendaForm } from '@/components/vendas/venda-form';
 import { StatusChangeModal } from '@/components/vendas/status-change-modal';
+import { AlterarVendedorModal } from '@/components/vendas/alterar-vendedor-modal';
 import { generateVendaPdf } from '@/lib/utils/venda-pdf';
+import { usePermissions } from '@/components/providers/permissions-provider';
 import type {
   ViewMode,
   VendaRow,
@@ -28,6 +30,7 @@ import type {
   StatusVenda,
   ClienteOption,
   ProdutoOption,
+  VendedorOption,
 } from '@/components/vendas/types';
 import {
   getVendasAction,
@@ -38,6 +41,7 @@ import {
   getClientesForSelectAction,
   getProdutosForSelectAction,
   getFormasPagamentoForSelectAction,
+  getVendedoresForSelectAction,
 } from '@/app/actions/vendas';
 import { formatCurrencyBRL } from '@/lib/utils/masks-and-validators';
 import { toast } from '@/lib/toast';
@@ -69,6 +73,39 @@ export default function PreVendaPage() {
   const [clientesOptions, setClientesOptions] = React.useState<ClienteOption[]>([]);
   const [produtosOptions, setProdutosOptions] = React.useState<ProdutoOption[]>([]);
   const [formasPagamentoOptions, setFormasPagamentoOptions] = React.useState<{ id: string; nome: string }[]>([]);
+
+  // Permissions & Alterar Vendedor state
+  const { isAdmin, perfilNome } = usePermissions();
+  const canAlterarVendedor =
+    isAdmin ||
+    Boolean(
+      perfilNome &&
+        (perfilNome.toUpperCase().includes('ADMIN') ||
+          perfilNome.toUpperCase().includes('GEREN') ||
+          perfilNome.toUpperCase().includes('GESTAO') ||
+          perfilNome.toUpperCase().includes('DIRETOR'))
+    );
+
+  const [vendedoresOptions, setVendedoresOptions] = React.useState<VendedorOption[]>([]);
+  const [alterarVendedorModalOpen, setAlterarVendedorModalOpen] = React.useState(false);
+  const [vendaAlterarVendedor, setVendaAlterarVendedor] = React.useState<VendaRow | null>(null);
+
+  const ensureVendedoresLoaded = React.useCallback(async () => {
+    if (vendedoresOptions.length === 0) {
+      const res = await getVendedoresForSelectAction();
+      if (res.success) {
+        setVendedoresOptions(res.data);
+        return res.data;
+      }
+    }
+    return vendedoresOptions;
+  }, [vendedoresOptions]);
+
+  const handleOpenAlterarVendedor = async (venda: VendaRow) => {
+    await ensureVendedoresLoaded();
+    setVendaAlterarVendedor(venda);
+    setAlterarVendedorModalOpen(true);
+  };
 
   // Status change modal
   const [statusModalOpen, setStatusModalOpen] = React.useState(false);
@@ -346,6 +383,8 @@ export default function PreVendaPage() {
             onEditVenda={handleOpenEdit}
             onChangeStatus={handleOpenStatusChange}
             onPrintPdf={handlePrintPdf}
+            onAlterarVendedor={handleOpenAlterarVendedor}
+            canAlterarVendedor={canAlterarVendedor}
           />
         </div>
       ) : (
@@ -374,6 +413,18 @@ export default function PreVendaPage() {
           setStatusModalVenda(null);
         }}
         onConfirm={handleConfirmStatusChange}
+      />
+
+      {/* Alterar Vendedor Modal */}
+      <AlterarVendedorModal
+        isOpen={alterarVendedorModalOpen}
+        venda={vendaAlterarVendedor}
+        vendedores={vendedoresOptions}
+        onClose={() => {
+          setAlterarVendedorModalOpen(false);
+          setVendaAlterarVendedor(null);
+        }}
+        onSuccess={() => loadVendas(true)}
       />
     </div>
   );

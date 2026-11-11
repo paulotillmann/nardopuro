@@ -106,4 +106,11 @@ export interface ProdutoOption {
   unidadeMedida: string;
 }
 
+export interface VendedorOption {
+  id: string;
+  codigo?: number | null;
+  nome: string;
+  apelido?: string | null;
+}
+
 export type ViewMode = 'list' | 'create' | 'edit';
