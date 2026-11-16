@@ -7,8 +7,32 @@ import { auditLogs } from '@/db/schema/audit-logs';
 import { auth } from '@/lib/auth/server';
 import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
-import { eq, desc, or, sql } from 'drizzle-orm';
+import { eq, desc, or, and, ne, sql } from 'drizzle-orm';
 import type { ProdutoFormData, ProdutosResponse } from '@/components/products/types';
+
+function formatProdutoDbError(err: unknown, fallback: string): string {
+  const cause = (err && typeof err === 'object' && 'cause' in err ? (err as { cause?: unknown }).cause : err) as
+    | { code?: string; constraint?: string; message?: string }
+    | undefined;
+
+  if (cause?.code === '23505') {
+    if (cause.constraint === 'produtos_codigo_ean_uniq' || cause.message?.includes('codigo_ean')) {
+      return 'Já existe outro produto cadastrado com este código de barras EAN.';
+    }
+    if (cause.constraint === 'produtos_codigo_unique' || cause.message?.includes('codigo')) {
+      return 'Já existe um produto cadastrado com este código.';
+    }
+    return 'Registro duplicado: já existe um produto com estes dados únicos.';
+  }
+
+  if (cause?.code === '22001') {
+    return 'Um dos campos informados excede o tamanho máximo permitido (ex: Código EAN com mais de 14 caracteres).';
+  }
+
+  return err instanceof Error && !err.message.startsWith('Failed query:')
+    ? err.message
+    : fallback;
+}
 
 /**
  * Obtém o usuário da sessão atual e cabeçalhos para trilha de auditoria
@@ -210,10 +234,26 @@ export async function createProdutoAction(
       return { success: false, error: 'Descrição do produto é obrigatória.' };
     }
 
+    const eanTrimmed = formData.codigoEan?.trim() || null;
+    if (eanTrimmed) {
+      const [dupEan] = await db
+        .select({ id: produtos.id, codigo: produtos.codigo, descricao: produtos.descricao })
+        .from(produtos)
+        .where(eq(produtos.codigoEan, eanTrimmed))
+        .limit(1);
+
+      if (dupEan) {
+        return {
+          success: false,
+          error: `Já existe um produto cadastrado com o código EAN "${eanTrimmed}" (#${dupEan.codigo} - ${dupEan.descricao}).`,
+        };
+      }
+    }
+
     const actor = await getAuditActor();
 
     const valuesToInsert: NewProduto = {
-      codigoEan: formData.codigoEan?.trim() || null,
+      codigoEan: eanTrimmed,
       descricao: descricao.toUpperCase(),
       categoriaId: formData.categoriaId || null,
       unidadeMedida: formData.unidadeMedida?.trim() || 'UND',
@@ -282,8 +322,7 @@ export async function createProdutoAction(
     return { success: true, data: createdProduto };
   } catch (err: unknown) {
     console.error('[createProdutoAction] Erro:', err);
-    const errorMsg = err instanceof Error ? err.message : 'Erro ao cadastrar produto.';
-    return { success: false, error: errorMsg };
+    return { success: false, error: formatProdutoDbError(err, 'Erro ao cadastrar produto.') };
   }
 }
 
@@ -300,6 +339,22 @@ export async function updateProdutoAction(
       return { success: false, error: 'Descrição do produto é obrigatória.' };
     }
 
+    const eanTrimmed = formData.codigoEan?.trim() || null;
+    if (eanTrimmed) {
+      const [dupEan] = await db
+        .select({ id: produtos.id, codigo: produtos.codigo, descricao: produtos.descricao })
+        .from(produtos)
+        .where(and(eq(produtos.codigoEan, eanTrimmed), ne(produtos.id, id)))
+        .limit(1);
+
+      if (dupEan) {
+        return {
+          success: false,
+          error: `Já existe outro produto cadastrado com o código EAN "${eanTrimmed}" (#${dupEan.codigo} - ${dupEan.descricao}).`,
+        };
+      }
+    }
+
     const actor = await getAuditActor();
 
     const [oldProduto] = await db
@@ -313,7 +368,7 @@ export async function updateProdutoAction(
     }
 
     const updateValues = {
-      codigoEan: formData.codigoEan?.trim() || null,
+      codigoEan: eanTrimmed,
       descricao: descricao.toUpperCase(),
       categoriaId: formData.categoriaId || null,
       unidadeMedida: formData.unidadeMedida?.trim() || 'UND',
@@ -385,8 +440,7 @@ export async function updateProdutoAction(
     return { success: true, data: updatedProduto };
   } catch (err: unknown) {
     console.error('[updateProdutoAction] Erro:', err);
-    const errorMsg = err instanceof Error ? err.message : 'Erro ao atualizar dados do produto.';
-    return { success: false, error: errorMsg };
+    return { success: false, error: formatProdutoDbError(err, 'Erro ao atualizar dados do produto.') };
   }
 }
 
