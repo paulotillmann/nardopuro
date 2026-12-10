@@ -200,6 +200,7 @@ export default function DashboardPage() {
           totalInflow={dashboardData?.financialFlow.totalInflow}
           totalOutflow={dashboardData?.financialFlow.totalOutflow}
           netBalance={dashboardData?.financialFlow.netBalance}
+          year={selectedYear}
         />
         <TopProductsCard
           products={dashboardData?.topProducts}

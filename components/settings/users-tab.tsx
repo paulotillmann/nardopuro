@@ -21,6 +21,8 @@ import {
   Calendar,
   Clock,
   Shield,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { cn } from '@/lib/utils/cn';
 import { maskPhone } from '@/lib/utils/masks-and-validators';
@@ -28,6 +30,7 @@ import {
   getUsersAction,
   createUserAction,
   updateUserProfileAction,
+  updateUserPasswordAction,
   deleteUserAction,
   type UserRow,
   type UserProfileItem,
@@ -62,6 +65,15 @@ export function UsersTab() {
   const [newUserPerfilId, setNewUserPerfilId] = React.useState('');
   const [newUserIsAdmin, setNewUserIsAdmin] = React.useState(false);
   const [isCreatingUser, setIsCreatingUser] = React.useState(false);
+
+  // Modal: Alterar Senha do Usuário
+  const [passwordUser, setPasswordUser] = React.useState<UserRow | null>(null);
+  const [newPasswordValue, setNewPasswordValue] = React.useState('');
+  const [confirmPasswordValue, setConfirmPasswordValue] = React.useState('');
+  const [showNewPassword, setShowNewPassword] = React.useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+  const [passwordModalError, setPasswordModalError] = React.useState<string | null>(null);
+  const [isSavingPassword, setIsSavingPassword] = React.useState(false);
 
   const loadUsers = React.useCallback(async (isRefresh = false) => {
     if (isRefresh) setIsRefreshing(true);
@@ -202,6 +214,75 @@ export function UsersTab() {
       setFeedback({ type: 'error', message: err.message || 'Falha ao criar usuário.' });
     } finally {
       setIsCreatingUser(false);
+    }
+  };
+
+  // Abrir Modal de Alteração de Senha
+  const handleOpenPasswordModal = (u: UserRow) => {
+    setPasswordUser(u);
+    setNewPasswordValue('');
+    setConfirmPasswordValue('');
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+    setPasswordModalError(null);
+  };
+
+  const handleClosePasswordModal = () => {
+    if (isSavingPassword) return;
+    setPasswordUser(null);
+    setNewPasswordValue('');
+    setConfirmPasswordValue('');
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+    setPasswordModalError(null);
+  };
+
+  // Salvar Nova Senha do Usuário
+  const handleSaveUserPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!passwordUser) return;
+
+    setPasswordModalError(null);
+
+    if (newPasswordValue.trim().length < 6) {
+      setPasswordModalError('A nova senha deve conter no mínimo 6 caracteres.');
+      return;
+    }
+
+    if (newPasswordValue !== confirmPasswordValue) {
+      setPasswordModalError('A nova senha e a confirmação não coincidem.');
+      return;
+    }
+
+    setIsSavingPassword(true);
+    setFeedback(null);
+
+    try {
+      const targetName = passwordUser.name;
+      const res = await updateUserPasswordAction(passwordUser.id, {
+        newPassword: newPasswordValue,
+        confirmPassword: confirmPasswordValue,
+      });
+
+      if (res.success) {
+        setPasswordUser(null);
+        setNewPasswordValue('');
+        setConfirmPasswordValue('');
+        setShowNewPassword(false);
+        setShowConfirmPassword(false);
+        setPasswordModalError(null);
+        setFeedback({
+          type: 'success',
+          message: `Senha do usuário "${targetName}" alterada com sucesso.`,
+        });
+        setTimeout(() => setFeedback(null), 4000);
+      } else {
+        setPasswordModalError(res.error || 'Erro ao alterar a senha do usuário.');
+      }
+    } catch (err: any) {
+      setPasswordModalError(err.message || 'Falha ao alterar a senha no banco.');
+    } finally {
+      setIsSavingPassword(false);
     }
   };
 
@@ -566,6 +647,16 @@ export function UsersTab() {
 
                         <button
                           type="button"
+                          onClick={() => handleOpenPasswordModal(u)}
+                          className="inline-flex items-center gap-1 rounded-2 border border-border bg-surface-subtle px-2.5 py-1 text-[9pt] font-bold text-fg-primary hover:border-[#C7A05D] hover:bg-[#FBF6EA] hover:text-[#7C633D] dark:hover:bg-[#C7A05D]/15 dark:hover:text-[#EAC881] transition-colors cursor-pointer"
+                          title="Alterar senha de acesso do usuário"
+                        >
+                          <Key size={11} />
+                          <span>Alterar Senha</span>
+                        </button>
+
+                        <button
+                          type="button"
                           onClick={() => handleDeleteUser(u)}
                           className="inline-flex h-6.5 w-6.5 items-center justify-center rounded-2 border border-border text-fg-muted hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-600 transition-colors cursor-pointer"
                           title="Excluir Usuário"
@@ -900,6 +991,138 @@ export function UsersTab() {
                   className="rounded-3 bg-accent-9 px-4 py-1.5 text-xs font-bold text-white shadow hover:bg-accent-10 transition-colors disabled:opacity-50"
                 >
                   {isCreatingUser ? 'Criando...' : 'Cadastrar Usuário'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: Alterar Senha do Usuário */}
+      {passwordUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-150">
+          <div className="w-full max-w-md rounded-5 border border-border bg-surface shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between p-4 border-b border-border bg-surface-subtle">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center rounded-2.5 bg-[#FBF6EA] dark:bg-[#C7A05D]/15 border border-[#ECD49C] dark:border-[#C7A05D]/30 text-[#A3814C] dark:text-[#EAC881]">
+                  <Key size={16} />
+                </div>
+                <div>
+                  <h4 className="text-xs font-bold text-fg-primary">
+                    Alterar Senha do Usuário
+                  </h4>
+                  <p className="text-[9pt] text-fg-muted">
+                    Definindo nova senha para <strong>{passwordUser.name}</strong> ({passwordUser.email})
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleClosePasswordModal}
+                disabled={isSavingPassword}
+                className="p-1.5 rounded-2 text-fg-muted hover:text-fg-primary hover:bg-brand-100 transition-colors cursor-pointer disabled:opacity-50"
+                aria-label="Fechar modal"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Modal Form */}
+            <form onSubmit={handleSaveUserPassword} autoComplete="off" className="p-4 space-y-4 text-xs">
+              {passwordModalError && (
+                <div className="flex items-center gap-2 rounded-3 border border-rose-500/20 bg-rose-500/10 p-2.5 text-[9pt] font-semibold text-rose-600 dark:text-rose-400">
+                  <AlertCircle size={14} className="shrink-0" />
+                  <span>{passwordModalError}</span>
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="user-new-password" className="block text-[9pt] font-bold text-fg-primary mb-1">
+                  Nova Senha (Mín. 6 caracteres): *
+                </label>
+                <div className="relative">
+                  <input
+                    id="user-new-password"
+                    type={showNewPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete="off"
+                    placeholder="••••••••"
+                    value={newPasswordValue}
+                    onChange={(e) => {
+                      setNewPasswordValue(e.target.value);
+                      if (passwordModalError) setPasswordModalError(null);
+                    }}
+                    className="h-8.5 w-full rounded-3 border border-border bg-surface pl-3 pr-9 text-xs text-fg-primary focus:border-accent-9"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword((prev) => !prev)}
+                    tabIndex={-1}
+                    aria-label={showNewPassword ? 'Ocultar nova senha' : 'Exibir nova senha'}
+                    className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-fg-muted hover:text-fg-primary cursor-pointer"
+                  >
+                    {showNewPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <label htmlFor="user-confirm-password" className="block text-[9pt] font-bold text-fg-primary mb-1">
+                  Confirmar Nova Senha: *
+                </label>
+                <div className="relative">
+                  <input
+                    id="user-confirm-password"
+                    type={showConfirmPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete="off"
+                    placeholder="••••••••"
+                    value={confirmPasswordValue}
+                    onChange={(e) => {
+                      setConfirmPasswordValue(e.target.value);
+                      if (passwordModalError) setPasswordModalError(null);
+                    }}
+                    className="h-8.5 w-full rounded-3 border border-border bg-surface pl-3 pr-9 text-xs text-fg-primary focus:border-accent-9"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    tabIndex={-1}
+                    aria-label={showConfirmPassword ? 'Ocultar confirmação de senha' : 'Exibir confirmação de senha'}
+                    className="absolute inset-y-0 right-0 flex items-center pr-2.5 text-fg-muted hover:text-fg-primary cursor-pointer"
+                  >
+                    {showConfirmPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+                  </button>
+                </div>
+                {confirmPasswordValue && newPasswordValue !== confirmPasswordValue && (
+                  <p className="mt-1 text-[8.5pt] font-semibold text-rose-600 dark:text-rose-400">
+                    As senhas informadas não coincidem.
+                  </p>
+                )}
+              </div>
+
+              <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={handleClosePasswordModal}
+                  disabled={isSavingPassword}
+                  className="rounded-3 border border-border px-4 py-1.5 text-xs font-semibold text-fg-secondary hover:bg-brand-100 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={
+                    isSavingPassword ||
+                    newPasswordValue.trim().length < 6 ||
+                    newPasswordValue !== confirmPasswordValue
+                  }
+                  className="rounded-3 bg-[#C7A05D] hover:bg-[#A3814C] px-4 py-1.5 text-xs font-bold text-[#17130D] hover:text-white shadow-1 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isSavingPassword ? 'Salvando...' : 'Alterar Senha'}
                 </button>
               </div>
             </form>

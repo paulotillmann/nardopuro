@@ -12,6 +12,7 @@ import { users } from '@/db/schema/auth';
 import { vendedores } from '@/db/schema/vendedores';
 import { eq, and, ne, gte, lte, sql, desc, inArray } from 'drizzle-orm';
 import { MONTH_NAMES_SHORT, MONTH_NAMES_FULL } from '@/lib/constants/date';
+import { buildMonthlyFinancialFlow } from '@/lib/utils/financial-flow';
 
 export type DashboardPreset = 'today' | '7d' | 'current_month' | 'year' | null;
 
@@ -38,8 +39,13 @@ export interface DashboardCategoryItem {
 
 export interface DashboardFlowItem {
   period: string;
+  monthIndex?: number;
   inflow: number; // Entradas (Contas a Receber)
   outflow: number; // Saídas (Contas a Pagar)
+  inflowRealized?: number;
+  inflowPending?: number;
+  outflowRealized?: number;
+  outflowPending?: number;
 }
 
 export interface DashboardProductRank {
@@ -136,6 +142,11 @@ export interface DashboardDataResult {
     totalInflow: number;
     totalOutflow: number;
     netBalance: number;
+    totalInflowRealized?: number;
+    totalInflowPending?: number;
+    totalOutflowRealized?: number;
+    totalOutflowPending?: number;
+    netRealizedBalance?: number;
   };
   topProducts: DashboardProductRank[];
   totalRegisteredProducts: number;
@@ -669,58 +680,11 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
 
     // ── 7. Gráfico de Fluxo Financeiro (Contas a Receber vs Contas a Pagar) ──────
     const currentYearNum = params.year || now.getFullYear();
-    const flowPointsMap = new Map<string, { inflow: number; outflow: number }>();
-
-    MONTH_NAMES_SHORT.forEach((mName, mIdx) => {
-      const key = `${mName}/${String(currentYearNum).slice(-2)}`;
-      flowPointsMap.set(key, { inflow: 0, outflow: 0 });
-    });
-
-    // Somar recebimentos por mês
-    contasReceberGeral.forEach((cr) => {
-      const dateStr = cr.dataLiquidacao ? new Date(cr.dataLiquidacao) : new Date(cr.dataVencimento);
-      if (dateStr.getFullYear() === currentYearNum) {
-        const mIdx = dateStr.getMonth();
-        const key = `${MONTH_NAMES_SHORT[mIdx]}/${String(currentYearNum).slice(-2)}`;
-        if (flowPointsMap.has(key)) {
-          const curr = flowPointsMap.get(key)!;
-          const val =
-            cr.status === 'LIQUIDADO'
-              ? parseFloat(cr.valorPago || cr.valorOriginal || '0')
-              : parseFloat(cr.saldoDevedor || cr.valorOriginal || '0');
-          curr.inflow += val;
-        }
-      }
-    });
-
-    // Somar pagamentos por mês
-    contasPagarGeral.forEach((cp) => {
-      const dateStr = cp.dataLiquidacao ? new Date(cp.dataLiquidacao) : new Date(cp.dataVencimento);
-      if (dateStr.getFullYear() === currentYearNum) {
-        const mIdx = dateStr.getMonth();
-        const key = `${MONTH_NAMES_SHORT[mIdx]}/${String(currentYearNum).slice(-2)}`;
-        if (flowPointsMap.has(key)) {
-          const curr = flowPointsMap.get(key)!;
-          const val =
-            cp.status === 'LIQUIDADO'
-              ? parseFloat(cp.valorPago || cp.valorOriginal || '0')
-              : parseFloat(cp.saldoDevedor || cp.valorOriginal || '0');
-          curr.outflow += val;
-        }
-      }
-    });
-
-    const financialFlowPoints: DashboardFlowItem[] = Array.from(flowPointsMap.entries())
-      .slice(0, 8)
-      .map(([period, data]) => ({
-        period,
-        inflow: Math.round(data.inflow),
-        outflow: Math.round(data.outflow),
-      }));
-
-    const totalInflow = financialFlowPoints.reduce((acc, p) => acc + p.inflow, 0);
-    const totalOutflow = financialFlowPoints.reduce((acc, p) => acc + p.outflow, 0);
-    const netBalance = totalInflow - totalOutflow;
+    const financialFlowSummary = buildMonthlyFinancialFlow(
+      contasReceberGeral,
+      contasPagarGeral,
+      currentYearNum,
+    );
 
     // ── 8. Top Produtos Vendidos (Curva ABC) ────────────────────────────────────
     const productRankMap = new Map<
@@ -944,12 +908,7 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
         total: Math.round(totalCategoryRevenue),
         leadingCategory,
       },
-      financialFlow: {
-        points: financialFlowPoints,
-        totalInflow: Math.round(totalInflow),
-        totalOutflow: Math.round(totalOutflow),
-        netBalance: Math.round(netBalance),
-      },
+      financialFlow: financialFlowSummary,
       topProducts,
       totalRegisteredProducts,
       recentSales,
@@ -987,6 +946,11 @@ export async function getDashboardDataAction(params: DashboardFilterParams): Pro
         totalInflow: 0,
         totalOutflow: 0,
         netBalance: 0,
+        totalInflowRealized: 0,
+        totalInflowPending: 0,
+        totalOutflowRealized: 0,
+        totalOutflowPending: 0,
+        netRealizedBalance: 0,
       },
       topProducts: [],
       totalRegisteredProducts: 0,

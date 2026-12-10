@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth/client';
 import { useTheme } from '@/components/providers/theme-provider';
-import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import {
   Mail,
@@ -29,7 +28,6 @@ function MobileLoginContent() {
 
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -49,7 +47,7 @@ function MobileLoginContent() {
       const { error } = await authClient.signIn.email({
         email,
         password,
-        rememberMe,
+        rememberMe: false,
       });
 
       if (error) {
@@ -58,6 +56,7 @@ function MobileLoginContent() {
         return;
       }
 
+      form.reset();
       toast.success('Acesso autorizado! Bem-vindo(a).');
       window.location.href = redirectUrl;
     } catch (err: any) {
@@ -137,7 +136,7 @@ function MobileLoginContent() {
             </p>
           </div>
 
-          <form onSubmit={onSubmit} className="space-y-4">
+          <form onSubmit={onSubmit} autoComplete="off" className="space-y-4">
             {/* Email Field */}
             <div className="space-y-1.5 text-left">
               <label htmlFor="mobile-email" className="text-xs font-bold text-[#1B1916] dark:text-[#F8F5EE]">
@@ -154,7 +153,8 @@ function MobileLoginContent() {
                   inputMode="email"
                   autoCapitalize="none"
                   autoCorrect="off"
-                  autoComplete="email"
+                  spellCheck={false}
+                  autoComplete="off"
                   required
                   placeholder="seu.email@empresa.com"
                   className="w-full rounded-xl border border-[#E4E0D8] dark:border-[#312B23] bg-[#F7F6F2] dark:bg-[#090705] py-3.5 pl-10 pr-3 text-base font-medium text-[#1B1916] dark:text-[#F8F5EE] placeholder-[#8A857C] dark:placeholder-[#59472E] transition-colors focus:border-[#C7A05D] dark:focus:border-[#EAC881] focus:outline-none focus:ring-2 focus:ring-[#C7A05D]/20"
@@ -177,7 +177,7 @@ function MobileLoginContent() {
                   id="mobile-password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
+                  autoComplete="off"
                   required
                   placeholder="••••••••"
                   className="w-full rounded-xl border border-[#E4E0D8] dark:border-[#312B23] bg-[#F7F6F2] dark:bg-[#090705] py-3.5 pl-10 pr-11 text-base font-medium text-[#1B1916] dark:text-[#F8F5EE] placeholder-[#8A857C] dark:placeholder-[#59472E] transition-colors focus:border-[#C7A05D] dark:focus:border-[#EAC881] focus:outline-none focus:ring-2 focus:ring-[#C7A05D]/20"
@@ -191,18 +191,6 @@ function MobileLoginContent() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-            </div>
-
-            {/* Remember me */}
-            <div className="flex items-center justify-between pt-1">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <Checkbox
-                  id="rememberMe"
-                  checked={rememberMe}
-                  onCheckedChange={(c) => setRememberMe(!!c)}
-                />
-                <span className="text-xs font-medium text-[#625E57] dark:text-[#AAA59B]">Lembrar meu acesso</span>
-              </label>
             </div>
 
             {/* Submit Button */}

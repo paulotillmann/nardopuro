@@ -6,7 +6,9 @@ import { perfisAcesso, usuarioPerfis } from '@/db/schema/perfil-acesso';
 import { auditLogs } from '@/db/schema/audit-logs';
 import { auth } from '@/lib/auth/server';
 import { headers } from 'next/headers';
-import { eq, desc, asc, sql } from 'drizzle-orm';
+import { eq, desc, asc, and } from 'drizzle-orm';
+import { hashPassword } from 'better-auth/crypto';
+import { userCanAccessRoute } from '@/lib/auth/permissions';
 
 export interface UserProfileItem {
   id: string;
@@ -484,5 +486,113 @@ export async function deleteUserAction(userId: string): Promise<{ success: boole
   } catch (err: any) {
     console.error('[deleteUserAction] Erro:', err);
     return { success: false, error: err.message || 'Erro ao excluir usuário.' };
+  }
+}
+
+/**
+ * Redefine a senha de um usuário diretamente pelo painel administrativo (sem exigir senha antiga)
+ */
+export async function updateUserPasswordAction(
+  userId: string,
+  data: {
+    newPassword: string;
+    confirmPassword: string;
+  },
+): Promise<{ success: boolean; error?: string }> {
+  try {
+    const newPassword = data.newPassword;
+    const confirmPassword = data.confirmPassword;
+
+    if (!newPassword || !confirmPassword) {
+      return { success: false, error: 'Informe a nova senha e a confirmação.' };
+    }
+
+    if (newPassword.trim().length < 6) {
+      return { success: false, error: 'A nova senha deve conter no mínimo 6 caracteres.' };
+    }
+
+    if (newPassword !== confirmPassword) {
+      return { success: false, error: 'A nova senha e a confirmação não coincidem.' };
+    }
+
+    const reqHeaders = await headers();
+    const session = await auth.api.getSession({ headers: reqHeaders });
+
+    if (!session?.user?.id) {
+      return { success: false, error: 'Sessão inválida ou expirada. Faça login novamente.' };
+    }
+
+    const hasPermission = await userCanAccessRoute(session.user.id, '/admin/usuarios');
+    if (!hasPermission) {
+      return { success: false, error: 'Você não tem permissão para alterar senhas de usuários.' };
+    }
+
+    const [targetUser] = await db
+      .select({ id: users.id, name: users.name, email: users.email })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!targetUser) {
+      return { success: false, error: 'Usuário não encontrado.' };
+    }
+
+    const hashedPassword = await hashPassword(newPassword);
+    const now = new Date();
+
+    await db.transaction(async (tx) => {
+      const [existingCredentialAccount] = await tx
+        .select({ id: accounts.id })
+        .from(accounts)
+        .where(and(eq(accounts.userId, userId), eq(accounts.providerId, 'credential')))
+        .limit(1);
+
+      if (existingCredentialAccount) {
+        await tx
+          .update(accounts)
+          .set({
+            password: hashedPassword,
+            updatedAt: now,
+          })
+          .where(eq(accounts.id, existingCredentialAccount.id));
+      } else {
+        await tx.insert(accounts).values({
+          id: crypto.randomUUID(),
+          userId,
+          accountId: userId,
+          providerId: 'credential',
+          password: hashedPassword,
+          createdAt: now,
+          updatedAt: now,
+        });
+      }
+
+      await tx
+        .update(users)
+        .set({ updatedAt: now })
+        .where(eq(users.id, userId));
+
+      await tx.insert(auditLogs).values({
+        tabela: 'users',
+        registroId: userId,
+        acao: 'UPDATE',
+        dadosNovos: {
+          name: targetUser.name,
+          email: targetUser.email,
+          password_changed_by_admin: true,
+        },
+        camposAlterados: ['password'],
+        userId: session.user.id,
+        userName: session.user.name,
+        userEmail: session.user.email,
+        ipAddress: reqHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() || reqHeaders.get('x-real-ip') || '::1',
+        userAgent: reqHeaders.get('user-agent') || 'Browser',
+      });
+    });
+
+    return { success: true };
+  } catch (err: any) {
+    console.error('[updateUserPasswordAction] Erro:', err);
+    return { success: false, error: err.message || 'Erro ao alterar a senha do usuário.' };
   }
 }

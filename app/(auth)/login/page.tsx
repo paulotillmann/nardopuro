@@ -5,7 +5,6 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { authClient } from '@/lib/auth/client';
-import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import {
   Mail,
@@ -56,7 +55,6 @@ function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -70,7 +68,7 @@ function LoginForm() {
       const { error } = await authClient.signIn.email({
         email,
         password,
-        rememberMe,
+        rememberMe: false,
       });
 
       if (error) {
@@ -79,6 +77,7 @@ function LoginForm() {
         return;
       }
 
+      form.reset();
       toast.success('Login realizado com sucesso! Redirecionando...');
       window.location.href = '/dashboard';
     } catch (err: any) {
@@ -321,7 +320,7 @@ function LoginForm() {
           )}
 
           {/* Form */}
-          <form onSubmit={onSubmit} className="space-y-5">
+          <form onSubmit={onSubmit} autoComplete="off" className="space-y-5">
             {/* Campo E-mail */}
             <div className="space-y-1.5">
               <label
@@ -339,7 +338,10 @@ function LoginForm() {
                   name="email"
                   type="email"
                   required
-                  autoComplete="email"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  autoComplete="off"
                   placeholder="seu@nardopuro.com.br"
                   className="w-full rounded-lg border border-[#E4E0D8] bg-[#F7F6F2] py-2.5 pl-10 pr-4 text-sm font-medium text-[#1B1916] placeholder:text-[#AAA59B] transition-colors duration-150 focus:border-[#C7A05D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C7A05D]/20"
                 />
@@ -363,7 +365,7 @@ function LoginForm() {
                   name="password"
                   type={showPassword ? 'text' : 'password'}
                   required
-                  autoComplete="current-password"
+                  autoComplete="off"
                   placeholder="••••••••"
                   className="w-full rounded-lg border border-[#E4E0D8] bg-[#F7F6F2] py-2.5 pl-10 pr-11 text-sm font-medium text-[#1B1916] placeholder:text-[#AAA59B] transition-colors duration-150 focus:border-[#C7A05D] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C7A05D]/20"
                 />
@@ -383,19 +385,8 @@ function LoginForm() {
               </div>
             </div>
 
-            {/* Opções: Lembrar de mim & Recuperação de senha */}
-            <div className="flex items-center justify-between pt-1">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <Checkbox
-                  id="remember"
-                  checked={rememberMe}
-                  onCheckedChange={(checked) => setRememberMe(Boolean(checked))}
-                />
-                <span className="text-xs font-medium text-[#625E57] hover:text-[#1B1916] transition-colors">
-                  Lembrar de mim
-                </span>
-              </label>
-
+            {/* Recuperação de senha */}
+            <div className="flex items-center justify-end pt-1">
               <a
                 href="#esqueci-senha"
                 onClick={(e) => {
